@@ -108,7 +108,7 @@
             <li>จุดตรวจที่ใช้ tag (<code>t07-a5a</code>, <code>t14-submit</code>) ต้องมี tag นั้นบน GitHub ด้วย ไม่ใช่แค่ในเครื่อง ใช้ <code>git push origin &lt;ชื่อ tag&gt;</code></li>
             <li>งานเดี่ยว (ไฟล์ใน <code>individual/</code> ที่ลงท้ายด้วยรหัส) ตรวจไฟล์ของสมาชิกทุกคนตามรหัสในแบบลงทะเบียน แสดงสถานะรายคนด้วยรหัสที่ปิดบางส่วน ช่องของทีมขึ้น <b>ส่งแล้ว x/y คน</b> จนกว่าจะครบทุกคน · ใส่เลขท้ายรหัสของตัวเองที่ช่อง <b>เลขท้ายรหัสนักศึกษา</b> ด้านบน ระบบจะสรุปงานเดี่ยวของคุณให้</li>
             <li>เวลาที่แสดงคือเวลา commit แรกที่ไฟล์นั้นเข้ามา ถ้าหลังเวลาครบกำหนดจะขึ้นว่าส่งหลังกำหนด</li>
-            <li>งาน <code>D02</code> และ <code>I01</code> มีการตรวจความครบถ้วนเบื้องต้น (เช่น ข้อความแม่แบบค้าง, รายชื่อสมาชิก, คำตอบ C1–C8, ผล <code>check-docker.sh</code>) ถ้าขึ้น <code>⚠</code> ให้แก้แล้ว push ขึ้น <code>main</code> จากนั้นกดปุ่ม <b>ตรวจทีมนี้ใหม่</b> ได้เลย (อาจารย์ตรวจเนื้อหาเชิงลึกและให้คะแนนแยก)</li>
+            <li>ทุกไฟล์ตรวจเนื้อหาเบื้องต้นด้วย ไม่ใช่แค่มีไฟล์: <b>ไฟล์ว่าง</b> · <b>ยังเป็นแม่แบบที่คัดลอกมา</b> · ช่องจากปุ่มคัดลอกที่ยัง <code>(ยังไม่ได้วาง)</code> · ข้อความแม่แบบ <code>&lt;…&gt;</code> ที่ยังค้าง · ตารางที่ยังว่าง · รหัสในไฟล์ไม่ตรงกับชื่อไฟล์ · และ <code>D02</code> <code>I01</code> มีตัวตรวจเฉพาะ ถ้าขึ้น <code>⚠</code> แปลว่ายังไม่นับว่าส่ง ให้แก้แล้ว push ขึ้น <code>main</code> จากนั้นกด <b>ตรวจทีมนี้ใหม่</b> (อาจารย์ตรวจเนื้อหาเชิงลึกและให้คะแนนแยก)</li>
           </ul>
           <p class="legend codes" aria-label="ความหมายของรหัสงาน"><span><b>รหัสงาน</b></span><span><i class="it-id">D</i> งานทีมที่เป็นไฟล์ใน repo ทำต่อเนื่อง ไม่มีคะแนนแยก ตรวจรวมในจุดตรวจ</span><span><i class="it-id">P</i> งานทีมเตรียมระบบก่อนคาบ เลขคือคาบที่ใช้ (P02 ก่อน T02)</span><span><i class="it-id">I</i> งานเดี่ยว ไม่คิดคะแนน</span><span><i class="it-id">L</i> บันทึกแล็บของทีม เลขคือครั้งที่ทำแล็บ</span><span><i class="it-id">A</i> งานที่มีคะแนน A1–A9 (A9L บันทึกสะสมของ A9)</span><span><i class="it-id">REG</i> ลงทะเบียนทีม</span><span><i class="it-id">H06</i> ARCH-06 ส่งต่อ</span></p>
         </div>
@@ -153,14 +153,15 @@
     function tailOf(v) { var m = String(v || "").replace(/\s+/g, "").match(/(\d{4})-?(\d)$/); return m ? m[1] + "-" + m[2] : ""; }
     function myTail() { try { return tailOf(localStorage.getItem("engse207.myIdTail") || ""); } catch (e) { return ""; } }
     function isIndiv(it) { return (it.paths || []).some(function (p) { return /\{ID\}/.test(p); }); }
-    function doneS(s) { return s === "ok" || s === "late" || s === "warn"; }
-    function perCount(c) { var p = c.per || []; return { n: p.filter(function (x) { return doneS(x.s); }).length, all: p.length }; }
-    var PNAME = { ok: "ส่งแล้ว", late: "ส่งหลังกำหนด", warn: "ส่งแล้ว · ตรวจเนื้อหา", branch: "อยู่ branch อื่น ยังไม่นับ", due: "ยังไม่ส่ง", miss: "เลยกำหนดแล้วยังไม่ส่ง", na: "เปิด repo ไม่ได้" };
+    function doneS(s) { return s === "ok" || s === "late"; }
+    function perCount(c) { var p = c.per || []; return { n: p.filter(function (x) { return doneS(x.s); }).length, all: p.length, w: p.filter(function (x) { return x.s === "warn"; }).length }; }
+    var PNAME = { ok: "ส่งแล้ว", late: "ส่งหลังกำหนด", warn: "มีไฟล์ แต่ต้องแก้", branch: "อยู่ branch อื่น ยังไม่นับ", due: "ยังไม่ส่ง", miss: "เลยกำหนดแล้วยังไม่ส่ง", na: "เปิด repo ไม่ได้" };
     function perChips(c, tail) {
       if (!c.per || !c.per.length) return "";
       return '<ul class="pchips">' + c.per.map(function (x) {
         var me = tail && x.id.slice(-6) === tail;
-        return '<li class="' + esc(x.s) + (me ? " me" : "") + '"><code>' + esc(x.id.replace(/^•+/, "•••")) + "</code> " + esc((MARK[x.s] || "") + " " + PNAME[x.s] + (x.at ? " " + when(x.at) : "")) + (me ? " (คุณ)" : "") + "</li>";
+        var why = x.s === "warn" && x.cw && x.cw.length ? ": " + x.cw.join(" · ") : (x.at ? " " + when(x.at) : "");
+        return '<li class="' + esc(x.s) + (me ? " me" : "") + '"><code>' + esc(x.id.replace(/^•+/, "•••")) + "</code> " + esc((MARK[x.s] || "") + " " + PNAME[x.s] + why) + (me ? " (คุณ)" : "") + "</li>";
       }).join("") + "</ul>";
     }
     /** งานเดี่ยวของคนที่ใส่เลขท้ายรหัส ในทีมที่เลือก */
@@ -177,12 +178,13 @@
           if (missing) found = true;
         }
         if (!x) return;
-        rows.push("<li><b>" + esc(it.id) + "</b> " + esc(it.title) + " · <b>" + esc(x.note || ((MARK[x.s] || "") + " " + PNAME[x.s])) + "</b>" + (x.at ? " " + esc(when(x.at, true)) : "") +
+        var fix = x.s === "warn" ? " · " + esc((x.cw || []).join(" · ") || "ตรวจเนื้อหา") + " · แก้แล้ว push ใหม่ แล้วกด <b>ตรวจทีมนี้ใหม่</b>" : "";
+        rows.push("<li><b>" + esc(it.id) + "</b> " + esc(it.title) + " · <b>" + esc(x.note || ((MARK[x.s] || "") + " " + PNAME[x.s])) + "</b>" + (x.at ? " " + esc(when(x.at, true)) : "") + fix +
           (doneS(x.s) ? "" : " · ครบกำหนด " + esc(when(it.due, true)) + " · ไฟล์ <code>" + esc(pathText((it.paths || [])[0] || "")).replace("&lt;รหัส&gt;", "&lt;รหัสของคุณ&gt;") + "</code>") + "</li>");
       });
       if (!indiv.length) return { lv: "", html: "<span>ยังไม่มีงานเดี่ยวในช่วงนี้</span>" };
       if (!found && !fallback) return { lv: "wa", html: "<span>ไม่พบรหัสลงท้าย <b>" + esc(tail) + "</b> ใน " + esc(t.id) + " · ตรวจว่าเลือกทีมถูก และรหัสในแบบลงทะเบียนตรงกับรหัสจริง</span>" };
-      var lack = rows.filter(function (r) { return /ยังไม่ส่ง|branch/.test(r); }).length;
+      var lack = rows.filter(function (r) { return /ยังไม่ส่ง|branch|ต้องแก้/.test(r); }).length;
       return { lv: lack ? (rows.some(function (r) { return /เลยกำหนด/.test(r); }) ? "no" : "wa") : "ok",
         html: '<div><b>งานเดี่ยวของรหัสลงท้าย ' + esc(tail) + "</b>" + (fallback ? " <small>(สรุปจากรายการที่ยังขาด ตรวจว่าเลือกทีมถูก)</small>" : "") + "<ul>" + rows.join("") + "</ul></div>" };
     }
@@ -334,7 +336,7 @@
         if (/warn|branch|miss|due/.test(c.s)) extra += '<p class="fix-links">' + fixLinksHtml(it, c) + "</p>";
         var paths = (it.paths || []).map(function (p) { return "<code>" + esc(pathText(p)) + "</code>"; }).concat((it.tags || []).map(function (g) { return "tag <code>" + esc(g) + "</code>"; })).join(" ");
         var label = MARK[c.s] + " " + NAME[c.s], pc = perCount(c);
-        if (pc.all && (c.s === "due" || c.s === "miss")) label = MARK[c.s] + " ส่งแล้ว " + pc.n + "/" + pc.all + " คน";
+        if (pc.all && (c.s === "due" || c.s === "miss")) label = MARK[c.s] + " ส่งแล้ว " + pc.n + "/" + pc.all + " คน" + (pc.w ? " · ⚠ " + pc.w : "");
         return '<li><div><span class="mark ' + esc(c.s) + '">' + esc(label) + '</span></div><div><b><span class="it-id">' + esc(it.id) + "</span> " + esc(it.title) +
           '</b><p class="h">ครบกำหนด ' + esc(when(it.due, true) || "ตามที่อาจารย์แจ้ง") + (paths ? " · " + paths : "") + "</p>" + extra + "</div></li>";
       }).join("") || '<li><div></div><div>ยังไม่มีงานที่ถึงช่วงตรวจ</div></li>';
@@ -353,7 +355,7 @@
         var row = '<tr class="mx-row' + (t.id === me ? " me" : "") + '" data-team="' + esc(t.id) + '"><td>' + esc(t.id) + "</td><td>" + bell + "</td>" + items.map(function (it) {
           var c = cellOf(t, it.id);
           var pc = perCount(c), part = pc.all && (c.s === "due" || c.s === "miss") && pc.n > 0;
-          var tip = it.id + " · " + NAME[c.s] + (pc.all ? " · ส่งแล้ว " + pc.n + "/" + pc.all + " คน" : "") + (c.at ? " · " + when(c.at) : "") + (c.cw && c.cw.length ? " · " + c.cw.join("; ") : "");
+          var tip = it.id + " · " + NAME[c.s] + (pc.all ? " · ส่งแล้ว " + pc.n + "/" + pc.all + " คน" + (pc.w ? " · ต้องแก้ " + pc.w + " คน" : "") : "") + (c.at ? " · " + when(c.at) : "") + (c.cw && c.cw.length ? " · " + c.cw.join("; ") : "");
           return '<td title="' + esc(tip) + '"><span class="pill-s ' + esc(c.s) + (part && c.s === "due" ? " part" : "") + '">' + esc(part ? pc.n + "/" + pc.all : MARK[c.s]) + "</span></td>";
         }).join("") + "</tr>";
         if (!isOpen) return row;
