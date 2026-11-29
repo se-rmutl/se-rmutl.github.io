@@ -85,7 +85,7 @@ window.ENGSE207.plan = {
     T05: { no: "ครั้งที่ 5", week: 5, title: "กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4", clo: [1, 3, 4],
       topics: ["style, framework, viewpoint และ notation ต่างกันอย่างไร", "4+1 และ enterprise architecture/TOGAF เพื่อเห็นระดับขอบเขต",
         "arc42 เป็นแนวเลือกเนื้อหาเอกสาร · C4 Context/Container และ Dynamic/Sequence"],
-      lab: "วาด Context และ Container ของระบบ จับคู่กล่องกับไฟล์และหน่วยรัน อ่าน Dockerfile/Compose แล้วแก้ port/config เล็กน้อย ฝึกอธิบายไทย–อังกฤษสั้น",
+      lab: "รับ Task Board v3 (web + api + db) วาด Context และ Container ของระบบ จับคู่กล่องกับไฟล์และหน่วยรัน อ่าน Dockerfile/Compose แล้วแก้ port/config เล็กน้อย ลองหยุด api ขณะ web ยังเปิดอยู่และสังเกต CORS ฝึกอธิบายไทย–อังกฤษสั้น",
       self: "อ่านตัวอย่าง C4 1 ชม. · ปรับแผนภาพให้ตรงระบบ 3 ชม. · ฝึกอธิบายรายคน 1 ชม.",
       evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ" },
     T06: { no: "ครั้งที่ 6", week: 6, title: "กระบวนการออกแบบและการตัดสินใจอย่างมีเหตุผล", clo: [1, 2, 3, 7],
@@ -150,7 +150,7 @@ window.ENGSE207.plan = {
     { id: "ARCH-01", t: "บริบทและความต้องการคุณภาพ", d: "ผู้ใช้ เป้าหมาย ขอบเขต ข้อจำกัด ข้อสมมติ และ quality scenario 2 เรื่อง", from: "T03", to: "T07" },
     { id: "ARCH-02", t: "แผนภาพ C4", d: "Context, Container, Deployment และ Dynamic/Sequence ของหนึ่ง flow พร้อมไฟล์ต้นฉบับที่แก้ได้", from: "T05", to: "T14" },
     { id: "ARCH-03", t: "บันทึกการตัดสินใจ ADR", d: "ADR เต็ม 2 เรื่อง (แบ่งโมดูล · คงหรือแยกบริการ) และบันทึกสั้นเรื่องข้อมูล 1 เรื่อง", from: "T06", to: "T14" },
-    { id: "ARCH-04", t: "ระบบที่รันได้", d: "React/Vite + Node + PostgreSQL รุ่น local และ Cloud, README/config, ผลทดลอง MongoDB และ event", from: "T02", to: "T14" },
+    { id: "ARCH-04", t: "ระบบที่รันได้", d: "เริ่มจาก v1 Monolith (T02) จนเป็น web + api + db รุ่น local และ Cloud, README/config, ผลทดลอง MongoDB และ event", from: "T02", to: "T14" },
     { id: "ARCH-05", t: "ผลประเมินและการปรับปรุง", d: "สองสถานการณ์ วิธีและผลจริงเชิงตัวเลข ข้อจำกัด และการปรับหนึ่งจุด", from: "T10", to: "T14" },
     { id: "ARCH-06", t: "บทสรุปส่งต่อ", d: "สรุปไทย/อังกฤษ 100–150 คำ ประวัติรุ่น แหล่งอ้างอิง peer review และงานที่ควรทำต่อ", from: "T15", to: "T15" }
   ],
