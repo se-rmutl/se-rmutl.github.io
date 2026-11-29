@@ -11,12 +11,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="secui.css?v=2">
-  <script src="data.js?v=8" defer></script>
+  <link rel="stylesheet" href="secui.css?v=3">
+  <script src="data.js?v=9" defer></script>
   <script src="plan.js?v=5" defer></script>
   <script src="schedule-data.js?v=6" defer></script>
   <script src="tasks.js?v=11" defer></script>
-  <script src="schedule.js?v=3" defer></script>
+  <script src="schedule.js?v=4" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -752,7 +752,8 @@
       /* กลุ่มเรียน */
       $("group-secs").innerHTML = Object.keys(D.secs || {}).map(function (k) {
         var i = D.secs[k];
-        return '<li class="s' + k + '"><b>' + esc(i.label) + "</b><span>" + esc(i.block ? "Block course · กำหนดการประกาศภายหลัง" : "วัน" + i.day + " " + i.time + " น. · ห้อง " + i.room) + "</span></li>";
+        return '<li class="s' + k + '"><b>' + esc(i.label) + "</b><span>" + esc(i.block && !i.time ? "Block course · กำหนดการประกาศภายหลัง" : "วัน" + i.day + " " + i.time + " น. · ห้อง " + i.room) +
+          (/^https:\/\/[^\s"<>]+$/.test(i.site || "") ? ' · <a href="' + esc(i.site) + '">หน้าวิชา ' + esc(i.label) + "</a>" : "") + "</span></li>";
       }).join("");
 
       if (!X) return;
@@ -764,7 +765,7 @@
         Array.prototype.forEach.call(document.querySelectorAll("[data-badge]"), function (el) { el.hidden = true; });
         Array.prototype.forEach.call(document.querySelectorAll(".card, .wk"), function (el) { el.classList.remove("is-next", "is-done", "next", "done"); });
         if (!info) { $("plan-sec").innerHTML = "เลือก SEC ด้านบนเพื่อดูวันเรียนของกลุ่มคุณ"; return; }
-        if (info.block) { $("plan-sec").innerHTML = "<b>" + esc(info.label) + "</b> · " + esc(info.note); return; }
+        if (info.block) { $("plan-sec").innerHTML = "<b>" + esc(info.label) + "</b> · " + X.blockNote(info); return; }
         $("plan-sec").innerHTML = "วันเรียนของ <b>" + esc(info.label) + "</b> · วัน" + esc(info.day) + " " + esc(info.time) + " น.";
         X.load(sec, function (data) {
           if (my !== token || !data) return;
@@ -792,7 +793,7 @@
         curSec = sec; paintDates(sec);
         var my = ++boxToken, info = X.secInfo(sec);
         if (!info) { el.innerHTML = ""; return; }
-        if (info.block) { el.innerHTML = '<p class="secbox-note">' + esc(info.note) + "</p>"; return; }
+        if (info.block) { el.innerHTML = '<p class="secbox-note">' + X.blockNote(info) + "</p>"; return; }
         var links = '<p class="secbox-links"><a href="#' + "plan" + '">แผนรายครั้งของกลุ่มนี้</a><a href="' + X.withSec("deliverables.html", sec) + '">สิ่งที่ต้องส่ง</a><a href="' + X.withSec("submissions.html", sec) + '">สถานะการส่ง</a><a class="reg" href="' + X.withSec("register.html", sec) + '">ลงทะเบียนทีม →</a></p>';
         el.innerHTML = '<div class="secbox-now"><p><span class="lbl">คาบถัดไป</span>กำลังโหลด…</p></div>' + links;
         X.load(sec, function (data) {

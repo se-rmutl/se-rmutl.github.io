@@ -198,6 +198,14 @@
     });
   }
   /** ลิงก์จากชีต: รับเฉพาะ https หรือ path ในเว็บนี้ */
+  /** ข้อความของกลุ่มเรียนแบบ block (มีหน้าวิชาแยก) เป็น HTML พร้อมลิงก์ไปหน้านั้น · hash/text ใช้เมื่ออยากชี้ไปส่วนใดส่วนหนึ่ง เช่น #register */
+  function blockNote(info, hash, text) {
+    var e = function (v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var u = safeLink(info && info.site);
+    return e((info && info.note) || "กำหนดการของกลุ่มเรียนนี้จะประกาศแยก") +
+      (/^https:/.test(u) ? ' <a href="' + e(u + (hash || "")) + '">' + e(text || "เปิดหน้าวิชา " + info.label) + " →</a>" : "");
+  }
+
   function safeLink(u) {
     u = String(u || "").trim();
     return /^https:\/\/[^\s"'<>]+$/.test(u) || /^[A-Za-z0-9][\w\-./]*(#[\w\-]+)?$/.test(u) ? u : "";
@@ -333,8 +341,8 @@
       '<p class="secbox-hint">' + e(o.hint || "เลือกครั้งเดียว เครื่องนี้จำไว้") + '</p><div class="secbox-opts" role="group" aria-label="กลุ่มเรียน">' +
       Object.keys(secs).map(function (k) {
         var i = secs[k];
-        return '<button type="button" class="sec-opt s' + k + '" data-sec="' + k + '"><b>' + e(i.label) + "</b><span>" + e(i.block ? "Block course" : "วัน" + i.day) +
-          "</span><small>" + e(i.block ? "กำหนดการประกาศภายหลัง" : i.time + " น. · ห้อง " + i.room) + "</small></button>";
+        return '<button type="button" class="sec-opt s' + k + '" data-sec="' + k + '"><b>' + e(i.label) + "</b><span>" + e(i.block && !i.time ? "Block course" : "วัน" + i.day) +
+          "</span><small>" + e(i.block && !i.time ? "กำหนดการประกาศภายหลัง" : i.time + " น. · ห้อง " + i.room) + "</small></button>";
       }).join("") + '</div><button type="button" class="secbox-cancel" hidden>ยกเลิก ใช้กลุ่มเดิม</button></div>' +
       '<div class="secbox-mine" hidden><div class="secbox-head"><span class="sec-badge"></span><span class="sec-when"></span>' +
       '<button type="button" class="sec-change">เปลี่ยนกลุ่ม</button></div><div class="secbox-extra" aria-live="polite"></div></div>';
@@ -359,7 +367,7 @@
       pickEl.hidden = true; mineEl.hidden = false;
       box.className = "secbox s" + cur;
       q(".sec-badge").textContent = info.label;
-      q(".sec-when").textContent = info.block ? "Block course · กำหนดการประกาศภายหลัง" : "วัน" + info.day + " " + info.time + " น. · ห้อง " + info.room;
+      q(".sec-when").textContent = info.block && !info.time ? "Block course · กำหนดการประกาศภายหลัง" : "วัน" + info.day + " " + info.time + " น. · ห้อง " + info.room;
     }
     q(".secbox-opts").addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-sec]");
@@ -392,7 +400,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initMenu); else initMenu();
 
-  window.ENGSE207Schedule = { load: load, getSec: getSec, setSec: setSec, secSwitch: secSwitch, secUI: secUI, secInfo: secInfo, withSec: withSec, keepSec: keepSec, model: model, now: now, date: date, shortDate: shortDate, time: time, due: due,
+  window.ENGSE207Schedule = { load: load, getSec: getSec, setSec: setSec, secSwitch: secSwitch, secUI: secUI, secInfo: secInfo, blockNote: blockNote, withSec: withSec, keepSec: keepSec, model: model, now: now, date: date, shortDate: shortDate, time: time, due: due,
     sessWhen: sessWhen, countdown: countdown, safeLink: safeLink, ics: ics, download: download, sourceText: sourceText, KIND: KIND,
     place: place, nextAfter: nextAfter, lineText: lineText, copyText: copyText };
 })();
