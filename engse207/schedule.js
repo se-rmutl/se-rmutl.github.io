@@ -63,6 +63,27 @@
       .catch(function () { clearTimeout(timer); cb(first ? first.d : null, first ? first.s + "-offline" : "none"); });
   }
 
+  /** ข้อมูลของ SEC ที่มีในเครื่อง (ครั้งล่าสุดที่โหลดได้ หรือข้อมูลสำรอง) ไม่เรียกเว็บแอป */
+  function localData(sec) {
+    var fb = (window.ENGSE207_SCHEDULE || {})["S" + sec], cached = null;
+    try { cached = JSON.parse(localStorage.getItem(KEY + "S" + sec) || "null"); } catch (e) { cached = null; }
+    if (cached && valid(cached.data) && (!valid(fb) || String(cached.data.updated) >= String(fb.updated))) return cached.data;
+    return valid(fb) ? fb : null;
+  }
+
+  /** สื่อของครั้งนี้ (เอกสาร สไลด์ ใบงาน) เปิดแล้วหรือยัง ตามช่องติ๊ก "เปิดสื่อ" ในแท็บกำหนดการ
+   *  ไม่มีข้อมูล ไม่พบครั้งนี้ หรือช่องว่าง = เปิด · ซ่อนแค่ลิงก์ ไฟล์ที่ push แล้วยังเปิดได้ถ้ารู้ URL */
+  function matOpen(data, id) {
+    var ss = data && Array.isArray(data.sessions) ? data.sessions : [];
+    for (var i = 0; i < ss.length; i++) if (ss[i].id === id) return ss[i].open !== false;
+    return true;
+  }
+  /** ลิงก์นี้เป็นสื่อของครั้งไหน: notes/tNN.html · slides/tNN-*.html · handouts/tNN-*.html → "TNN" (อื่น ๆ = "") */
+  function matOf(href) {
+    var m = /(?:^|\/)(?:notes\/t(\d\d)\.html|(?:slides|handouts)\/t(\d\d)-[\w-]+\.html)/.exec(String(href || ""));
+    return m ? "T" + (m[1] || m[2]) : "";
+  }
+
   /** แปลงข้อมูลดิบเป็นโมเดลที่หน้าเว็บใช้ */
   function model(data, t) {
     var off = offsetMin(data.offset), offMs = off * 6e4;
@@ -400,7 +421,7 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initMenu); else initMenu();
 
-  window.ENGSE207Schedule = { load: load, getSec: getSec, setSec: setSec, secSwitch: secSwitch, secUI: secUI, secInfo: secInfo, blockNote: blockNote, withSec: withSec, keepSec: keepSec, model: model, now: now, date: date, shortDate: shortDate, time: time, due: due,
+  window.ENGSE207Schedule = { load: load, getSec: getSec, setSec: setSec, secSwitch: secSwitch, secUI: secUI, secInfo: secInfo, blockNote: blockNote, localData: localData, matOpen: matOpen, matOf: matOf, withSec: withSec, keepSec: keepSec, model: model, now: now, date: date, shortDate: shortDate, time: time, due: due,
     sessWhen: sessWhen, countdown: countdown, safeLink: safeLink, ics: ics, download: download, sourceText: sourceText, KIND: KIND,
     place: place, nextAfter: nextAfter, lineText: lineText, copyText: copyText };
 })();

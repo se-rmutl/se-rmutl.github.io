@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="portal.css?v=4">
   <link rel="stylesheet" href="secui.css?v=3">
   <script src="data.js?v=9" defer></script>
-  <script src="schedule-data.js?v=6" defer></script>
+  <script src="schedule-data.js?v=7" defer></script>
   <script src="tasks.js?v=11" defer></script>
-  <script src="schedule.js?v=4" defer></script>
+  <script src="schedule.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
@@ -141,6 +141,7 @@
       var peer = it.kind === "ประเมินเพื่อน";
       var u = peer ? X.safeLink(M.settings.peerUrl) : X.safeLink(it.link);
       if (!u) return peer ? '<p class="it-note">ลิงก์แบบประเมินจะแสดงที่นี่เมื่อเปิด</p>' : "";
+      if (!peer && X.matOf(u) && !X.matOpen(M.data, (it.brief && it.brief.assigned) || X.matOf(u))) return '<p class="it-note">ใบงานและเอกสารของครั้งนี้จะขึ้นก่อนคาบ</p>';
       var ext = /^https:/.test(u);
       return '<a class="it-link" href="' + esc(ext ? u : X.withSec(u, sec)) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" +
         esc(peer ? "เปิดแบบประเมินเพื่อน" : LINK_LABEL[u] || (/week01/.test(u) ? "ใบงาน T01" : "เปิดลิงก์")) + " →</a>";
@@ -164,8 +165,9 @@
       if (b.table) html += "<h5>" + esc(b.table.title) + "</h5><table>" + b.table.rows.map(function (r) { return '<tr><td><code>' + esc(r[0]) + "</code></td><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>";
       var meta = [b.done ? "<b>ถือว่าเสร็จเมื่อ</b> " + esc(b.done) : "", b.time ? "<b>เวลาโดยประมาณ</b> " + esc(b.time) : ""].filter(Boolean);
       if (meta.length) html += '<p class="meta">' + meta.join("<br>") + "</p>";
+      var shut = !!b.assigned && !X.matOpen(M.data, b.assigned);
       var links = (b.links || []).map(function (l) {
-        var u = X.safeLink(l.href); if (!u) return "";
+        var u = X.safeLink(l.href); if (!u || (shut && X.matOf(u))) return "";
         var ext = /^https:/.test(u);
         return '<a href="' + esc(ext ? u : X.withSec(u, sec)) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(l.label) + " →</a>";
       }).join("");

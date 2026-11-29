@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="secui.css?v=3">
   <script src="data.js?v=9" defer></script>
   <script src="plan.js?v=5" defer></script>
-  <script src="schedule-data.js?v=6" defer></script>
+  <script src="schedule-data.js?v=7" defer></script>
   <script src="tasks.js?v=11" defer></script>
-  <script src="schedule.js?v=4" defer></script>
+  <script src="schedule.js?v=5" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -212,7 +212,7 @@
     .kv dd { margin: 0; }
     .kv dd.ev { color: #3b4a60; }
     .links { margin-top: .85rem; padding: .7rem .75rem .75rem; border-radius: 10px; background: color-mix(in srgb, var(--c) 7%, #fff); border: 1px solid color-mix(in srgb, var(--c) 22%, #fff); }
-    .lgroup + .lgroup { margin-top: .55rem; padding-top: .5rem; border-top: 1px dashed color-mix(in srgb, var(--c) 35%, #fff); }
+    .lgroup:not([hidden]) ~ .lgroup:not([hidden]) { margin-top: .55rem; padding-top: .5rem; border-top: 1px dashed color-mix(in srgb, var(--c) 35%, #fff); }
     .lgroup p { margin-bottom: .3rem; font-size: .78rem; font-weight: 700; color: #3b4a60; }
     .lgroup div { display: flex; flex-wrap: wrap; gap: .35rem; }
     .lgroup a { display: inline-flex; align-items: center; min-height: 34px; padding: .2rem .65rem; border: 1px solid color-mix(in srgb, var(--c) 55%, #fff); border-radius: 999px; background: #fff;
@@ -706,8 +706,11 @@
             var xs = L.filter(function (l) { return l.g === g[0]; }).map(function (l) {
               return '<a' + (l.main ? ' class="main"' : "") + ' href="' + esc(l.href) + '"' + (l.sec ? " data-keep-sec" : "") + ">" + esc(l.label) + " →</a>";
             }).join("");
-            return xs ? '<div class="lgroup"><p>' + g[1] + "</p><div>" + xs + "</div></div>" : "";
+            var gated = g[0] === "read" || g[0] === "lab";
+            return xs ? '<div class="lgroup"' + (gated ? ' data-gate="' + id + '"' : "") + "><p>" + g[1] + "</p><div>" + xs + "</div></div>" : "";
           }).join("") + "</div>";
+          if (L.some(function (l) { return l.g === "read" || l.g === "lab"; }))
+            links = '<p class="pending" data-gate-note="' + id + '" hidden>เอกสาร สไลด์ และใบงานจะขึ้นก่อนคาบ</p>' + links;
         } else if (!s.exam) {
           links = '<p class="pending">เอกสาร สไลด์ และใบงานจะขึ้นก่อนคาบ' + (nHw ? ' · <a data-keep-sec href="deliverables.html#g-' + id.toLowerCase() + '">งานหลังเรียน ' + nHw + " ชิ้น →</a>" : "") + "</p>";
         }
@@ -757,6 +760,17 @@
       }).join("");
 
       if (!X) return;
+      /* เปิดสื่อ: ซ่อนกลุ่มลิงก์อ่าน/ปฏิบัติของครั้งที่ยังไม่ติ๊ก "เปิดสื่อ" ในแท็บกำหนดการของ SEC ที่เลือก
+         ยังไม่เลือก SEC = แสดงถ้ามี SEC ใดเปิดแล้ว (ดูจากข้อมูลในเครื่อง) */
+      function gate(isOpen) {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-gate]"), function (el) { el.hidden = !isOpen(el.getAttribute("data-gate")); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-gate-note]"), function (el) { el.hidden = isOpen(el.getAttribute("data-gate-note")); });
+      }
+      function gateAny() {
+        var ds = Object.keys(D.secs || {}).filter(function (k) { return !D.secs[k].block; }).map(function (k) { return X.localData(k); }).filter(Boolean);
+        gate(function (id) { return !ds.length || ds.some(function (d) { return X.matOpen(d, id); }); });
+      }
+      gateAny();
       /* วันเรียนของกลุ่มที่เลือก: วันที่ในการ์ด ป้ายครั้งถัดไป/เรียนแล้ว และลูกศรใต้แถบสัปดาห์ */
       var token = 0;
       function paintDates(sec) {
@@ -764,11 +778,12 @@
         Array.prototype.forEach.call(document.querySelectorAll("[data-date]"), function (el) { el.textContent = ""; });
         Array.prototype.forEach.call(document.querySelectorAll("[data-badge]"), function (el) { el.hidden = true; });
         Array.prototype.forEach.call(document.querySelectorAll(".card, .wk"), function (el) { el.classList.remove("is-next", "is-done", "next", "done"); });
-        if (!info) { $("plan-sec").innerHTML = "เลือก SEC ด้านบนเพื่อดูวันเรียนของกลุ่มคุณ"; return; }
-        if (info.block) { $("plan-sec").innerHTML = "<b>" + esc(info.label) + "</b> · " + X.blockNote(info); return; }
+        if (!info) { $("plan-sec").innerHTML = "เลือก SEC ด้านบนเพื่อดูวันเรียนของกลุ่มคุณ"; gateAny(); return; }
+        if (info.block) { $("plan-sec").innerHTML = "<b>" + esc(info.label) + "</b> · " + X.blockNote(info); gateAny(); return; }
         $("plan-sec").innerHTML = "วันเรียนของ <b>" + esc(info.label) + "</b> · วัน" + esc(info.day) + " " + esc(info.time) + " น.";
         X.load(sec, function (data) {
           if (my !== token || !data) return;
+          gate(function (id) { return X.matOpen(data, id); });
           var M = X.model(data, X.now()), target = M.current || M.next;
           M.sessions.forEach(function (s) {
             var el = document.querySelector('[data-date="' + s.id + '"]'), badge = document.querySelector('[data-badge="' + s.id + '"]');
