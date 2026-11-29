@@ -34,9 +34,10 @@ window.ENGSE207 = {
     "2": { label: "SEC 2", day: "ศุกร์", time: "08:00–13:00", room: "C3-405",
       scheduleUrl: "https://script.google.com/macros/s/AKfycbxKBakPvV5UT32IfZOyAdIVUgCwztr4qYyQN7RyNbBNc3cqPIyTeaykE2Ng1_iBtqLPNw/exec",
       formUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdiy-RhemGRhTjSwI-beuRGT6vH8QfOYnc4gwnUBl8IQZ_tqA/viewform" },
-    /* SEC3: เก็บ scheduleUrl และ formUrl ไว้ใน resources/data/deployment.txt จนกว่าจะเปิดใช้งานจริง */
-    "3": { label: "SEC 3", day: "อาทิตย์", time: "", room: "C3-407", block: true, scheduleUrl: "", formUrl: "",
-      note: "เรียนแบบ block course 6 วัน วันละ 8 ชั่วโมง กำหนดการและกำหนดส่งของ SEC 3 จะประกาศแยก" }
+    /* SEC3: เรียนเสาร์–อาทิตย์ 6 วัน มีหน้าวิชาแยก (site) · block = หน้าในเว็บนี้แสดง note พร้อมลิงก์ไป site แทนกำหนดการและฟอร์ม */
+    "3": { label: "SEC 3", day: "เสาร์–อาทิตย์", time: "08:00–20:00", room: "C3-407", block: true, scheduleUrl: "", formUrl: "",
+      site: "https://se-rmutl.github.io/engse207-hana-2569/",
+      note: "SEC 3 เรียนเสาร์–อาทิตย์ 6 วัน 08:00–20:00 ห้อง C3-407 ตารางเรียน งานที่ต้องส่ง และการลงทะเบียนทีมอยู่ที่หน้าวิชาของ SEC 3" }
   },
 
   /* ---------- กำหนดการและสิ่งที่ต้องส่ง (deliverables.html) */
