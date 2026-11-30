@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.5",
+    version: "2.6",
     term: "2/2569",
     updated: "25 พฤศจิกายน 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 สัปดาห์ในแผนนับจากสัปดาห์แรกของภาค วันที่จริงของแต่ละครั้งและวันหยุดดูที่หน้าสิ่งที่ต้องส่ง",
     history: [
+      { v: "2.6", date: "1 ธ.ค. 2569", note: "README.md หน้าแรกของ repo ทีม: แม่แบบ 5 หัวข้อ (ภาพรวม ทีมและหน้าที่ การรันระบบ ตารางเอกสาร การทำงานร่วมกัน) ตัวอย่าง SE LabBook และเพิ่มในโครงสร้าง repo มาตรฐาน แม่แบบ V&V Profile ฉบับ 1.2 ไม่ใส่รหัสนักศึกษาใน repo ที่เปิดให้ทุกคนอ่าน พร้อมตัวอย่างที่กรอกแล้ว สไลด์ครั้งที่ 2 ชุด 3 ฉบับ 1.2 และเอกสารประกอบการเรียนครั้งที่ 2 ฉบับ 1.3 เพิ่มงาน README" },
       { v: "2.5", date: "30 พ.ย. 2569", note: "หน้าสถานะการส่งงาน: ตรวจเนื้อหาไฟล์ด้วย ไฟล์ว่าง ยังเป็นแม่แบบ กรอกไม่ครบ หรือยังมีคำว่า รอข้อมูล/รอยืนยัน ขึ้น ! ต้องแก้ พร้อมเหตุผล เวลาส่งคือ commit แรกที่งานผ่านเกณฑ์ (สคริปต์ชีตอาจารย์ฉบับ 1.6)" },
       { v: "2.4", date: "30 พ.ย. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 1–2 ฉบับ 1.2: อ้างอิงแบบตัวเลข [n] ในเนื้อหา และรายการเอกสารอ้างอิงท้ายเอกสารแบบ IEEE ใช้รูปแบบนี้กับเอกสารครั้งต่อไป" },
       { v: "2.3", date: "30 พ.ย. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 1–2 ฉบับ 1.1: รูปทุกรูปมีลำดับและชื่อใต้รูป (รูปที่ 1.1, 2.1, …) ตารางทุกตารางมีลำดับและชื่อเหนือตาราง (ตารางที่ 1.1, 2.1, …) ใช้รูปแบบนี้กับเอกสารครั้งต่อไป" },
@@ -99,7 +100,8 @@ window.ENGSE601 = {
         { label: "ลงทะเบียนทีม", href: "register.html", g: "work" },
         { label: "ใบงาน", href: "handouts/session-01-worksheet.html", g: "work" },
         { label: "การ์ดกรณีศึกษา (PDF)", href: "handouts/ENGSE601-session-01-cases.pdf", g: "read" },
-        { label: "แม่แบบ V&V Profile", href: "handouts/vv-profile-template.md", g: "work" }
+        { label: "แม่แบบ V&V Profile", href: "handouts/vv-profile-template.md", g: "work" },
+        { label: "ตัวอย่าง V&V Profile SE LabBook", href: "handouts/vv-profile-example.md", g: "work" }
       ] },
     S2: { no: "ครั้งที่ 2", week: "สัปดาห์ 2", hours: 3, title: "V&V และแบบจำลองกระบวนการทดสอบ",
       topics: ["verification กับ validation", "IEEE 1012 และระดับความสำคัญของระบบ (integrity level)", "กระบวนการทดสอบตาม ISO/IEC/IEEE 29119-2", "V-model, Agile testing quadrants และ test pyramid", "ระดับและชนิดของการทดสอบ"],
@@ -112,6 +114,8 @@ window.ENGSE601 = {
         { label: "สไลด์ทั้ง 3 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-02-slides.pdf", g: "read" },
         { label: "แม่แบบ V&V Strategy", href: "handouts/vv-strategy-template.md", g: "work" },
         { label: "ตัวอย่าง V&V Strategy SE LabBook", href: "handouts/vv-strategy-example.md", g: "work" },
+        { label: "แม่แบบ README ของ repo", href: "handouts/readme-template.md", g: "work" },
+        { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md", g: "work" },
         { label: "คู่มือเขียน SRS", href: "srs-guide.html", g: "guide" },
         { label: "แม่แบบ SRS (Word)", href: "handouts/srs/ENGSE601-SRS-template.docx", g: "work" },
         { label: "ตัวอย่าง SRS SE LabBook (PDF)", href: "handouts/srs/ENGSE601-SRS-example-SE-LabBook.pdf", g: "work" }
@@ -218,6 +222,7 @@ window.ENGSE601 = {
     ],
     // โครงสร้าง repo มาตรฐาน { n: ชื่อ, d: คำอธิบาย, ids: รหัสงาน, c: โฟลเดอร์ย่อย }
     repo: [
+      { n: "README.md", d: "หน้าแรกของ repo: ระบบ ทีมและหน้าที่ วิธีรัน และตารางเอกสาร ตามแม่แบบ README", ids: ["REPO"] },
       { n: ".github/workflows/", d: "linter และชุดทดสอบอัตโนมัติที่รันทุก pull request", ids: ["D09", "D15"] },
       { n: "docs/", c: [
         { n: "srs/", d: "proposal.pdf (SE02 เดิม) · SRS-Txx.docx และ .pdf · figures/", ids: ["D05", "D07", "CP1"] },
