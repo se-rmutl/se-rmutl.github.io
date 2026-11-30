@@ -35,6 +35,13 @@
  *   แก้สคริปต์ภายหลัง: Deploy > Manage deployments > แก้ deployment เดิม > Version: New version
  *   (URL เดิมใช้ต่อได้ ถ้าสร้าง deployment ใหม่จะได้ URL ใหม่)
  *
+ * ฉบับ 1.6 (30 พ.ย. 2569): ตรวจเนื้อหาไฟล์ ไม่ใช่แค่มีไฟล์ · เวลาส่ง = commit แรกที่งานผ่านเกณฑ์
+ *   ไฟล์ว่าง เล็กเกินไป ยังเป็นแม่แบบหรือตัวอย่างของรายวิชา กรอกแม่แบบไม่ครบทุกหัวข้อ ## หรือมีคำว่า รอข้อมูล รอยืนยัน TODO TBD ตั้งแต่ 3 จุด
+ *   ขึ้น "! ต้องแก้" พร้อมเหตุผล · โฟลเดอร์ไม่นับ .gitkeep และ README.md · workflow ของ D09 ต้องมี lint และของ D15 ต้องรันทดสอบ
+ *   กติกาในคอลัมน์ M มีตัวเลือกต่อท้าย !tpl= !not= !has= !min= (ดูหัวข้อ submissions ด้านล่าง)
+ *   แผ่นการส่งงานแสดงเฉพาะงานที่เลยกำหนดหรือครบกำหนดใน 14 วัน และเขียนใหม่เฉพาะเมื่อผลเปลี่ยนจริง (ฉบับก่อนเขียนทุกชั่วโมงเมื่อข้อมูลยาว)
+ *   แผ่นทีม: V&V Profile ที่ยังไม่ผ่าน เปลี่ยน "ส่งแล้ว" ที่สคริปต์เคยใส่เป็น "ต้องแก้" ค่าที่อาจารย์ใส่เองไม่แตะ
+ *   รอบแรกหลังอัปเดตจะไล่ประวัติ commit ใหม่ทั้งหมด (ราว 250 ครั้ง ใช้เวลาไม่ถึง 1 นาที) · ต้อง deploy ใหม่ (New version)
  * ฉบับ 1.5.2 (26 พ.ย. 2569): แผ่นการส่งงานและแผ่นข้อมูลการส่งเขียนใหม่เฉพาะเมื่อผลตรวจเปลี่ยน (ประวัติเวอร์ชันไม่รก)
  *   เวลาตรวจล่าสุดเก็บใน Script Properties · แผ่นทีม: ติ๊ก V&V Profile (G) = ส่งแล้ว และใบงานครั้งที่ 1 (Q) เมื่อพบไฟล์ใน repo
  *   ไม่แตะช่องที่อาจารย์ใส่ค่าอื่นไว้ เช่น "ต้องแก้" และไม่ลบค่าที่ติ๊กแล้ว · ต้อง deploy ใหม่ (New version)
@@ -828,21 +835,41 @@ function teamEditLink() {
   ui.showModalDialog(html, 'ลิงก์แก้ไขคำตอบ ' + t);
 }
 
-/* ------------------------------------------------------------------ submissions (ฉบับ 1.5)
+/* ------------------------------------------------------------------ submissions (ฉบับ 1.6)
  * ตรวจการส่งงานจาก repo ของแต่ละทีมผ่าน GitHub API (อ่านอย่างเดียว ไม่แก้อะไรใน repo)
  * กติกาการตรวจอยู่ในแผ่นกำหนดการ คอลัมน์ M "ตรวจใน repo" ของตารางสิ่งที่ต้องส่ง คั่นหลายส่วนด้วย ;
- *   access                 อาจารย์เปิด repo ได้ (repo เป็น public)
- *   file:PATH~คำ1,คำ2      มีไฟล์ตาม path ({T} = รหัสทีม) คำหลัง ~ ใช้หาไฟล์ที่วางผิดที่เพื่อบอกทีม
- *   dir:PATH/              มีไฟล์อย่างน้อย 1 ไฟล์ในโฟลเดอร์
- *   tag:NAME               มี tag ชื่อนี้
- *   labels:a,b,c           มีป้าย issue ครบทุกชื่อ
- * ผลเก็บในแผ่นซ่อน "ข้อมูลการส่ง" (ทีมละแถว) แล้วเขียนแผ่น "การส่งงาน" ใหม่ทุกครั้ง
+ *   access                   อาจารย์เปิด repo ได้ (repo เป็น public)
+ *   file:PATH~คำ1,คำ2!ตัวเลือก  มีไฟล์ตาม path ({T} = รหัสทีม) และเนื้อหาผ่านเกณฑ์ คำหลัง ~ ใช้หาไฟล์ที่วางผิดที่
+ *   dir:PATH/!ตัวเลือก         มีไฟล์ที่ผ่านเกณฑ์อย่างน้อย 1 ไฟล์ในโฟลเดอร์ ไม่นับ .gitkeep ไฟล์ว่าง และ README.md
+ *   tag:NAME                 มี tag ชื่อนี้
+ *   labels:a,b,c             มีป้าย issue ครบทุกชื่อ
+ * ตัวเลือก (ต่อท้ายด้วย ! คั่นหลายตัวเลือกด้วย !)
+ *   tpl=handouts/x.md        แม่แบบในเว็บรายวิชา: ไฟล์ต้องไม่เหมือนแม่แบบ และไฟล์ .md ต้องกรอกทุกหัวข้อ ## ของแม่แบบ
+ *   not=a.docx,b.pdf         ไฟล์ในเว็บรายวิชาที่ห้ามส่งซ้ำ เช่น ตัวอย่าง SE LabBook
+ *   has=lint | has=test      workflow ต้องมีขั้นตอน lint หรือการรันทดสอบ
+ *   min=20k                  ขนาดขั้นต่ำ (ค่าเริ่มต้น pdf 10k · docx 12k · md 200 ไบต์ · อื่น ๆ 30 ไบต์)
+ * เกณฑ์เนื้อหาไฟล์ .md: เนื้อหาไม่น้อยเกินไป และมีคำว่า รอข้อมูล รอยืนยัน TODO TBD ฯลฯ ไม่ถึง 3 จุด
+ * ผล 4 แบบ: ผ่าน · มีไฟล์แต่ยังไม่ผ่าน (ต้องแก้ พร้อมเหตุผล) · อยู่ใน branch อื่น · ยังไม่มี
+ * เวลาส่ง = เวลา commit แรกที่ทำให้งานผ่านเกณฑ์ (ไล่ประวัติ commit ของ path นั้น) ไม่ใช่เวลาที่สร้างไฟล์ครั้งแรก
+ * ผลเก็บในแผ่นซ่อน "ข้อมูลการส่ง" (ทีมละแถว) แผ่น "การส่งงาน" เขียนใหม่เฉพาะเมื่อผลเปลี่ยน
  * หน้าเว็บอ่านผลจาก doGet?what=submissions (มีแต่รหัสทีมและสถานะ ไม่มีชื่อ อีเมล หรือคะแนน)
  */
 var SUB = { sheet: 'การส่งงาน', store: 'ข้อมูลการส่ง', tokenProp: 'engse601.githubToken',
-  sigProp: 'engse601.submissions.sig', checkedProp: 'engse601.submissions.checked',
+  sigProp: 'engse601.submissions.sig', checkedProp: 'engse601.submissions.checked', filledProp: 'engse601.submissions.filled',
   cacheKey: 'engse601.submissions.v1', cacheSec: 300, recheckSec: 300, aheadDays: 14, maxBranches: 6,
+  ver: 2, budgetMs: 240000, maxBlobs: 12, maxTextBytes: 400000, maxSubdirs: 3,
   api: 'https://api.github.com' };
+
+var SUB_SKIP = /^(\.gitkeep|\.keep|\.gitignore|\.ds_store|thumbs\.db|desktop\.ini)$/i;
+var SUB_TEXT = /\.(md|markdown|txt|rst|adoc|ya?ml|csv|json|html?|xml|feature|[cm]?js|jsx|tsx?|py|java|php|dart|go|rb|cs|kt|sql|sh)$/i;
+var SUB_DOC = /\.(md|markdown|txt|rst|adoc)$/i;
+var SUB_MIN = { pdf: 10240, docx: 12000, xlsx: 6000, pptx: 20000, md: 200, markdown: 200 };
+var SUB_DRAFT = /รอข้อมูล|รอวิเคราะห์|รอระบุ|รอแก้|รอกรอก|รอยืนยัน|รอตรวจ|รอส่ง|ยังไม่รับรอง|เตรียมโครงสร้าง|\bTODO\b|\bTBD\b(?![-_ ]?\d)|lorem ipsum|\bplaceholder\b/gi;
+var SUB_HAS = {
+  lint: /lint|eslint|flake8|ruff|pylint|prettier|stylelint|checkstyle|phpcs|phpstan|dart analyze|flutter analyze|golangci|rubocop|ktlint|black --check|mypy|sonar/i,
+  test: /\btests?\b|jest|pytest|vitest|mocha|phpunit|junit|unittest|playwright|cypress|go test|cargo test|gradle\S* (check|test)|mvn\S* (verify|test)/i
+};
+var SUB_TPL = {};   // แม่แบบที่โหลดแล้วในการรันครั้งนี้
 
 /** เมนู: ตรวจทุกทีมตอนนี้ */
 function checkSubmissions() {
@@ -874,7 +901,8 @@ function runSubmissionCheck_(ss, onlyTeams) {
   try { CacheService.getScriptCache().remove(SUB.cacheKey); } catch (e) { /* ไม่มีแคช */ }
   var warn = gh.token ? '' : 'ยังไม่ได้ตั้ง GitHub token: GitHub จำกัดการเรียกเมื่อไม่มี token ผลอาจไม่ครบ (เมนู ENGSE601 > ตั้ง GitHub token)';
   if (gh.limited) warn = (warn ? warn + '\n' : '') + 'GitHub จำกัดการเรียกระหว่างตรวจ บางทีมยังไม่ได้ตรวจรอบนี้ ลองใหม่ภายหลัง';
-  return { summary: 'ตรวจ ' + res.checked + ' ทีม · เรียก GitHub ' + gh.calls + ' ครั้ง' + (filled ? ' · ติ๊กส่งแล้วในแผ่นทีม ' + filled + ' ช่อง' : ''), warn: warn };
+  if (res.pending) warn = (warn ? warn + '\n' : '') + 'ยังหาเวลาส่งไม่ครบ ' + res.pending + ' งาน (หมดเวลารอบนี้) รอบถัดไปจะหาต่อเอง';
+  return { summary: 'ตรวจ ' + res.checked + ' ทีม · เรียก GitHub ' + gh.calls + ' ครั้ง' + (filled ? ' · ปรับแผ่นทีม ' + filled + ' ช่อง' : ''), warn: warn };
 }
 
 /** งานที่มีกติกาตรวจและมีกำหนดส่ง เรียงตามกำหนดส่ง */
@@ -885,16 +913,26 @@ function subItems_(sc) {
 }
 
 function parseRules_(s) {
+  var list = function (x) { return x.split(',').map(function (y) { return y.trim(); }).filter(String); };
   return s.split(';').map(function (p) { return p.trim(); }).filter(String).map(function (p) {
     if (p === 'access') return { k: 'access' };
     var m = p.match(/^(file|dir|tag|labels):(.+)$/);
     if (!m) return { k: 'bad', v: p };
-    var v = m[2].trim(), hints = [];
+    var segs = m[2].split('!'), v = segs[0].trim(), hints = [], opt = { tpl: [], not: [], has: '', min: 0 };
+    segs.slice(1).forEach(function (o) {
+      var i = o.indexOf('='), k = (i < 0 ? o : o.slice(0, i)).trim().toLowerCase(), val = i < 0 ? '' : o.slice(i + 1).trim();
+      if (k === 'tpl' || k === 'not') opt[k] = list(val);
+      else if (k === 'has') opt.has = val;
+      else if (k === 'min') {
+        var n = val.match(/^(\d+(?:\.\d+)?)\s*([km]?)/i);
+        if (n) opt.min = Math.round(parseFloat(n[1]) * ({ k: 1024, m: 1048576 }[n[2].toLowerCase()] || 1));
+      }
+    });
     var t = v.indexOf('~');
-    if (t >= 0) { hints = v.slice(t + 1).split(',').map(function (h) { return h.trim().toLowerCase(); }).filter(String); v = v.slice(0, t).trim(); }
-    if (m[1] === 'labels') return { k: 'labels', v: v.split(',').map(function (x) { return x.trim(); }).filter(String) };
+    if (t >= 0) { hints = list(v.slice(t + 1)).map(function (h) { return h.toLowerCase(); }); v = v.slice(0, t).trim(); }
+    if (m[1] === 'labels') return { k: 'labels', v: list(v) };
     if (m[1] === 'dir' && !/\/$/.test(v)) v += '/';
-    return { k: m[1], v: v, hints: hints };
+    return { k: m[1], v: v, hints: hints, opt: opt, sig: segs.slice(1).map(function (x) { return x.trim(); }).join('!') };
   });
 }
 
@@ -938,27 +976,202 @@ function ghFetchAll_(gh, paths) {
 
 function enc_(s) { return String(s).split('/').map(encodeURIComponent).join('/'); }
 
+/* ---------- เกณฑ์เนื้อหา */
+
+/** SHA-1 แบบ git blob ของไฟล์ (ใช้เทียบกับไฟล์ใน repo ได้โดยไม่ต้องดาวน์โหลด) */
+function gitSha_(bytes) {
+  var head = Utilities.newBlob('blob ' + bytes.length).getBytes();
+  head.push(0);
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_1, head.concat(bytes));
+  return d.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+
+/** แม่แบบหรือไฟล์ตัวอย่างจากเว็บรายวิชา: { sha, text (เฉพาะ .md) } */
+function subTpl_(path) {
+  if (SUB_TPL.hasOwnProperty(path)) return SUB_TPL[path];
+  var key = 'engse601.tpl.' + path, cache = null, info = null;
+  try { cache = CacheService.getScriptCache(); var hit = cache.get(key); if (hit) info = JSON.parse(hit); } catch (e) { info = null; }
+  if (!info) {
+    try {
+      var r = UrlFetchApp.fetch(SITE_URL + path.replace(/^\//, ''), { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) {
+        info = { sha: gitSha_(r.getContent()) };
+        if (SUB_DOC.test(path)) info.text = r.getContentText('UTF-8');
+        if (cache) { try { cache.put(key, JSON.stringify(info), 21600); } catch (e) { /* ใหญ่เกินแคช */ } }
+      }
+    } catch (e) { info = null; }
+  }
+  SUB_TPL[path] = info;
+  return info;
+}
+
+function subNorm_(s) { return String(s).replace(/\*\*|`|【|】/g, '').replace(/\s+/g, ' ').trim(); }
+function subLen_(s) { return String(s).replace(/[\s|\-*:#>_\[\]()\/.,·`]+/g, '').length; }
+function subSecs_(text) {
+  var secs = {}, order = [], cur = null;
+  String(text).split(/\r?\n/).forEach(function (ln) {
+    var m = ln.match(/^##\s+(\d+)/);
+    if (m) { cur = m[1]; if (!secs[cur]) { secs[cur] = []; order.push(cur); } return; }
+    if (cur) secs[cur].push(ln);
+  });
+  return { secs: secs, order: order };
+}
+
+/** วัดว่ากรอกแม่แบบไปแค่ไหน: นับเฉพาะข้อความที่ไม่ได้มาจากแม่แบบ แยกตามหัวข้อ ## */
+function subFill_(text, tpl) {
+  var tl = String(tpl).split(/\r?\n/).map(subNorm_).filter(String), tset = {};
+  tl.forEach(function (x) { tset[x] = 1; });
+  var pre = tl.filter(function (x) { return /:$/.test(x) || x.indexOf('____') >= 0; })
+    .map(function (x) { return x.split('____')[0]; }).filter(String)
+    .sort(function (a, b) { return b.length - a.length; });
+  var fill = function (lines) {
+    var n = 0;
+    lines.forEach(function (ln) {
+      var x = subNorm_(ln);
+      if (!x || tset[x]) return;
+      var rem = x;
+      for (var i = 0; i < pre.length; i++) if (x.indexOf(pre[i]) === 0) { rem = x.slice(pre[i].length); break; }
+      n += subLen_(rem);
+    });
+    return n;
+  };
+  var T = subSecs_(tpl), F = subSecs_(text), missing = [], empty = [];
+  T.order.forEach(function (k) { if (!F.secs[k]) missing.push(k); else if (fill(F.secs[k]) < 20) empty.push(k); });
+  return { total: fill(String(text).split(/\r?\n/)), missing: missing, empty: empty, n: T.order.length };
+}
+
+/** ตัดสินเนื้อหาไฟล์ข้อความ คืน { ok: 1|0, why } */
+function subTextVerdict_(text, rule, name) {
+  var why = [], doc = SUB_DOC.test(name), opt = rule.opt || {};
+  var tpls = (opt.tpl || []).map(subTpl_).filter(function (t) { return t && t.text; });
+  var bad = (opt.tpl || []).concat(opt.not || []).map(subTpl_).filter(function (t) { return t && t.text; });
+  var nt = subNorm_(text);
+  if (bad.some(function (t) { return subNorm_(t.text) === nt; })) return { ok: 0, why: 'ยังเป็นแม่แบบหรือตัวอย่างของรายวิชา' };
+  if (tpls.length) {
+    var f = subFill_(text, tpls[0].text);
+    if (f.total < 80) return { ok: 0, why: 'ยังไม่ได้กรอกแม่แบบ' };
+    if (f.n && f.missing.length * 2 >= f.n) why.push('ไม่ได้ใช้หัวข้อ ## 1–' + f.n + ' ตามแม่แบบ');
+    else {
+      if (f.missing.length) why.push('ไม่มีหัวข้อ ' + f.missing.join(', '));
+      if (f.empty.length) why.push('หัวข้อ ' + f.empty.join(', ') + ' ยังไม่ได้กรอก');
+    }
+  } else if (doc && subLen_(text) < 150) why.push('เนื้อหาน้อยเกินไป');
+  if (doc) {
+    var mk = String(text).match(SUB_DRAFT) || [];
+    if (mk.length >= 3) {
+      var seen = {}, uq = mk.filter(function (x) { var k = x.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+      why.push('มีคำว่า ' + uq.slice(0, 3).map(function (x) { return '"' + x + '"'; }).join(' ') + ' รวม ' + mk.length + ' จุด');
+    }
+  }
+  if (opt.has) {
+    var re = SUB_HAS[opt.has];
+    if (!re) { try { re = new RegExp(opt.has, 'i'); } catch (e) { re = null; } }
+    if (re && !re.test(text)) why.push(opt.has === 'lint' ? 'ไม่พบขั้นตอน lint' : opt.has === 'test' ? 'ไม่พบขั้นตอนรันทดสอบ' : 'ไม่พบ ' + opt.has);
+  }
+  return { ok: why.length ? 0 : 1, why: why.join(' · ') };
+}
+
+function subSize_(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' ไบต์'; }
+
+/** ตัดสินไฟล์ 1 ไฟล์ { path, size, sha } คืน { ok, why } หรือ { need: sha } ถ้าต้องอ่านเนื้อหาก่อน */
+function subEntry_(e, rule, run) {
+  var name = e.path.split('/').pop(), ext = ((name.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase(), opt = rule.opt || {};
+  if (SUB_SKIP.test(name)) return { ok: 0, why: name + ' เป็นไฟล์จองที่', skip: true };
+  if (!e.size) return { ok: 0, why: name + ' เป็นไฟล์ว่าง' };
+  var min = opt.min || SUB_MIN[ext] || 30;
+  if (e.size < min) return { ok: 0, why: name + ' เล็กเกินไป (' + subSize_(e.size) + ')' };
+  var bad = (opt.tpl || []).concat(opt.not || []).map(subTpl_).filter(Boolean);
+  if (bad.some(function (t) { return t.sha === e.sha; })) return { ok: 0, why: name + ' ยังเป็นไฟล์แม่แบบหรือตัวอย่างของรายวิชา' };
+  if (!SUB_TEXT.test(name) || !(SUB_DOC.test(name) || opt.has) || e.size > SUB.maxTextBytes) return { ok: 1 };
+  var key = e.sha + '|' + (rule.sig || ''), v = run.bv[key];
+  if (!v) {
+    if (!run.bt.hasOwnProperty(e.sha)) return { need: e.sha };
+    var r = subTextVerdict_(run.bt[e.sha] || '', rule, name);
+    v = run.bv[key] = [r.ok, r.why];
+  }
+  if (!run.hist) run.used[key] = 1;
+  return { ok: v[0], why: v[1] ? name + ': ' + v[1] : '' };
+}
+
+/** ตัดสินงาน 1 ส่วน (file หรือ dir) จากรายการไฟล์ คืน { found, ok, why[] } หรือ { need: [sha] } */
+function subPartEval_(rule, path, entries, run) {
+  if (rule.k === 'file') {
+    var lp = path.toLowerCase(), e = entries.filter(function (x) { return x.path === path; })[0] ||
+      entries.filter(function (x) { return x.path.toLowerCase() === lp; })[0];
+    if (!e) return { found: false };
+    var v = subEntry_(e, rule, run);
+    if (v.need) return { need: [v.need] };
+    return { found: true, ok: v.ok, why: v.why ? [v.why] : [], sha: e.sha };
+  }
+  var files = entries.filter(function (x) { return x.path.indexOf(path) === 0; });
+  if (!files.length) return { found: false };
+  var base = function (x) { return x.path.split('/').pop(); };
+  var real = files.filter(function (x) { return !SUB_SKIP.test(base(x)) && !/^readme(\.md)?$/i.test(base(x)); });
+  if (!real.length) return { found: true, ok: 0, why: ['มีแต่ ' + files.slice(0, 2).map(base).join(', ') + ' ยังไม่มีชิ้นงาน'] };
+  real.sort(function (a, b) { return (SUB_TEXT.test(a.path) ? 1 : 0) - (SUB_TEXT.test(b.path) ? 1 : 0) || (a.path < b.path ? -1 : 1); });
+  var need = [], why = [];
+  for (var i = 0; i < real.length; i++) {
+    var r = subEntry_(real[i], rule, run);
+    if (r.need) { if (need.length < SUB.maxBlobs) need.push(r.need); continue; }
+    if (r.ok) return { found: true, ok: 1, why: [] };
+    if (r.why && why.length < 2) why.push(r.why);
+  }
+  if (need.length) return { need: need };
+  return { found: true, ok: 0, why: why.length ? why : ['ยังไม่มีไฟล์ที่ผ่านเกณฑ์'] };
+}
+
+/** ดึงเนื้อหา blob ที่ต้องอ่าน (ข้อความ) เก็บใน run.bt */
+function subFetchBlobs_(gh, needs) {
+  var seen = {}, list = needs.filter(function (n) { var k = n.c.t.id + n.sha; if (seen[k] || n.c.run.bt.hasOwnProperty(n.sha)) return false; seen[k] = 1; return true; });
+  ghFetchAll_(gh, list.map(function (n) { return '/repos/' + n.c.t.owner + '/' + n.c.t.repo + '/git/blobs/' + n.sha; })).forEach(function (r, k) {
+    var n = list[k], txt = '';
+    if (r.code === 0) { n.c.failed = true; return; }
+    if (r.code === 200 && r.json && r.json.content) {
+      try { txt = Utilities.newBlob(Utilities.base64Decode(String(r.json.content).replace(/\s/g, ''))).getDataAsString('UTF-8'); } catch (e) { txt = ''; }
+    }
+    n.c.run.bt[n.sha] = txt;
+  });
+}
+
+/** ประเมินหลายงานพร้อมกัน วนดึงเนื้อหาไฟล์ที่ต้องอ่านจนตัดสินได้ (สูงสุด 3 รอบ) */
+function subEvalMany_(gh, jobs) {
+  var pending = jobs;
+  for (var round = 0; round < 3 && pending.length; round++) {
+    var needs = [];
+    pending.forEach(function (j) {
+      j.res = subPartEval_(j.rule, j.path, j.entries, j.c.run);
+      if (j.res.need) j.res.need.forEach(function (sha) { needs.push({ c: j.c, sha: sha }); });
+    });
+    pending = pending.filter(function (j) { return j.res.need; });
+    if (pending.length) subFetchBlobs_(gh, needs);
+  }
+  pending.forEach(function (j) { j.res = { found: true, ok: 0, why: ['อ่านเนื้อหาไฟล์ไม่ได้ รอบถัดไปจะตรวจใหม่'] }; j.c.failed = true; });
+}
+
 /* ---------- ตรวจ */
 
 /** ตรวจทีมทั้งหมดในรายการ ทีละขั้นแบบขนานข้ามทีม แล้วเขียนผลลง store */
 function subCheckTeams_(gh, teams, items, store, now) {
-  var nowS = Math.floor(now.getTime() / 1000);
+  var nowS = Math.floor(now.getTime() / 1000), t0 = Date.now();
   var ctx = teams.map(function (t) {
     var old = store[t.id] || {};
-    return { t: t, st: { checked: nowS, access: 'norepo', def: '', cells: {}, old: old.cells || {} } };
+    var oldOk = old.ver === SUB.ver;
+    return { t: t, old: oldOk ? (old.cells || {}) : {}, run: { bt: {}, bv: oldOk ? (old.bv || {}) : {}, used: {} },
+      st: { checked: nowS, access: 'norepo', def: '', cells: {} } };
   });
   var live = ctx.filter(function (c) { return c.t.owner; });
+  var base = function (c) { return '/repos/' + c.t.owner + '/' + c.t.repo; };
   // 1) repo
-  var r1 = ghFetchAll_(gh, live.map(function (c) { return '/repos/' + c.t.owner + '/' + c.t.repo; }));
+  var r1 = ghFetchAll_(gh, live.map(base));
   live.forEach(function (c, i) {
     var r = r1[i];
-    if (r.code === 200 && r.json) { c.st.access = 'ok'; c.st.def = r.json.default_branch || ''; c.st.priv = !!r.json.private; }
+    if (r.code === 200 && r.json) { c.st.access = 'ok'; c.st.def = r.json.default_branch || ''; }
     else if (r.code === 0) { c.st.access = 'skip'; c.failed = true; }
     else c.st.access = 'noaccess';
   });
   live = live.filter(function (c) { return c.st.access === 'ok'; });
   // 2) branches
-  var r2 = ghFetchAll_(gh, live.map(function (c) { return '/repos/' + c.t.owner + '/' + c.t.repo + '/branches?per_page=100'; }));
+  var r2 = ghFetchAll_(gh, live.map(function (c) { return base(c) + '/branches?per_page=100'; }));
   live.forEach(function (c, i) {
     if (r2[i].code === 0) c.failed = true;
     var list = (r2[i].code === 200 && Array.isArray(r2[i].json)) ? r2[i].json : [];
@@ -967,114 +1180,192 @@ function subCheckTeams_(gh, teams, items, store, now) {
     if (!c.branches.length) c.st.access = 'empty';
   });
   live = live.filter(function (c) { return c.st.access === 'ok'; });
-  // 3) tree ของแต่ละ branch (+ labels ถ้ามีกติกา labels)
+  // 3) tree ของแต่ละ branch (ขนาดและ sha ของทุกไฟล์) + ป้าย + tag
   var needLabels = items.some(function (it) { return it.rules.some(function (r) { return r.k === 'labels'; }); });
+  var tags = [];
+  items.forEach(function (it) { it.rules.forEach(function (r) { if (r.k === 'tag' && tags.indexOf(r.v) < 0) tags.push(r.v); }); });
   var q3 = [], map3 = [];
   live.forEach(function (c, ci) {
-    c.trees = {};
-    c.branches.forEach(function (b) { q3.push('/repos/' + c.t.owner + '/' + c.t.repo + '/git/trees/' + b.sha + '?recursive=1'); map3.push([ci, 'tree', b.name]); });
-    if (needLabels) { q3.push('/repos/' + c.t.owner + '/' + c.t.repo + '/labels?per_page=100'); map3.push([ci, 'labels']); }
+    c.trees = {}; c.tags = {};
+    c.branches.forEach(function (b) { q3.push(base(c) + '/git/trees/' + b.sha + '?recursive=1'); map3.push([ci, 'tree', b.name]); });
+    if (needLabels) { q3.push(base(c) + '/labels?per_page=100'); map3.push([ci, 'labels']); }
+    tags.forEach(function (tg) { var n = tg.replace(/\{T\}/g, c.t.id); q3.push(base(c) + '/git/ref/tags/' + enc_(n)); map3.push([ci, 'tag', n]); });
   });
   ghFetchAll_(gh, q3).forEach(function (r, k) {
-    var c = live[map3[k][0]];
-    if (r.code === 0) c.failed = true;
-    if (map3[k][1] === 'tree') c.trees[map3[k][2]] = (r.code === 200 && r.json && r.json.tree) ? r.json.tree.filter(function (x) { return x.type === 'blob'; }).map(function (x) { return x.path; }) : [];
-    else c.labels = (r.code === 200 && Array.isArray(r.json)) ? r.json.map(function (l) { return String(l.name).toLowerCase(); }) : [];
+    var c = live[map3[k][0]], kind = map3[k][1];
+    if (r.code === 0) { c.failed = true; return; }
+    if (kind === 'tree') c.trees[map3[k][2]] = (r.code === 200 && r.json && r.json.tree) ? r.json.tree.filter(function (x) { return x.type === 'blob'; })
+      .map(function (x) { return { path: x.path, size: x.size || 0, sha: x.sha }; }) : [];
+    else if (kind === 'labels') c.labels = (r.code === 200 && Array.isArray(r.json)) ? r.json.map(function (l) { return String(l.name).toLowerCase(); }) : [];
+    else c.tags[map3[k][2]] = (r.code === 200 && r.json && r.json.object) ? r.json.object : null;
   });
-  // 4) ประเมินแต่ละงาน หาวันที่ commit แรกเฉพาะที่ยังไม่เคยบันทึก
-  var q4 = [], map4 = [];
-  live.forEach(function (c, ci) {
+  // 4) ประเมินแต่ละงานจาก tree ปัจจุบัน
+  var jobs = [];
+  live.forEach(function (c) {
     if (c.failed) return;
     items.forEach(function (it) {
-      var cell = subEval_(c, it);
+      var cell = { parts: [], hints: [] };
       c.st.cells[it.id] = cell;
-      cell.parts.forEach(function (p, pi) {
-        if (!p.found || p.kind === 'labels' || p.kind === 'access') return;
-        var prev = c.st.old[it.id] && c.st.old[it.id].pf && c.st.old[it.id].pf[pi];
-        if (p.kind !== 'tag' && prev && prev.p === p.key && prev.f) { p.f = prev.f; return; }
-        var base = '/repos/' + c.t.owner + '/' + c.t.repo;
-        if (p.kind === 'tag') q4.push(base + '/commits/' + enc_(p.ref));
-        else q4.push(base + '/commits?sha=' + encodeURIComponent(p.branch) + '&path=' + encodeURIComponent(p.path.replace(/\/$/, '')) + '&per_page=100');
-        map4.push(p); p.owner = c;
+      it.rules.forEach(function (r) {
+        if (r.k === 'access') { cell.parts.push({ kind: 'access', key: 'access', found: true, ok: 1, label: 'เปิด repo ได้' }); return; }
+        if (r.k === 'bad') { cell.parts.push({ kind: 'bad', key: 'bad', found: false, label: 'กติกาผิด: ' + r.v }); return; }
+        if (r.k === 'labels') {
+          var have = c.labels || [], miss = r.v.filter(function (x) { return have.indexOf(x.toLowerCase()) < 0; });
+          cell.parts.push({ kind: 'labels', key: 'labels', found: !miss.length, ok: miss.length ? 0 : 1, label: 'ป้าย ' + miss.join(', ') });
+          return;
+        }
+        if (r.k === 'tag') {
+          var tg = r.v.replace(/\{T\}/g, c.t.id), obj = c.tags[tg];
+          cell.parts.push({ kind: 'tag', key: 'tag:' + tg, ref: tg, obj: obj, found: !!obj, ok: obj ? 1 : 0, label: 'tag ' + tg });
+          return;
+        }
+        var path = r.v.replace(/\{T\}/g, c.t.id), lp = path.toLowerCase();
+        var test = r.k === 'dir' ? function (f) { return f.path.indexOf(path) === 0; } : function (f) { return f.path.toLowerCase() === lp; };
+        var hitB = null;
+        c.branches.forEach(function (b) { if (!hitB && (c.trees[b.name] || []).some(test)) hitB = b.name; });
+        var p = { kind: r.k, key: r.k + ':' + path, path: path, label: path, rule: r, found: false, ok: 0, branch: hitB || '', other: !!hitB && hitB !== c.st.def };
+        cell.parts.push(p);
+        if (hitB) jobs.push({ c: c, rule: r, path: path, entries: c.trees[hitB], part: p });
+        else if (r.k === 'file') subHints_(c, r, path, cell.hints);
       });
     });
   });
-  ghFetchAll_(gh, q4).forEach(function (r, k) {
-    var p = map4[k], d = null;
-    if (r.code === 0) { p.owner.failed = true; return; }
-    if (p.kind === 'tag' && r.code !== 200) { p.found = false; p.f = 0; return; }
-    if (r.code === 200 && r.json) {
-      var cm = Array.isArray(r.json) ? r.json[r.json.length - 1] : r.json;   // รายการเรียงใหม่ไปเก่า ตัวท้ายคือครั้งแรก
-      d = cm && cm.commit && (cm.commit.committer || cm.commit.author) && (cm.commit.committer || cm.commit.author).date;
-    }
-    p.f = d ? Math.floor(new Date(d).getTime() / 1000) : 0;
+  subEvalMany_(gh, jobs);
+  jobs.forEach(function (j) { j.part.found = !!j.res.found; j.part.ok = j.res.ok || 0; j.part.why = j.res.why || []; });
+  // 5) เวลาส่ง: ใช้เวลาที่บันทึกไว้ถ้างานผ่านเกณฑ์มาตลอด ไม่เช่นนั้นไล่ประวัติ commit หา commit แรกที่ผ่านเกณฑ์
+  var dates = [];
+  live.forEach(function (c) {
+    if (c.failed) return;
+    Object.keys(c.st.cells).forEach(function (id) {
+      c.st.cells[id].parts.forEach(function (p, pi) {
+        if (!p.ok || p.kind === 'labels' || p.kind === 'access' || p.kind === 'bad') return;
+        var prev = c.old[id] && c.old[id].pf && c.old[id].pf[pi];
+        if (p.kind === 'tag') {
+          if (prev && prev.p === p.key && prev.h === p.obj.sha && prev.f) { p.f = prev.f; p.h = prev.h; return; }
+          p.h = p.obj.sha;
+          dates.push({ c: c, p: p, tag: true });
+          return;
+        }
+        if (prev && prev.p === p.key && prev.v === 1 && prev.f) { p.f = prev.f; return; }
+        dates.push({ c: c, p: p });
+      });
+    });
   });
-  // 5) สรุปลง store
+  live.forEach(function (c) { c.run.hist = true; });   // ผลของไฟล์ในอดีตไม่ต้องเก็บไว้
+  var pending = subResolveDates_(gh, dates, t0);
+  // 6) สรุปลง store
   ctx.forEach(function (c) {
-    var out = { access: c.st.access, def: c.st.def, cells: {} };
     if (c.failed) { if (store[c.t.id]) store[c.t.id].stale = true; return; }
+    var out = { ver: SUB.ver, access: c.st.access, def: c.st.def, cells: {} };
     Object.keys(c.st.cells).forEach(function (id) {
       var cell = c.st.cells[id];
-      var all = cell.parts.every(function (p) { return p.found; });
-      var main = cell.parts.every(function (p) { return p.found && !p.other; });
-      var fs = cell.parts.map(function (p) { return p.f || 0; }).filter(Boolean);
+      var found = cell.parts.every(function (p) { return p.found; });
+      var good = cell.parts.every(function (p) { return p.ok; });
+      var main = cell.parts.every(function (p) { return p.ok && !p.other; });
+      var fs = cell.parts.map(function (p) { return p.f || 0; });
+      var fix = [];
+      cell.parts.forEach(function (p) { if (p.found && !p.ok) (p.why || []).forEach(function (w) { if (fix.indexOf(w) < 0) fix.push(w); }); });
       out.cells[id] = {
-        ok: all ? (main ? 1 : 2) : 0,                       // 1 ครบใน branch หลัก · 2 มีแต่อยู่ branch อื่น · 0 ยังไม่ครบ
-        f: all && fs.length ? Math.max.apply(null, fs) : 0,  // ครบเมื่อส่วนสุดท้ายเข้ามา
+        ok: good ? (main ? 1 : 2) : found ? 3 : 0,            // 1 ผ่านใน branch หลัก · 2 ผ่านแต่อยู่ branch อื่น · 3 มีครบแต่ยังไม่ผ่านเกณฑ์ · 0 ยังไม่มี
+        f: good && fs.every(Boolean) ? Math.max.apply(null, fs) : 0,   // ผ่านครบเมื่อส่วนสุดท้ายผ่าน
         miss: cell.parts.filter(function (p) { return !p.found; }).map(function (p) { return p.label; }),
+        fix: fix.slice(0, 4),
         br: cell.parts.filter(function (p) { return p.other; }).map(function (p) { return p.branch; })[0] || '',
-        hint: cell.hints.slice(0, 2),
-        pf: cell.parts.map(function (p) { return { p: p.key, f: p.f || 0 }; })
+        hint: cell.hints.slice(0, 2), ht: cell.hints.to || '',
+        pf: cell.parts.map(function (p) { var o = { p: p.key, v: p.ok ? 1 : 0, f: p.f || 0 }; if (p.h) o.h = p.h; return o; })
       };
+      if (cell.parts.length === 1 && cell.parts[0].kind === 'access') out.cells[id].f = 0;
     });
+    var bv = {};
+    Object.keys(c.run.used).sort().forEach(function (k) { if (c.run.bv[k]) bv[k] = c.run.bv[k]; });
+    out.bv = bv;
     store[c.t.id] = out;
   });
-  return { checked: ctx.length };
+  return { checked: ctx.length, pending: pending };
 }
 
-/** ประเมินงาน 1 ชิ้นของทีม 1 ทีม จาก tree ที่ดึงมาแล้ว */
-function subEval_(c, it) {
-  var tid = c.t.id, hints = [];
-  var parts = it.rules.map(function (r) {
-    if (r.k === 'access') return { kind: 'access', key: 'access', found: true, label: 'เปิด repo ได้' };
-    if (r.k === 'labels') {
-      var have = c.labels || [];
-      var miss = r.v.filter(function (x) { return have.indexOf(x.toLowerCase()) < 0; });
-      return { kind: 'labels', key: 'labels', found: !miss.length, label: 'ป้าย ' + miss.join(', ') };
+/** หาไฟล์ชื่อคล้ายที่วางผิดที่ เพื่อบอกทีม */
+function subHints_(c, r, path, hints) {
+  var words = (r.hints && r.hints.length ? r.hints : [path.split('/').pop().replace(/^\d+-/, '').replace(/\.[^.]+$/, '').toLowerCase()])
+    .filter(function (w) { return w.length >= 3 && ['readme', 'index', 'main'].indexOf(w) < 0; });
+  var ext = path.split('.').pop().toLowerCase(), stem = path.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
+  (c.trees[c.st.def] || []).forEach(function (f) {
+    var b = f.path.split('/').pop().toLowerCase(), bs = b.replace(/\.[^.]+$/, '');
+    var same = bs === stem && ['readme', 'index', 'main'].indexOf(stem) < 0;
+    if (b.split('.').pop() !== ext && !same) return;   // นามสกุลต่าง นับเฉพาะชื่อตรงกัน เช่น .md แทน .pdf
+    if ((same || words.some(function (w) { return b.indexOf(w) >= 0; })) && hints.indexOf(f.path) < 0 && f.path.toLowerCase() !== path.toLowerCase()) {
+      hints.push(f.path);
+      if (!hints.to) hints.to = path;
     }
-    if (r.k === 'tag') {
-      var tg = r.v.replace(/\{T\}/g, tid);
-      // ดูจาก tree ไม่ได้ ใช้การเรียก commits/{tag} ในขั้นถัดไป ถือว่าพบก่อน ถ้าไม่พบจะได้ f = 0 แล้วแก้เป็นไม่พบ
-      return { kind: 'tag', key: 'tag:' + tg, ref: tg, found: true, label: 'tag ' + tg };
-    }
-    if (r.k === 'bad') return { kind: 'bad', key: 'bad', found: false, label: 'กติกาผิด: ' + r.v };
-    var path = r.v.replace(/\{T\}/g, tid);
-    var test = r.k === 'dir'
-      ? function (f) { return f.indexOf(path) === 0; }
-      : function (f) { return f === path || f.toLowerCase() === path.toLowerCase(); };
-    var hitB = null;
-    c.branches.forEach(function (b) { if (!hitB && (c.trees[b.name] || []).some(test)) hitB = b.name; });
-    var p = { kind: r.k, key: r.k + ':' + path, path: path, label: path, found: !!hitB, branch: hitB || '', other: !!hitB && hitB !== c.st.def };
-    if (!hitB && r.k === 'file') {
-      var words = r.hints.length ? r.hints : [path.split('/').pop().replace(/^\d+-/, '').replace(/\.[^.]+$/, '').toLowerCase()]
-        .filter(function (w) { return w.length >= 4 && ['readme', 'index', 'main'].indexOf(w) < 0; });
-      var tree = c.trees[c.st.def] || [];
-      tree.forEach(function (f) {
-        var base = f.split('/').pop().toLowerCase(), ext = path.split('.').pop().toLowerCase();
-        if (base.split('.').pop() !== ext) return;
-        if (words.some(function (w) { return base.indexOf(w) >= 0; }) && hints.indexOf(f) < 0) hints.push(f);
-      });
-    }
-    return p;
   });
-  return { parts: parts, hints: hints };
+}
+
+function subCommitDate_(cm) {
+  var x = cm && (cm.commit ? (cm.commit.committer || cm.commit.author) : (cm.committer || cm.tagger || cm.author));
+  return x && x.date ? Math.floor(new Date(x.date).getTime() / 1000) : 0;
+}
+
+/**
+ * เวลาส่งของงานที่ผ่านเกณฑ์: ไล่ commit ที่แตะ path (ใหม่ไปเก่า) แบบแบ่งครึ่ง หา commit เก่าสุดที่ยังผ่านเกณฑ์ต่อเนื่องมาถึงปัจจุบัน
+ * tag ใช้วันที่ของ tag (annotated) หรือของ commit ที่ tag ชี้ คืนจำนวนงานที่ยังหาไม่เสร็จเพราะหมดเวลา
+ */
+function subResolveDates_(gh, jobs, t0) {
+  if (!jobs.length) return 0;
+  var base = function (c) { return '/repos/' + c.t.owner + '/' + c.t.repo; };
+  var tagJobs = jobs.filter(function (j) { return j.tag; }), fileJobs = jobs.filter(function (j) { return !j.tag; });
+  ghFetchAll_(gh, tagJobs.map(function (j) { return base(j.c) + (j.p.obj.type === 'tag' ? '/git/tags/' : '/git/commits/') + j.p.obj.sha; })).forEach(function (r, k) {
+    if (r.code === 0) { tagJobs[k].c.failed = true; return; }
+    tagJobs[k].p.f = r.code === 200 ? subCommitDate_(r.json) : 0;
+  });
+  ghFetchAll_(gh, fileJobs.map(function (j) {
+    return base(j.c) + '/commits?sha=' + encodeURIComponent(j.p.branch) + '&path=' + encodeURIComponent(j.p.path.replace(/\/$/, '')) + '&per_page=100';
+  })).forEach(function (r, k) {
+    var j = fileJobs[k];
+    if (r.code === 0) { j.c.failed = true; j.done = true; return; }
+    j.list = (r.code === 200 && Array.isArray(r.json)) ? r.json.map(function (cm) { return { sha: cm.sha, f: subCommitDate_(cm) }; }) : [];
+    j.lo = 0; j.hi = j.list.length;   // list[lo] ผ่านเกณฑ์ (ปัจจุบัน) · list[hi] ไม่ผ่าน (หรือเลยท้ายรายการ)
+    if (!j.list.length) j.done = true;
+  });
+  var open = fileJobs.filter(function (j) { return !j.done; });
+  while (open.length && Date.now() - t0 < SUB.budgetMs && !gh.limited) {
+    open.forEach(function (j) { j.mid = (j.lo + j.hi) >> 1; if (j.mid === j.lo) j.done = true; });
+    var step = open.filter(function (j) { return !j.done; });
+    if (!step.length) break;
+    // รายการไฟล์ของโฟลเดอร์ที่ commit กลาง (ไฟล์ใช้โฟลเดอร์แม่ · โฟลเดอร์ใช้ตัวเอง)
+    ghFetchAll_(gh, step.map(function (j) {
+      var dir = j.p.kind === 'file' ? j.p.path.split('/').slice(0, -1).join('/') : j.p.path.replace(/\/$/, '');
+      return base(j.c) + '/contents' + (dir ? '/' + enc_(dir) : '') + '?ref=' + j.list[j.mid].sha;
+    })).forEach(function (r, k) {
+      var j = step[k];
+      if (r.code === 0) { j.c.failed = true; j.done = true; return; }
+      var arr = r.code === 200 && Array.isArray(r.json) ? r.json : [];
+      j.entries = arr.filter(function (x) { return x.type === 'file'; }).map(function (x) { return { path: x.path, size: x.size || 0, sha: x.sha }; });
+      j.subdirs = j.p.kind === 'dir' ? arr.filter(function (x) { return x.type === 'dir'; }).slice(0, SUB.maxSubdirs) : [];
+    });
+    var sub = [], smap = [];
+    step.forEach(function (j) { if (!j.done) (j.subdirs || []).forEach(function (d) { sub.push(base(j.c) + '/git/trees/' + d.sha + '?recursive=1'); smap.push([j, d.path]); }); });
+    ghFetchAll_(gh, sub).forEach(function (r, k) {
+      var j = smap[k][0], pre = smap[k][1] + '/';
+      if (r.code === 200 && r.json && r.json.tree) r.json.tree.forEach(function (x) { if (x.type === 'blob') j.entries.push({ path: pre + x.path, size: x.size || 0, sha: x.sha }); });
+    });
+    var ev = step.filter(function (j) { return !j.done; }).map(function (j) { return { c: j.c, rule: j.p.rule, path: j.p.path, entries: j.entries, j: j }; });
+    subEvalMany_(gh, ev);
+    ev.forEach(function (e) { if (e.res.ok) e.j.lo = e.j.mid; else e.j.hi = e.j.mid; });
+    open = open.filter(function (j) { return !j.done && !j.c.failed; });
+  }
+  var left = 0;
+  fileJobs.forEach(function (j) {
+    if (j.list && j.list.length && (j.done || j.hi - j.lo <= 1) && !j.c.failed) j.p.f = j.list[j.lo].f;
+    else if (!j.c.failed) left++;
+  });
+  return left;
 }
 
 /* ---------- store */
 
 /** ลายเซ็นของผลตรวจ (ไม่รวมเวลาตรวจ) ใช้ตัดสินว่าต้องเขียนแผ่นใหม่ไหม */
 function subStoreSig_(st) {
-  return JSON.stringify(Object.keys(st).sort().map(function (k) { var o = st[k]; return [k, o.access, o.def, o.cells, !!o.stale]; }));
+  return JSON.stringify(Object.keys(st).sort().map(function (k) { var o = st[k]; return [k, o.ver, o.access, o.def, o.cells, o.bv, !!o.stale]; }));
 }
 
 /** เวลาตรวจล่าสุดรายทีม เก็บใน Script Properties (ไม่เขียนลงชีตทุกชั่วโมง) */
@@ -1087,27 +1378,41 @@ function subCheckedSave_(teams, store, now) {
   PropertiesService.getScriptProperties().setProperty(SUB.checkedProp, JSON.stringify(m));
 }
 
-/** แผ่นทีม: ติ๊กว่าส่งแล้วเมื่อพบไฟล์ใน branch หลัก ไม่แตะช่องที่อาจารย์ใส่ค่าอื่นไว้ (เช่น "ต้องแก้") และไม่ลบค่าที่ติ๊กแล้ว */
+/**
+ * แผ่นทีม: ผ่านเกณฑ์ → G "ส่งแล้ว" / Q ติ๊ก · มีไฟล์แต่ยังไม่ผ่าน → G "ต้องแก้" / Q ไม่ติ๊ก
+ * เขียนทับเฉพาะช่องว่าง ช่อง "ยังไม่ส่ง" และช่องที่สคริปต์เขียนไว้เองรอบก่อน (จำไว้ใน Script Properties)
+ * ค่าที่อาจารย์ใส่เองคงไว้ · ไม่ล้างค่าเมื่อไฟล์หายไป
+ */
 var SUB_TEAMCOLS = [
-  { item: 'D02', col: function () { return TEAM.c.profile; }, empty: ['', 'ยังไม่ส่ง'], val: 'ส่งแล้ว' },
-  { item: 'D03', col: function () { return TEAM.c.worksheet; }, empty: ['', false, 'FALSE'], val: true }
+  { item: 'D02', col: function () { return TEAM.c.profile; }, empty: ['', 'ยังไม่ส่ง'], val: 'ส่งแล้ว', fix: 'ต้องแก้' },
+  { item: 'D03', col: function () { return TEAM.c.worksheet; }, empty: ['', false, 'FALSE'], val: true }   // ใบงานส่งในคาบได้ด้วย จึงไม่เอาติ๊กออก
 ];
 function subFillTeamSheet_(ss, items, store, now) {
   var sh = ss.getSheetByName('ทีม');
   if (!sh) return 0;
-  var nowS = Math.floor(now.getTime() / 1000), n = 0;
+  var props = PropertiesService.getScriptProperties(), mine = {};
+  try { mine = JSON.parse(props.getProperty(SUB.filledProp) || '{}'); } catch (e) { mine = {}; }
+  var nowS = Math.floor(now.getTime() / 1000), n = 0, changed = false;
   var byId = {}; items.forEach(function (it) { byId[it.id] = it; });
   var rows = sh.getRange(TEAM.firstRow, 1, TEAM.rows, TEAM.width).getValues();
   rows.forEach(function (r, i) {
     var t = str_(r[TEAM.c.id - 1]), st = store[t];
-    if (!st) return;
+    if (!st || st.stale) return;
     SUB_TEAMCOLS.forEach(function (m) {
       var it = byId[m.item];
       if (!it) return;
-      var x = subState_(st, it, nowS), cur = r[m.col() - 1];
-      if ((x.s === 'ok' || x.s === 'late') && m.empty.indexOf(cur) >= 0) { sh.getRange(TEAM.firstRow + i, m.col()).setValue(m.val); n++; }
+      var x = subState_(st, it, nowS), cur = r[m.col() - 1], key = t + '|' + m.item;
+      var want = (x.s === 'ok' || x.s === 'late') ? m.val : x.s === 'fix' && m.fix !== undefined ? m.fix : undefined;
+      if (want === undefined || cur === want) { if (want !== undefined && mine[key] === undefined && cur === want) { mine[key] = want; changed = true; } return; }
+      // ค่า "ส่งแล้ว"/ติ๊กจากฉบับ 1.5.2 ที่ยังไม่มีบันทึก ถือว่าสคริปต์เขียน
+      var scriptOwned = mine.hasOwnProperty(key) ? cur === mine[key] : cur === m.val;
+      if (m.empty.indexOf(cur) >= 0 || scriptOwned) {
+        sh.getRange(TEAM.firstRow + i, m.col()).setValue(want);
+        mine[key] = want; changed = true; n++;
+      }
     });
   });
+  if (changed) props.setProperty(SUB.filledProp, JSON.stringify(mine));
   return n;
 }
 
@@ -1137,29 +1442,29 @@ function subStoreWrite_(ss, st) {
 
 /* ---------- สถานะสำหรับแสดงผล */
 
-/** สถานะของช่อง: ok ตรงเวลา · late ส่งช้า · branch อยู่ branch อื่น · due ยังไม่ส่งแต่ยังไม่ถึงกำหนด · miss เลยกำหนดแล้วยังไม่ส่ง · na เปิด repo ไม่ได้ */
+/**
+ * สถานะของช่อง: ok ตรงเวลา · late ส่งช้า · fix มีไฟล์แต่ยังไม่ผ่านเกณฑ์ · branch อยู่ branch อื่น
+ * due ยังไม่ส่งแต่ยังไม่ถึงกำหนด · miss เลยกำหนดแล้วยังไม่ส่ง · na เปิด repo ไม่ได้
+ */
 function subState_(team, it, nowS) {
   var dueS = Math.floor(it.due.getTime() / 1000);
   if (!team || team.access === 'noaccess' || team.access === 'norepo') return { s: 'na' };
   if (it.rules.every(function (r) { return r.k === 'access'; })) return { s: 'ok' };   // D01: repo เปิดได้ (รวม repo ที่ยังว่าง)
   var c = (team.cells || {})[it.id];
+  if (c && c.ok === 3) return { s: 'fix', fix: c.fix || [], over: nowS > dueS };
   if (!c || !c.ok) {
-    var miss = c ? c.miss : [];
-    return { s: nowS > dueS ? 'miss' : 'due', miss: miss, hint: c ? c.hint : [] };
+    return { s: nowS > dueS ? 'miss' : 'due', miss: c ? c.miss : [], hint: c ? c.hint : [], to: c ? c.ht || '' : '', fix: c ? c.fix || [] : [] };
   }
   if (c.ok === 2) return { s: 'branch', at: c.f, br: c.br };
   return { s: c.f && c.f > dueS ? 'late' : 'ok', at: c.f };
 }
 
-/** งานที่แสดง: กำหนดส่งไม่เกิน aheadDays วันข้างหน้า หรือมีทีมส่งแล้ว */
+/** งานที่แสดงในแผ่น: เลยกำหนดแล้ว หรือกำหนดส่งไม่เกิน aheadDays วันข้างหน้า (งานไกลกว่านั้นดูได้ที่หน้าเว็บ "แสดงทุกงาน") */
 function subVisibleItems_(items, store, nowS) {
-  return items.filter(function (it) {
-    if (it.due.getTime() / 1000 <= nowS + SUB.aheadDays * 86400) return true;
-    return Object.keys(store).some(function (t) { var c = (store[t].cells || {})[it.id]; return c && c.ok; });
-  });
+  return items.filter(function (it) { return it.due.getTime() / 1000 <= nowS + SUB.aheadDays * 86400; });
 }
 
-var SUB_MARK = { ok: '✓', late: '✓ ช้า', branch: '⚠ branch', due: '–', miss: '✗', na: '?' };
+var SUB_MARK = { ok: '✓', late: '✓ ช้า', fix: '! ต้องแก้', branch: '⚠ branch', due: '–', miss: '✗', na: '?' };
 
 function subFmt_(s, tz) { return s ? Utilities.formatDate(new Date(s * 1000), tz, 'd/M HH:mm') : ''; }
 
@@ -1170,48 +1475,58 @@ function subRender_(ss, sc, items, store, now, gh) {
   var teams = subTeams_(ss);
   var sh = ss.getSheetByName(SUB.sheet) || ss.insertSheet(SUB.sheet);
   var W = 2 + vis.length + 3;
+  var dueTxt = function (it) { return Utilities.formatDate(it.due, tz, 'd/M HH:mm'); };
   var head = ['ทีม', 'repo'].concat(vis.map(function (it) {
-    return it.id + '\n' + it.title + '\nส่ง ' + Utilities.formatDate(it.due, tz, 'd/M HH:mm');
+    return it.id + '\n' + it.title + '\nส่ง ' + dueTxt(it);
   })).concat(['ยังขาด', 'ข้อสังเกต', 'ข้อความเตือน (คัดลอกไป LINE)']);
   var rows = [], tones = [];
   teams.forEach(function (t) {
     var st = store[t.id];
     var repo = !t.owner ? 'ไม่มีลิงก์ repo' : !st ? 'ยังไม่ได้ตรวจ' : st.access === 'ok' ? 'public · ' + st.def :
       st.access === 'empty' ? 'public · ยังว่าง' : 'เปิดไม่ได้ (private หรือลิงก์ผิด)';
-    var lack = [], notes = [], row = [t.id, repo], tone = ['', st && st.access === 'ok' ? '' : st && st.access === 'empty' ? 'wa' : 'na'];
+    var lack = [], fixes = [], notes = [], row = [t.id, repo], tone = ['', st && st.access === 'ok' ? '' : st && st.access === 'empty' ? 'wa' : 'na'];
     vis.forEach(function (it) {
       var x = subState_(st, it, nowS), v = SUB_MARK[x.s];
+      var near = it.due.getTime() / 1000 <= nowS + SUB.aheadDays * 86400;
       if (x.at) v += ' ' + subFmt_(x.at, tz);
       if (x.s === 'branch') { v = '⚠ ' + x.br + (x.at ? ' ' + subFmt_(x.at, tz) : ''); notes.push(it.id + ' อยู่ใน branch ' + x.br + ' ยังไม่ merge เข้า ' + st.def); }
+      if (x.s === 'fix') {
+        fixes.push(it.id);
+        notes.push(it.id + ' ต้องแก้: ' + (x.fix.length ? x.fix.join(' · ') : 'ยังไม่ผ่านเกณฑ์'));
+      }
       if (x.s === 'due' || x.s === 'miss') {
-        if (it.due.getTime() / 1000 <= nowS + SUB.aheadDays * 86400) lack.push(it.id);
+        if (near) lack.push(it.id);
         if (x.miss && x.miss.length && x.miss.length < it.rules.length) notes.push(it.id + ' ยังขาด ' + x.miss.join(', '));
-        if (x.hint && x.hint.length) notes.push(it.id + ' พบ ' + x.hint.join(', ') + ' ให้ย้ายหรือเปลี่ยนชื่อเป็น ' + (it.rules[0].v || '').replace(/\{T\}/g, t.id));
+        if (x.fix && x.fix.length) notes.push(it.id + ' ต้องแก้: ' + x.fix.join(' · '));
+        if (x.hint && x.hint.length) notes.push(it.id + ' พบ ' + x.hint.join(', ') + ' ให้ย้ายหรือเปลี่ยนชื่อเป็น ' + (x.to || (it.rules[0].v || '').replace(/\{T\}/g, t.id)));
       }
       row.push(v);
-      tone.push({ ok: 'ok', late: 'wa', branch: 'wa', due: '', miss: 'no', na: 'na' }[x.s]);
+      tone.push({ ok: 'ok', late: 'wa', fix: x.over ? 'no' : 'wa', branch: 'wa', due: '', miss: 'no', na: 'na' }[x.s]);
     });
     var msg = '';
+    var byIdDue = function (id) { return dueTxt(vis.filter(function (x) { return x.id === id; })[0]); };
     if (!st || st.access === 'noaccess' || st.access === 'norepo')
       msg = t.id + ': อาจารย์ยังเปิด repo ไม่ได้ ตรวจว่าเป็น public และลิงก์ในแบบลงทะเบียนถูกต้อง';
     else if (lack.length || notes.length)
-      msg = t.id + (lack.length ? ': ยังขาด ' + lack.map(function (id) {
-        var it = vis.filter(function (x) { return x.id === id; })[0];
-        return id + ' (ส่ง ' + Utilities.formatDate(it.due, tz, 'd/M HH:mm') + ')';
-      }).join(', ') : ':') + (notes.length ? ' · ' + notes.join(' · ') : '') + ' · ดูสถานะที่ ' + SITE_URL + 'submissions.html';
-    rows.push(row.concat([lack.join(' ') || (st && st.access === 'ok' ? 'ครบ' : ''), notes.join(' · '), msg]));
+      msg = t.id + ':' + (lack.length ? ' ยังขาด ' + lack.map(function (id) { return id + ' (ส่ง ' + byIdDue(id) + ')'; }).join(', ') : '') +
+        (notes.length ? (lack.length ? ' ·' : '') + ' ' + notes.join(' · ') : '') + ' · ดูสถานะที่ ' + SITE_URL + 'submissions.html';
+    var lackTxt = lack.concat(fixes.map(function (id) { return id + '(แก้)'; })).join(' ');
+    rows.push(row.concat([lackTxt || (st && st.access === 'ok' ? 'ครบ' : ''), notes.join(' · '), msg]));
     tones.push(tone.concat(['', '', '']));
   });
-  var sig = JSON.stringify([head, rows, tones, !!gh.token]), props = PropertiesService.getScriptProperties();
-  if (props.getProperty(SUB.sigProp) === sig && sh.getRange(4, 1).getValue() === 'ทีม') return;   // ผลเหมือนเดิม ไม่เขียนแผ่น
-  props.setProperty(SUB.sigProp, sig.length > 8000 ? Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, sig, Utilities.Charset.UTF_8)) : sig);
+  var sig = JSON.stringify([head, rows, tones, !!gh.token, SUB.ver]), props = PropertiesService.getScriptProperties();
+  var sigStore = sig.length > 8000 ? Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, sig, Utilities.Charset.UTF_8)) : sig;
+  if (props.getProperty(SUB.sigProp) === sigStore && sh.getRange(4, 1).getValue() === 'ทีม') return;   // ผลเหมือนเดิม ไม่เขียนแผ่น
+  props.setProperty(SUB.sigProp, sigStore);
   sh.clear();
   sh.setConditionalFormatRules([]);
   sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();
   if (sh.getMaxColumns() < W) sh.insertColumnsAfter(sh.getMaxColumns(), W - sh.getMaxColumns());
   var stamp = Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm');
   sh.getRange(1, 1).setValue('การส่งงานใน repo ของแต่ละทีม').setFontWeight('bold').setFontSize(14);
-  sh.getRange(2, 1).setValue('ผลเปลี่ยนล่าสุด ' + stamp + ' น. (ระบบตรวจทุกชั่วโมง แผ่นนี้เขียนใหม่เฉพาะเมื่อผลเปลี่ยน · เวลาตรวจล่าสุดดูที่หน้าสถานะการส่ง) · ✓ มีไฟล์ตาม path (เวลา commit) · ✓ ช้า ส่งหลังกำหนด · ⚠ อยู่ใน branch อื่น · – ยังไม่ส่ง ยังไม่ถึงกำหนด · ✗ เลยกำหนดแล้วยังไม่ส่ง · ? เปิด repo ไม่ได้' +
+  sh.getRange(2, 1).setValue('ผลเปลี่ยนล่าสุด ' + stamp + ' น. (ระบบตรวจทุกชั่วโมง แผ่นนี้เขียนใหม่เฉพาะเมื่อผลเปลี่ยน · เวลาตรวจล่าสุดดูที่หน้าสถานะการส่ง) · ' +
+    '✓ ผ่านเกณฑ์ (เวลา commit ที่ผ่านเกณฑ์ครั้งแรก) · ✓ ช้า ผ่านเกณฑ์หลังกำหนด · ! ต้องแก้ มีไฟล์แต่ยังไม่ผ่านเกณฑ์ เช่น ไฟล์ว่าง ยังเป็นแม่แบบ กรอกไม่ครบ (ดูข้อสังเกต) · ' +
+    '⚠ อยู่ใน branch อื่น · – ยังไม่ส่ง ยังไม่ถึงกำหนด · ✗ เลยกำหนดแล้วยังไม่ส่ง · ? เปิด repo ไม่ได้' +
     (gh.token ? '' : ' · ยังไม่ได้ตั้ง GitHub token') + ' · กติกาการตรวจอยู่ในแผ่นกำหนดการ คอลัมน์ M · แผ่นนี้สคริปต์เขียนใหม่ทุกครั้ง อย่าพิมพ์ในแผ่นนี้')
     .setFontSize(9).setFontColor('#5d6878');
   if (!rows.length) return;
@@ -1226,7 +1541,7 @@ function subRender_(ss, sc, items, store, now, gh) {
   sh.setFrozenRows(4); sh.setFrozenColumns(1);
   sh.setColumnWidth(1, 56); sh.setColumnWidth(2, 140);
   for (var k = 0; k < vis.length; k++) sh.setColumnWidth(3 + k, 104);
-  sh.setColumnWidth(3 + vis.length, 90); sh.setColumnWidth(4 + vis.length, 280); sh.setColumnWidth(5 + vis.length, 380);
+  sh.setColumnWidth(3 + vis.length, 110); sh.setColumnWidth(4 + vis.length, 340); sh.setColumnWidth(5 + vis.length, 380);
   sh.setRowHeight(4, 66);
 }
 
@@ -1248,14 +1563,16 @@ function submissionsJson_(ss, now) {
       if (x.at) o.at = iso(new Date(x.at * 1000));
       if (x.br) o.br = x.br;
       if (x.miss && x.miss.length && x.miss.length < it.rules.length) o.miss = x.miss;
-      if (x.hint && x.hint.length) o.hint = x.hint;
+      if (x.hint && x.hint.length) { o.hint = x.hint; if (x.to) o.to = x.to; }
+      if (x.fix && x.fix.length) o.fix = x.fix;
+      if (x.over) o.over = true;
       cells[it.id] = o;
     });
     return { id: t.id, access: st ? st.access : 'unchecked', def: st && st.access === 'ok' ? st.def : '',
       checked: ck ? iso(new Date(ck * 1000)) : '', cells: cells };
   });
   return {
-    ok: true, version: 1, now: iso(now), checked: last ? iso(new Date(last * 1000)) : '', recheckSec: SUB.recheckSec,
+    ok: true, version: 2, now: iso(now), checked: last ? iso(new Date(last * 1000)) : '', recheckSec: SUB.recheckSec,
     aheadDays: SUB.aheadDays, site: SITE_URL,
     items: items.map(function (it) {
       return { id: it.id, title: it.title, due: iso(it.due), where: it.where,
