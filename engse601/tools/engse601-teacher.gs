@@ -35,6 +35,7 @@
  *   แก้สคริปต์ภายหลัง: Deploy > Manage deployments > แก้ deployment เดิม > Version: New version
  *   (URL เดิมใช้ต่อได้ ถ้าสร้าง deployment ใหม่จะได้ URL ใหม่)
  *
+ * ฉบับ 1.6.1 (30 พ.ย. 2569): หน้าสถานะการส่งแสดงเวลาที่ตรวจครบทุกทีมรอบล่าสุด (ไม่นับการกดตรวจทีมเดียว) · deploy ด้วย deploy.sh
  * ฉบับ 1.6 (30 พ.ย. 2569): ตรวจเนื้อหาไฟล์ ไม่ใช่แค่มีไฟล์ · เวลาส่ง = commit แรกที่งานผ่านเกณฑ์
  *   ไฟล์ว่าง เล็กเกินไป ยังเป็นแม่แบบหรือตัวอย่างของรายวิชา กรอกแม่แบบไม่ครบทุกหัวข้อ ## หรือมีคำว่า รอข้อมูล รอยืนยัน TODO TBD ตั้งแต่ 3 จุด
  *   ขึ้น "! ต้องแก้" พร้อมเหตุผล · โฟลเดอร์ไม่นับ .gitkeep และ README.md · workflow ของ D09 ต้องมี lint และของ D15 ต้องรันทดสอบ
@@ -835,7 +836,7 @@ function teamEditLink() {
   ui.showModalDialog(html, 'ลิงก์แก้ไขคำตอบ ' + t);
 }
 
-/* ------------------------------------------------------------------ submissions (ฉบับ 1.6)
+/* ------------------------------------------------------------------ submissions (ฉบับ 1.6.1)
  * ตรวจการส่งงานจาก repo ของแต่ละทีมผ่าน GitHub API (อ่านอย่างเดียว ไม่แก้อะไรใน repo)
  * กติกาการตรวจอยู่ในแผ่นกำหนดการ คอลัมน์ M "ตรวจใน repo" ของตารางสิ่งที่ต้องส่ง คั่นหลายส่วนด้วย ;
  *   access                   อาจารย์เปิด repo ได้ (repo เป็น public)
@@ -856,6 +857,7 @@ function teamEditLink() {
  */
 var SUB = { sheet: 'การส่งงาน', store: 'ข้อมูลการส่ง', tokenProp: 'engse601.githubToken',
   sigProp: 'engse601.submissions.sig', checkedProp: 'engse601.submissions.checked', filledProp: 'engse601.submissions.filled',
+  roundProp: 'engse601.submissions.round',   // เวลาที่ตรวจครบทุกทีมรอบล่าสุด (รอบรายชั่วโมงหรือเมนู) ไม่นับการกดตรวจทีมเดียว
   cacheKey: 'engse601.submissions.v1', cacheSec: 300, recheckSec: 300, aheadDays: 14, maxBranches: 6,
   ver: 2, budgetMs: 240000, maxBlobs: 12, maxTextBytes: 400000, maxSubdirs: 3,
   api: 'https://api.github.com' };
@@ -895,6 +897,7 @@ function runSubmissionCheck_(ss, onlyTeams) {
   var before = subStoreSig_(store);
   var res = subCheckTeams_(gh, teams, items, store, now);
   subCheckedSave_(teams, store, now);
+  if (!onlyTeams && !gh.limited) PropertiesService.getScriptProperties().setProperty(SUB.roundProp, String(Math.floor(now.getTime() / 1000)));
   if (subStoreSig_(store) !== before) subStoreWrite_(ss, store);   // ไม่เขียนถ้าผลไม่เปลี่ยน ประวัติเวอร์ชันจะไม่รก
   subRender_(ss, sc, items, store, now, gh);
   var filled = subFillTeamSheet_(ss, items, store, now);
@@ -1553,7 +1556,7 @@ function submissionsJson_(ss, now) {
   var off = Utilities.formatDate(now, tz, 'Z'); off = off.slice(0, 3) + ':' + off.slice(3);
   var iso = function (d) { return Utilities.formatDate(d, tz, "yyyy-MM-dd'T'HH:mm:ss") + off; };
   var items = subItems_(sc), store = subStoreRead_(ss);
-  var last = 0, chk = subCheckedRead_();
+  var last = 0, chk = subCheckedRead_(), round = Number(PropertiesService.getScriptProperties().getProperty(SUB.roundProp) || 0);
   var teams = subTeams_(ss).map(function (t) {
     var st = store[t.id], ck = chk[t.id] || (st && st.checked) || 0;
     if (ck > last) last = ck;
@@ -1572,7 +1575,9 @@ function submissionsJson_(ss, now) {
       checked: ck ? iso(new Date(ck * 1000)) : '', cells: cells };
   });
   return {
-    ok: true, version: 2, now: iso(now), checked: last ? iso(new Date(last * 1000)) : '', recheckSec: SUB.recheckSec,
+    ok: true, version: 2, now: iso(now), checked: last ? iso(new Date(last * 1000)) : '',
+    round: round ? iso(new Date(round * 1000)) : '',   // ตรวจครบทุกทีมล่าสุด
+    recheckSec: SUB.recheckSec,
     aheadDays: SUB.aheadDays, site: SITE_URL,
     items: items.map(function (it) {
       return { id: it.id, title: it.title, due: iso(it.due), where: it.where,
