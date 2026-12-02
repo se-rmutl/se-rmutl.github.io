@@ -7,7 +7,7 @@
 // ===================================================================================
 window.SECOOP = {
   updated: '2026-12-02',
-  version: 'ฉบับ 1.23',
+  version: 'ฉบับ 1.24',
   // ที่ตั้งหลักสูตร (ข้อมูลหน่วยงาน ไม่ใช่ข้อมูลส่วนบุคคล) แสดงท้ายทุกหน้า ต้องตรงกับ PROGRAM_ADDRESS ในระบบ SE-COOP
   org: {
     name: 'หลักสูตรวิศวกรรมศาสตรบัณฑิต สาขาวิชาวิศวกรรมซอฟต์แวร์ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา (พื้นที่ดอยสะเก็ด)',
@@ -25,7 +25,7 @@ window.SECOOP = {
   // ---------------- ลิงก์ ----------------
   // url ว่าง = แสดง "เร็ว ๆ นี้" · roles บอกว่าลิงก์นี้แสดงในหน้าของใคร
   links: [
-    { key: 'secoop', title: 'ระบบ SE-COOP', desc: 'นักศึกษากรอกข้อมูลการฝึก อาจารย์เลือกนักศึกษาและกรอกวันนิเทศ เข้าด้วยอีเมลมหาวิทยาลัย', url: 'https://script.google.com/a/~/macros/s/AKfycbwbowomrKAyWdnQ04__p3yV0DIb1jHSt3Wy7gjF3UDu0Lc8qasiKG8ize4ufh_6wYUg/exec', roles: ['student', 'teacher'], icon: 'login' },
+    { key: 'secoop', title: 'ระบบ SE-COOP', desc: 'นักศึกษากรอกข้อมูลการฝึก อาจารย์เลือกนักศึกษาและกรอกวันนิเทศ เข้าด้วยอีเมลมหาวิทยาลัย', url: 'app/', roles: ['student', 'teacher'], icon: 'login' },
     { key: 'coopEng', title: 'ระบบ COOP Engineering ของคณะ', desc: 'ทะเบียนสหกิจ บันทึกการปฏิบัติงานรายวัน และการประเมินของสถานประกอบการ', url: 'https://coop-eng.rmutl.ac.th/', roles: ['student', 'teacher', 'company'], icon: 'link' },
     { key: 'visitGuide', title: 'คู่มือการนิเทศและแบบบันทึก', desc: 'ขั้นตอนการนิเทศ คำถามที่ใช้คุยกับนักศึกษาและพี่เลี้ยง และการบันทึกผลบนมือถือ', url: 'teacher/visit.html', roles: ['teacher'], icon: 'doc' },
     { key: 'grading', title: 'เกณฑ์การวัดผล S/U', desc: 'กิจกรรมบังคับ สัดส่วนคะแนน และเกณฑ์การนิเทศ รายงาน และการนำเสนอ', url: 'grading.html', roles: ['student', 'teacher'], icon: 'check' },
