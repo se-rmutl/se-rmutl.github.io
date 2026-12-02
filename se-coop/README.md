@@ -4,7 +4,7 @@
 ภาคการศึกษาที่ 2/2569 นักศึกษารหัส 67 Sec2 (เทียบโอน ปวส.) ปฏิบัติงาน 2 พ.ย. 2569 – 26 ก.พ. 2570
 
 เว็บ: https://se-rmutl.github.io/se-coop/
-ระบบ: rmutl.link/secoop (Google Apps Script ซอร์สโค้ดอยู่ใน `resources/secoop-app` บนเครื่องผู้ประสานงาน ไม่ขึ้น git)
+ระบบ: https://se-rmutl.github.io/se-coop/app/ (หน้า `app/index.html` ครอบเว็บแอป Google Apps Script เต็มจอ ซอร์สโค้ดอยู่ใน `resources/secoop-app` บนเครื่องผู้ประสานงาน ไม่ขึ้น git)
 
 พอร์ทัลนี้แยกจาก `se-wil/` (ENGSE304–305) ทั้งไฟล์ ระบบ และข้อมูล คัดลอกโครงมาจาก se-wil แล้วปรับ ไม่ใช้ไฟล์ร่วมกัน
 จะรวมเป็นระบบเดียว (v2) หลังปิดภาค 2/2569
