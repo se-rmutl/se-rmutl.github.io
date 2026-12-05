@@ -23,6 +23,11 @@
     border: 0; margin: 0; padding: 0; display: block; overflow: hidden;
     background: #f1f7f4;
   }
+  /* SE-COOP v1.8.26 iPhone/iPad (ทุกเบราว์เซอร์ใช้ WebKit): ใช้ความสูงหน้าจริง (innerHeight/dvh) ไม่ใช้ visualViewport
+     เดิม Chrome บน iPad กรอบแอปสั้นกว่าจอราว 80 px ด้านล่างเว้นว่าง · ขอบล่างเว้นไม่เกิน 34 px (ส่วนแถบโฮมของจอ) */
+  html.ios #app { height: calc(100dvh - env(safe-area-inset-top, 0px) - min(env(safe-area-inset-bottom, 0px), 34px)); }
+  #vvdbg { position: fixed; z-index: 5; left: 6px; bottom: 6px; max-width: 92vw; padding: 6px 8px; border-radius: 6px;
+    background: rgba(14,58,51,.88); color: #fff; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; pointer-events: none; }
 
   #loading {
     position: fixed; inset: 0; z-index: 2;
@@ -112,13 +117,49 @@
     // กรอบแอปพอดีส่วนที่มองเห็นจริง (SE-COOP v1.8.16): บางเบราว์เซอร์บนมือถือ เช่น Edge
     // ขยายหน้าเล็กน้อยหรือให้แถบเครื่องมือทับขอบล่าง แถบแท็บล่างและขอบขวาของแอปจึงถูกบัง
     // ใช้ขนาดจาก visualViewport · แป้นพิมพ์เปิด (สูงลดเกิน 25%) ไม่ขยับกรอบ ให้เบราว์เซอร์เลื่อนหาช่องที่พิมพ์ตามเดิม
+    // SE-COOP v1.8.26 iPhone/iPad ใช้ CSS (html.ios) · เบราว์เซอร์อื่นใช้ visualViewport ตามเดิม
+    var ua = navigator.userAgent || '';
+    var IOS = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (IOS) document.documentElement.className += ' ios';
+    // ?vv=1 แสดงขนาดจอและกรอบแอป (ใช้ตรวจปัญหากรอบไม่พอดีจอ)
+    var dbg = /[?&]vv=1(&|$)/.test(query) ? document.createElement('div') : null;
+    if (dbg) { dbg.id = 'vvdbg'; dbg.setAttribute('aria-hidden', 'true'); document.body.appendChild(dbg); }
     var vv = window.visualViewport;
-    if (vv) {
-      var probe = document.createElement('div');
-      probe.setAttribute('aria-hidden', 'true');
-      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
-        'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
-      document.body.appendChild(probe);
+    var insetProbe = document.createElement('div');
+    insetProbe.setAttribute('aria-hidden', 'true');
+    insetProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.appendChild(insetProbe);
+    function insets() {
+      var cs = getComputedStyle(insetProbe);
+      // ค่าขอบจอที่เกินจริง (เช่นรวมแถบเครื่องมือของเบราว์เซอร์) ตัดไว้ที่ขอบสูงสุดของ iPhone
+      return { t: Math.min(parseFloat(cs.paddingTop) || 0, 60), r: Math.min(parseFloat(cs.paddingRight) || 0, 60),
+        b: Math.min(parseFloat(cs.paddingBottom) || 0, 34), l: Math.min(parseFloat(cs.paddingLeft) || 0, 60) };
+    }
+    function showDbg() {
+      if (!dbg) return;
+      var i = insets(), fr = frame.getBoundingClientRect(), r = function (x) { return Math.round(x * 10) / 10; };
+      dbg.textContent = (IOS ? 'iOS (CSS)' : 'visualViewport') + ' · dpr ' + (window.devicePixelRatio || 1) +
+        '\nscreen ' + screen.width + '×' + screen.height + ' · inner ' + innerWidth + '×' + innerHeight +
+        (vv ? '\nvv ' + r(vv.width) + '×' + r(vv.height) + ' top ' + r(vv.offsetTop) + ' scale ' + r(vv.scale) : '') +
+        '\ninset t' + i.t + ' r' + i.r + ' b' + i.b + ' l' + i.l +
+        '\napp ' + r(fr.left) + ',' + r(fr.top) + ' ' + r(fr.width) + '×' + r(fr.height) + ' · ใต้แอป ' + r(innerHeight - fr.bottom);
+    }
+    if (dbg) { showDbg(); setInterval(showDbg, 1000); }
+    if (IOS) {
+      // แป้นพิมพ์บน iPhone/iPad ทับหน้าโดยไม่ลด innerHeight จึงไม่ต้องแยกกรณีแป้นพิมพ์
+      var fitIOS = function () {
+        var i = insets(), h = window.innerHeight, w = window.innerWidth;
+        if (!(w > 0 && h > 0)) return;
+        frame.style.left = i.l + 'px'; frame.style.top = i.t + 'px';
+        frame.style.width = Math.max(0, w - i.l - i.r) + 'px';
+        frame.style.height = Math.max(0, h - i.t - i.b) + 'px';
+      };
+      window.addEventListener('resize', fitIOS);
+      window.addEventListener('orientationchange', function () { setTimeout(fitIOS, 300); });
+      setInterval(fitIOS, 1500);
+      fitIOS();
+    } else if (vv) {
       var maxH = 0, lastW = 0;
       var fit = function () {
         var w = vv.width, h = vv.height;
@@ -126,8 +167,7 @@
         if (Math.abs(w - lastW) > 1) { maxH = 0; lastW = w; } // หมุนจอหรือเปลี่ยนขนาดหน้าต่าง: เริ่มนับใหม่
         if (h > maxH) maxH = h;
         if (h < maxH * 0.75) return; // แป้นพิมพ์เปิดอยู่
-        var cs = getComputedStyle(probe);
-        var t = parseFloat(cs.paddingTop) || 0, r = parseFloat(cs.paddingRight) || 0, b = parseFloat(cs.paddingBottom) || 0, l = parseFloat(cs.paddingLeft) || 0;
+        var i = insets(), t = i.t, r = i.r, b = i.b, l = i.l;
         frame.style.left = (vv.offsetLeft + l) + 'px';
         frame.style.top = (vv.offsetTop + t) + 'px';
         frame.style.width = Math.max(0, w - l - r) + 'px';
@@ -136,6 +176,8 @@
       vv.addEventListener('resize', fit);
       vv.addEventListener('scroll', fit);
       window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+      window.addEventListener('resize', fit);
+      setInterval(fit, 1500); // บางเบราว์เซอร์ไม่แจ้งเมื่อแถบเครื่องมือ/แถบแป้นพิมพ์หายไป กรอบจึงค้างสั้น
       fit();
     }
   })();
