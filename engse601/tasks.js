@@ -67,7 +67,8 @@ window.ENGSE601_TASKS = {
       time: "45 นาที",
       links: [
         { label: "แม่แบบ V&V Profile", href: "handouts/vv-profile-template.md" },
-        { label: "ตัวอย่าง V&V Profile SE LabBook", href: "handouts/vv-profile-example.md" }
+        { label: "ตัวอย่าง V&V Profile SE LabBook", href: "handouts/vv-profile-example.md" },
+        { label: "ไฟล์นี้ใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/docs/vv/00-vv-profile.md" }
       ]
     },
     D03: {
@@ -125,6 +126,7 @@ window.ENGSE601_TASKS = {
       links: [
         { label: "แม่แบบ V&V Strategy", href: "handouts/vv-strategy-template.md" },
         { label: "ตัวอย่าง SE LabBook", href: "handouts/vv-strategy-example.md" },
+        { label: "ไฟล์นี้ใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/docs/vv/02-vv-strategy.md" },
         { label: "สไลด์ 2 ครั้งที่ 2", href: "slides/session-02-process.html" }
       ]
     },
@@ -143,6 +145,7 @@ window.ENGSE601_TASKS = {
         { label: "ขั้นตอนเขียน SRS", href: "srs-guide.html#steps" },
         { label: "แม่แบบ SRS (Word)", href: "handouts/srs/ENGSE601-SRS-template.docx" },
         { label: "ตัวอย่าง SRS (PDF)", href: "handouts/srs/ENGSE601-SRS-example-SE-LabBook.pdf" },
+        { label: "SRS ใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/srs" },
         { label: "รายการตรวจ SRS", href: "srs-guide.html#checklist" }
       ]
     },
@@ -160,7 +163,8 @@ window.ENGSE601_TASKS = {
       time: "30–45 นาที",
       links: [
         { label: "แม่แบบ README", href: "handouts/readme-template.md" },
-        { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md" }
+        { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md" },
+        { label: "repo ตัวอย่างทีม T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example" }
       ]
     },
     CP1: {
@@ -173,14 +177,14 @@ window.ENGSE601_TASKS = {
         "กรอก docs/vv/cp1/review-received.md ผลการพิจารณาทีละข้อ และ docs/vv/cp1/README.md ผู้รับผิดชอบรายส่วน",
         "ปิด issue ส่งผลของทีมผู้ตรวจพร้อมความเห็นสรุปการแก้ และแก้ตารางเอกสารใน README.md หลักเป็นฉบับ 1.1"
       ],
-      done: "docs/vv/cp1/ มี README.md review-given.md และ review-received.md กรอกครบตามแม่แบบ และมี tag srs-v1.1 อาจารย์ตรวจว่าใช้รายการตรวจถูกต้อง ข้อบกพร่องระบุตำแหน่งและความรุนแรง และเจ้าของแก้ครบ",
+      done: "docs/vv/cp1/ มี README.md review-given.md และ review-received.md กรอกครบตามแม่แบบ และมี tag srs-v1.1 · 5 คะแนน: ผลที่ตรวจให้ 2 · การแก้ SRS ของทีมเอง 2 · ปิดงาน 1 ไม่ขึ้นกับจำนวนข้อบกพร่อง (เกณฑ์เต็มในชุดตรวจ ข้อ 9)",
       time: "ในคาบ 1 ชั่วโมง · หลังคาบ 2–3 ชั่วโมง",
       links: [
         { label: "ชุดตรวจ SRS ไขว้ทีมและขั้นตอน CP1", href: "handouts/session-03-inspection.html" },
         { label: "แม่แบบ review-given", href: "handouts/cp1-review-given-template.md" },
         { label: "แม่แบบ review-received", href: "handouts/cp1-review-received-template.md" },
         { label: "แม่แบบ README ของ cp1", href: "handouts/cp1-readme-template.md" },
-        { label: "ตัวอย่าง CP1 SE LabBook", href: "handouts/cp1-review-received-example.md" }
+        { label: "repo ตัวอย่างทีม T00 (CP1)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/vv/cp1" }
       ]
     },
     D08: {
@@ -197,6 +201,7 @@ window.ENGSE601_TASKS = {
       links: [
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
+        { label: "เอกสารออกแบบใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/design" },
         { label: "แผนภาพไหนอยู่เอกสารไหน", href: "srs-guide.html#design" }
       ]
     },
