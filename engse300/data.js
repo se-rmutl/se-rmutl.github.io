@@ -160,7 +160,7 @@ window.ENGSE300 = {
   activities: [
     { id: "A1", tool: { href: "a1-quiz.html", label: "ทำแบบฝึก A1" }, title: "แบบทดสอบกระบวนการและระเบียบสหกิจ", due: "สัปดาห์ 2–3", clo: ["CLO1"],
       pass: "ได้อย่างน้อย 80% ทำซ้ำได้จนผ่าน" },
-    { id: "A2", tool: { href: "https://docs.google.com/spreadsheets/d/1dQcOU-HtMFcYAVTEXiUCMhF3WSIdzMu1CdQG6bOPpiA/copy", label: "ทำสำเนาสมุดงาน A2/A5" }, tool2: { href: "compass.html", label: "เข็มทิศตำแหน่ง ช่วยร่าง A2" }, title: "วิเคราะห์ตนเองและรายชื่อสถานประกอบการเป้าหมาย", due: "สัปดาห์ 4 (ภายใน 13 ธ.ค.)", clo: ["CLO1", "CLO2"],
+    { id: "A2", tool: { href: "https://docs.google.com/spreadsheets/d/1dQcOU-HtMFcYAVTEXiUCMhF3WSIdzMu1CdQG6bOPpiA/copy", label: "ทำสำเนาสมุดงาน A2/A5" }, tool2: { href: "compass.html", label: "เข็มทิศตำแหน่ง ร่างและส่ง A2" }, title: "วิเคราะห์ตนเองและรายชื่อสถานประกอบการเป้าหมาย", due: "สัปดาห์ 4 (ภายใน 13 ธ.ค.)", clo: ["CLO1", "CLO2"],
       pass: "ตำแหน่งที่สนใจพร้อมเหตุผล และบริษัทเป้าหมายอย่างน้อย 5 แห่ง พร้อมช่องทางสมัคร" },
     { id: "A3", rubric: true, tool: { href: "https://docs.google.com/forms/d/e/1FAIpQLScv7MUe6d9bYuHn5qeykgVPw8ieCRlfGZwFzgxU5Di0qov55A/viewform", label: "ส่งงาน A3" }, title: "ชุดเอกสารสมัครงาน", due: "สัปดาห์ 4–5 (ภายใน 20 ธ.ค.)", clo: ["CLO2", "CLO4"],
       pass: "Resume จดหมายหรืออีเมลสมัครงาน และ Portfolio (GitHub อย่างน้อย 2 โปรเจกต์ที่มี README และ LinkedIn) ผ่านเช็กลิสต์" },
