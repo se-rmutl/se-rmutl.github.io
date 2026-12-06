@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.6",
+    version: "2.7",
     term: "2/2569",
     updated: "25 พฤศจิกายน 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 สัปดาห์ในแผนนับจากสัปดาห์แรกของภาค วันที่จริงของแต่ละครั้งและวันหยุดดูที่หน้าสิ่งที่ต้องส่ง",
     history: [
+      { v: "2.7", date: "6 ธ.ค. 2569", note: "ครั้งที่ 3 เทคนิคการทบทวน: เอกสารประกอบการเรียน สไลด์ 2 ชุด ชุดตรวจ SRS ไขว้ทีมแบบวงต่อกัน แบบฝึก SE LabBook ฉบับร่าง และแม่แบบกับตัวอย่าง CP1 (README review-given review-received) รายละเอียด CP1 ใหม่ แม่แบบ SRS 1.2 และเอกสารออกแบบ 1.1 หน้าปกไม่มีรหัสนักศึกษา" },
       { v: "2.6", date: "1 ธ.ค. 2569", note: "README.md หน้าแรกของ repo ทีม: แม่แบบ 5 หัวข้อ (ภาพรวม ทีมและหน้าที่ การรันระบบ ตารางเอกสาร การทำงานร่วมกัน) ตัวอย่าง SE LabBook และเพิ่มในโครงสร้าง repo มาตรฐาน แม่แบบ V&V Profile ฉบับ 1.2 ไม่ใส่รหัสนักศึกษาใน repo ที่เปิดให้ทุกคนอ่าน พร้อมตัวอย่างที่กรอกแล้ว สไลด์ครั้งที่ 2 ชุด 3 ฉบับ 1.2 และเอกสารประกอบการเรียนครั้งที่ 2 ฉบับ 1.3 เพิ่มงาน README" },
       { v: "2.5", date: "30 พ.ย. 2569", note: "หน้าสถานะการส่งงาน: ตรวจเนื้อหาไฟล์ด้วย ไฟล์ว่าง ยังเป็นแม่แบบ กรอกไม่ครบ หรือยังมีคำว่า รอข้อมูล/รอยืนยัน ขึ้น ! ต้องแก้ พร้อมเหตุผล เวลาส่งคือ commit แรกที่งานผ่านเกณฑ์ (สคริปต์ชีตอาจารย์ฉบับ 1.6)" },
       { v: "2.4", date: "30 พ.ย. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 1–2 ฉบับ 1.2: อ้างอิงแบบตัวเลข [n] ในเนื้อหา และรายการเอกสารอ้างอิงท้ายเอกสารแบบ IEEE ใช้รูปแบบนี้กับเอกสารครั้งต่อไป" },
@@ -122,10 +123,20 @@ window.ENGSE601 = {
       ] },
     S3: { no: "ครั้งที่ 3", week: "สัปดาห์ 3", hours: 3, title: "เทคนิคการทบทวน",
       topics: ["ประเภทการทบทวนตาม IEEE 1028: technical review, walkthrough, inspection, audit", "บทบาทและขั้นตอนของ inspection", "checklist คุณภาพความต้องการตาม ISO/IEC/IEEE 29148"],
-      inClass: "inspection ไขว้ทีม: ตรวจ SRS ของทีมอื่น", project: "แก้ SRS ตามผลการทบทวน และเตรียมเอกสารออกแบบฉบับ 1.0", cp: "CP1", clo: ["CLO2", "CLO6"], desc: ["d9"],
+      inClass: "ฝึก inspection กับ SE LabBook ฉบับร่าง แล้วตรวจ SRS ของทีมถัดไปตามวง", project: "แก้ SRS ตามผลการทบทวนเป็นฉบับ 1.1 (CP1) และเตรียมเอกสารออกแบบฉบับ 1.0", cp: "CP1", clo: ["CLO2", "CLO6"], desc: ["d9"],
       links: [
-        { label: "รายการตรวจ SRS", href: "srs-guide.html#checklist" },
-        { label: "ลักษณะความต้องการที่ดี", href: "srs-guide.html#quality" }
+        { label: "เอกสารประกอบการเรียน", href: "notes/session-03.html", g: "read", main: true },
+        { label: "สไลด์ 1 การทบทวนและ inspection", href: "slides/session-03-reviews.html", g: "read" },
+        { label: "สไลด์ 2 ลงมือตรวจและ CP1", href: "slides/session-03-inspection.html", g: "read" },
+        { label: "สไลด์ทั้ง 2 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-03-slides.pdf", g: "read" },
+        { label: "ชุดตรวจ SRS ไขว้ทีม", href: "handouts/session-03-inspection.html", g: "work", main: true },
+        { label: "แบบฝึก SE LabBook ฉบับร่าง", href: "handouts/session-03-practice.html", g: "work" },
+        { label: "แม่แบบ CP1 review-given", href: "handouts/cp1-review-given-template.md", g: "work" },
+        { label: "แม่แบบ CP1 review-received", href: "handouts/cp1-review-received-template.md", g: "work" },
+        { label: "แม่แบบ CP1 README", href: "handouts/cp1-readme-template.md", g: "work" },
+        { label: "ตัวอย่าง CP1 SE LabBook", href: "handouts/cp1-review-received-example.md", g: "work" },
+        { label: "รายการตรวจ SRS", href: "srs-guide.html#checklist", g: "guide" },
+        { label: "ลักษณะความต้องการที่ดี", href: "srs-guide.html#quality", g: "guide" }
       ] },
     S4: { no: "ครั้งที่ 4", week: "สัปดาห์ 4", hours: 3, title: "ทบทวนการออกแบบ โค้ด และ static analysis",
       topics: ["design review: สถาปัตยกรรม ER และ API spec", "code review ผ่าน pull request", "static analysis: linter, cyclomatic complexity, quality gate"],
