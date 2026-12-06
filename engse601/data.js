@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.7",
+    version: "2.8",
     term: "2/2569",
     updated: "25 พฤศจิกายน 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 สัปดาห์ในแผนนับจากสัปดาห์แรกของภาค วันที่จริงของแต่ละครั้งและวันหยุดดูที่หน้าสิ่งที่ต้องส่ง",
     history: [
+      { v: "2.8", date: "6 ธ.ค. 2569", note: "ลิงก์ repo ตัวอย่างทีม T00 SE LabBook ในการ์ดครั้งที่ 2–3 รายละเอียดงาน D02 D06 D07 D08 REPO CP1 และคู่มือ SRS · เกณฑ์คะแนน CP1 5 คะแนน (2/2/1) ในชุดตรวจ ฉบับ 1.1 เอกสารประกอบการเรียนครั้งที่ 3 ฉบับ 1.1 และสไลด์ช่วงที่ 2 ฉบับ 1.1" },
       { v: "2.7", date: "6 ธ.ค. 2569", note: "ครั้งที่ 3 เทคนิคการทบทวน: เอกสารประกอบการเรียน สไลด์ 2 ชุด ชุดตรวจ SRS ไขว้ทีมแบบวงต่อกัน แบบฝึก SE LabBook ฉบับร่าง และแม่แบบกับตัวอย่าง CP1 (README review-given review-received) รายละเอียด CP1 ใหม่ แม่แบบ SRS 1.2 และเอกสารออกแบบ 1.1 หน้าปกไม่มีรหัสนักศึกษา" },
       { v: "2.6", date: "1 ธ.ค. 2569", note: "README.md หน้าแรกของ repo ทีม: แม่แบบ 5 หัวข้อ (ภาพรวม ทีมและหน้าที่ การรันระบบ ตารางเอกสาร การทำงานร่วมกัน) ตัวอย่าง SE LabBook และเพิ่มในโครงสร้าง repo มาตรฐาน แม่แบบ V&V Profile ฉบับ 1.2 ไม่ใส่รหัสนักศึกษาใน repo ที่เปิดให้ทุกคนอ่าน พร้อมตัวอย่างที่กรอกแล้ว สไลด์ครั้งที่ 2 ชุด 3 ฉบับ 1.2 และเอกสารประกอบการเรียนครั้งที่ 2 ฉบับ 1.3 เพิ่มงาน README" },
       { v: "2.5", date: "30 พ.ย. 2569", note: "หน้าสถานะการส่งงาน: ตรวจเนื้อหาไฟล์ด้วย ไฟล์ว่าง ยังเป็นแม่แบบ กรอกไม่ครบ หรือยังมีคำว่า รอข้อมูล/รอยืนยัน ขึ้น ! ต้องแก้ พร้อมเหตุผล เวลาส่งคือ commit แรกที่งานผ่านเกณฑ์ (สคริปต์ชีตอาจารย์ฉบับ 1.6)" },
@@ -117,6 +118,7 @@ window.ENGSE601 = {
         { label: "ตัวอย่าง V&V Strategy SE LabBook", href: "handouts/vv-strategy-example.md", g: "work" },
         { label: "แม่แบบ README ของ repo", href: "handouts/readme-template.md", g: "work" },
         { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md", g: "work" },
+        { label: "repo ตัวอย่างทีม T00 SE LabBook", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example", g: "work" },
         { label: "คู่มือเขียน SRS", href: "srs-guide.html", g: "guide" },
         { label: "แม่แบบ SRS (Word)", href: "handouts/srs/ENGSE601-SRS-template.docx", g: "work" },
         { label: "ตัวอย่าง SRS SE LabBook (PDF)", href: "handouts/srs/ENGSE601-SRS-example-SE-LabBook.pdf", g: "work" }
@@ -134,7 +136,7 @@ window.ENGSE601 = {
         { label: "แม่แบบ CP1 review-given", href: "handouts/cp1-review-given-template.md", g: "work" },
         { label: "แม่แบบ CP1 review-received", href: "handouts/cp1-review-received-template.md", g: "work" },
         { label: "แม่แบบ CP1 README", href: "handouts/cp1-readme-template.md", g: "work" },
-        { label: "ตัวอย่าง CP1 SE LabBook", href: "handouts/cp1-review-received-example.md", g: "work" },
+        { label: "repo ตัวอย่างทีม T00 (มี CP1)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/vv/cp1", g: "work" },
         { label: "รายการตรวจ SRS", href: "srs-guide.html#checklist", g: "guide" },
         { label: "ลักษณะความต้องการที่ดี", href: "srs-guide.html#quality", g: "guide" }
       ] },
