@@ -1,6 +1,6 @@
 /*
  * ENGSE601 · ข้อมูลสำรองของกำหนดการและสิ่งที่ต้องส่ง
- * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-11-26T08:30:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
+ * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-12-06T12:00:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
  * หน้าเว็บใช้ไฟล์นี้เมื่อยังไม่ได้ตั้ง scheduleUrl ใน data.js หรือเรียกเว็บแอปไม่ได้
  * แก้วันหรืองาน: แก้ในชีต ไม่ต้องแก้ไฟล์นี้ (อัปเดตไฟล์นี้เป็นครั้งคราวเพื่อให้ข้อมูลสำรองไม่เก่าเกินไป)
  */
@@ -40,7 +40,7 @@ window.ENGSE601_SCHEDULE = {
     {"id":"D05","title":"แบบเสนอโครงงาน หรือ SRS เดิม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S2","due":"2026-12-01T13:00:00+07:00","weight":null,"where":"docs/srs/proposal.pdf","link":"srs-guide.html","note":""},
     {"id":"D06","title":"V&V Strategy 1 หน้า","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/vv/02-vv-strategy.md","link":"","note":""},
     {"id":"D07","title":"SRS ฉบับ 1.0 และ RTM","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/srs/SRS-Txx.docx และ .pdf · tag srs-v1.0","link":"srs-guide.html","note":"ใช้ทบทวนไขว้ทีมในครั้งที่ 3"},
-    {"id":"CP1","title":"CP1 บันทึกผลการทบทวน SRS และ SRS ฉบับแก้","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S3","due":"2026-12-13T23:59:00+07:00","weight":5,"where":"docs/vv/cp1/ · SRS ฉบับ 1.1 ใน docs/srs/","link":"srs-guide.html#checklist","note":"README.md ในโฟลเดอร์ระบุผู้รับผิดชอบรายส่วน"},
+    {"id":"REPO","title":"README.md หน้าแรกของ repo","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"README.md ที่ root ของ repo ครบ 5 หัวข้อตามแม่แบบ","link":"handouts/readme-template.md","note":"ตรวจรวมใน CP1 และต้องเป็นปัจจุบันทุกจุดตรวจ"},{"id":"CP1","title":"CP1 บันทึกผลการทบทวน SRS และ SRS ฉบับแก้","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S3","due":"2026-12-13T23:59:00+07:00","weight":5,"where":"docs/vv/cp1/ README.md · review-given.md · review-received.md · SRS ฉบับ 1.1 พร้อม tag srs-v1.1","link":"handouts/session-03-inspection.html","note":"README.md ในโฟลเดอร์ระบุผู้รับผิดชอบรายส่วน"},
     {"id":"D08","title":"เอกสารออกแบบฉบับ 1.0","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S4","due":"2026-12-15T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · docs/design/openapi.yaml · tag sdd-v1.0","link":"srs-guide.html#design","note":"ใช้ทบทวนการออกแบบในครั้งที่ 4"},
     {"id":"D09","title":"ตั้ง linter และใช้ PR review ทุก Sprint","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S5","due":"2026-12-22T13:00:00+07:00","weight":null,"where":".github/workflows/ · pull request ที่มีผู้รีวิว","link":"","note":"ตรวจรวมใน CP2"},
     {"id":"CP2","title":"CP2 Master Test Plan v1.0","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S5","due":"2026-12-27T23:59:00+07:00","weight":5,"where":"docs/vv/cp2/","link":"","note":"แผนการทดสอบหลัก ทะเบียนความเสี่ยง และการประมาณการ"},

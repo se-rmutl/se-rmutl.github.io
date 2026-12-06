@@ -5,8 +5,8 @@
  * งานที่สั่งก่อนถึงคาบ ให้แก้รายละเอียดที่นี่ก่อนท้ายคาบนั้น
  */
 window.ENGSE601_TASKS = {
-  version: "1.1",
-  updated: "1 ธ.ค. 2569",
+  version: "1.2",
+  updated: "6 ธ.ค. 2569",
   items: {
     REG: {
       assigned: "",
@@ -165,16 +165,23 @@ window.ENGSE601_TASKS = {
     },
     CP1: {
       assigned: "S3",
-      why: "ฝึก inspection ตาม IEEE 1028 กับเอกสารจริง และแก้ข้อบกพร่องใน SRS ก่อนนำไปออกแบบและทดสอบ",
+      why: "ฝึก inspection กับเอกสารจริงของทีมอื่น แล้วแก้ข้อบกพร่องใน SRS ก่อนนำไปออกแบบและทดสอบ ข้อบกพร่องที่หลุดจาก SRS แก้ยากขึ้นทุกขั้นที่ผ่านไป",
       steps: [
-        "ในคาบ: ตรวจ SRS ของทีมคู่ด้วยรายการตรวจ บันทึกข้อบกพร่องพร้อมตำแหน่งและความรุนแรง",
-        "หลังคาบ: เปิด issue ใน repo ของทีมตัวเองสำหรับทุกข้อบกพร่องที่ได้รับ ติดป้าย type:defect และ severity",
+        "ในคาบ: ตรวจ SRS ของทีมถัดไปตามวงด้วยรายการตรวจ Q1–Q15 ผู้บันทึกกรอก docs/vv/cp1/review-given.md แล้วเปิด issue ส่งผลใน repo ของทีมเจ้าของ",
+        "หลังคาบ: เปิด issue ใน repo ของทีมตัวเองทีละข้อที่ได้รับ ติดป้าย type:defect และ severity",
         "แก้ SRS เป็นฉบับ 1.1 อ้างเลข issue ในประวัติการแก้ไข แล้วสร้าง tag srs-v1.1",
-        "ใน docs/vv/cp1/ ใส่บันทึกผลการทบทวนทั้งที่ทีมตรวจให้และที่ได้รับ พร้อม README.md ระบุผู้รับผิดชอบรายส่วน"
+        "กรอก docs/vv/cp1/review-received.md ผลการพิจารณาทีละข้อ และ docs/vv/cp1/README.md ผู้รับผิดชอบรายส่วน",
+        "ปิด issue ส่งผลของทีมผู้ตรวจพร้อมความเห็นสรุปการแก้ และแก้ตารางเอกสารใน README.md หลักเป็นฉบับ 1.1"
       ],
-      done: "อาจารย์ตรวจว่าใช้ checklist ถูกต้อง ข้อบกพร่องระบุตำแหน่งและความรุนแรง และเจ้าของแก้ครบ",
-      time: "2–3 ชั่วโมงหลังคาบ",
-      links: [{ label: "รายการตรวจ SRS", href: "srs-guide.html#checklist" }, { label: "ลักษณะความต้องการที่ดี", href: "srs-guide.html#quality" }]
+      done: "docs/vv/cp1/ มี README.md review-given.md และ review-received.md กรอกครบตามแม่แบบ และมี tag srs-v1.1 อาจารย์ตรวจว่าใช้รายการตรวจถูกต้อง ข้อบกพร่องระบุตำแหน่งและความรุนแรง และเจ้าของแก้ครบ",
+      time: "ในคาบ 1 ชั่วโมง · หลังคาบ 2–3 ชั่วโมง",
+      links: [
+        { label: "ชุดตรวจ SRS ไขว้ทีมและขั้นตอน CP1", href: "handouts/session-03-inspection.html" },
+        { label: "แม่แบบ review-given", href: "handouts/cp1-review-given-template.md" },
+        { label: "แม่แบบ review-received", href: "handouts/cp1-review-received-template.md" },
+        { label: "แม่แบบ README ของ cp1", href: "handouts/cp1-readme-template.md" },
+        { label: "ตัวอย่าง CP1 SE LabBook", href: "handouts/cp1-review-received-example.md" }
+      ]
     },
     D08: {
       assigned: "S3",
