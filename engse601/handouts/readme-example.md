@@ -53,11 +53,12 @@ npm run test:api              # integration และ API test ด้วย Supe
 | เอกสาร | ไฟล์ใน repo | ฉบับหรือสถานะ |
 |---|---|---|
 | แบบเสนอโครงงาน | `docs/srs/proposal.pdf` | ไม่มีในตัวอย่างนี้ ทีมของคุณใช้ SE02 ฉบับล่าสุดของทีม |
-| SRS และ RTM | [docs/srs/SRS-T00.pdf](docs/srs/SRS-T00.pdf) · [.docx](docs/srs/SRS-T00.docx) | 1.2 · 18 ธ.ค. 2569 · tag `srs-v1.2` |
+| SRS และ RTM | [docs/srs/SRS-T00.pdf](docs/srs/SRS-T00.pdf) · [.docx](docs/srs/SRS-T00.docx) | 1.2 · 18 ธ.ค. 2569 · tag `srs-v1.2` (repo ตัวอย่างเก็บเฉพาะฉบับล่าสุด ทีมจริงมี tag ทุกฉบับ) |
 | เอกสารออกแบบ | [docs/design/SDD-T00.pdf](docs/design/SDD-T00.pdf) · [.docx](docs/design/SDD-T00.docx) | 1.1 · 18 ธ.ค. 2569 |
 | V&V Profile | [docs/vv/00-vv-profile.md](docs/vv/00-vv-profile.md) | 1.0 · 30 พ.ย. 2569 |
 | V&V Strategy | [docs/vv/02-vv-strategy.md](docs/vv/02-vv-strategy.md) | 1.0 · 4 ธ.ค. 2569 |
-| จุดตรวจ CP1–CP5 | `docs/vv/cp1/` … `docs/vv/cp5/` | ยังไม่มีในตัวอย่างนี้ อาจารย์เติมเมื่อถึงแต่ละจุดตรวจ |
+| จุดตรวจ CP1 ทบทวน SRS | [docs/vv/cp1/](docs/vv/cp1/) | ส่งแล้ว 8 ธ.ค. 2569 · SRS ฉบับ 1.1 |
+| จุดตรวจ CP2–CP5 | `docs/vv/cp2/` … `docs/vv/cp5/` | ยังไม่มีในตัวอย่างนี้ อาจารย์เติมเมื่อถึงแต่ละจุดตรวจ |
 
 ## 5. การทำงานร่วมกันและการแจ้งข้อบกพร่อง
 
