@@ -488,13 +488,13 @@ window.ENGSE300 = {
     }
   },
 
-  /* ---------- A1 แบบทดสอบกระบวนการและระเบียบ (a1-quiz.html และ tools/engse300-teacher.gs) ---------- */
+  /* ---------- A1 แบบทดสอบกระบวนการและระเบียบ (a1-quiz.html และสคริปต์ชีตอาจารย์ ซึ่งเก็บนอก git) ---------- */
   quizA1: {
     title: "A1 แบบทดสอบกระบวนการและระเบียบสหกิจศึกษา",
     formTitle: "ENGSE300 A1 แบบทดสอบกระบวนการและระเบียบสหกิจศึกษา ภาค 2/2569",
     formDescription: "20 ข้อ ข้อละ 1 คะแนน ผ่านเมื่อได้อย่างน้อย 16 คะแนน (ร้อยละ 80) ทำซ้ำได้จนผ่าน เนื้อหาจากคาบที่ 1 และเว็บรายวิชา https://se-rmutl.github.io/engse300/",
     passScore: 16,
-    /* ใส่ลิงก์ Google Form เมื่อสร้างด้วยเมนู ENGSE300 > สร้างแบบทดสอบ A1 ในชีตของอาจารย์ (tools/engse300-teacher.gs) */
+    /* ใส่ลิงก์ Google Form เมื่อสร้างด้วยเมนู ENGSE300 > สร้างแบบทดสอบ A1 ในชีตของอาจารย์ (สคริปต์เก็บนอก git) */
     formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScAnDJT45wmVxB_Y_diE7OgqBWoTjP4D0wEBrt5PUQWe9U7Gg/viewform",
     questions: [
       { topic: "สหกิจศึกษา", q: "ข้อใดอธิบายสหกิจศึกษา (ENGSE301) ได้ถูกต้องที่สุด",
