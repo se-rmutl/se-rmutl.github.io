@@ -1,12 +1,14 @@
 /**
  * ENGSE300 · สคริปต์สำหรับ Google Sheet ของอาจารย์ (บันทึกการเรียนและผลประเมิน)
  *
- * ทำ 3 อย่าง:
+ * ทำ 4 อย่าง:
  *   1. สร้างแบบทดสอบ A1 เป็น Google Form จากคลังข้อสอบบนเว็บรายวิชา (data.js → quizA1)
  *      คำตอบลงแผ่นใหม่ในชีตนี้ และเก็บลิงก์ฟอร์มไว้ที่แผ่น "ภาพรวม" B9:B10
  *   2. สร้างฟอร์มส่งงาน A3 (ลิงก์ Resume อีเมลสมัครงาน GitHub LinkedIn และเช็กลิสต์จาก data.js → rubrics.items.A3)
  *      คำตอบลงแผ่น "ส่งงาน A3" ในชีตนี้ และเก็บลิงก์ฟอร์มไว้ที่แผ่น "ภาพรวม" E9:E10
- *   3. ซิงก์: อ่านคะแนน A1 การส่ง A3 และสมุดงาน A2/A5 ของนักศึกษาแต่ละคน
+ *   3. สร้างฟอร์มส่ง A2 วิเคราะห์ตนเอง ที่หน้าเข็มทิศตำแหน่ง SE (compass.html) กรอกคำตอบให้ล่วงหน้า
+ *      คำตอบลงแผ่น "ส่ง A2 ตนเอง" เก็บลิงก์ที่แผ่น "ภาพรวม" E11:E12 และค่าตั้งสำหรับหน้าเข็มทิศที่ E13
+ *   4. ซิงก์: อ่านคะแนน A1 การส่ง A3 ฟอร์ม A2 และสมุดงาน A2/A5 ของนักศึกษาแต่ละคน
  *      แล้วเขียนลงแผ่น "ข้อมูลซิงก์" (แผ่น "กิจกรรม" ดึงค่าไปแสดงเอง)
  *
  * ติดตั้งครั้งเดียว:
@@ -16,6 +18,9 @@
  *   4. นำ "ลิงก์ฟอร์ม A1 สำหรับนักศึกษา" ในแผ่นภาพรวมไปใส่ quizA1.formUrl ใน data.js
  *   5. ENGSE300 > ตั้งซิงก์อัตโนมัติทุกคืน (หรือกดซิงก์เองเมื่อต้องการ)
  *   6. ENGSE300 > สร้างฟอร์มส่งงาน A3 แล้วนำลิงก์ในแผ่นภาพรวมช่อง E10 ไปใส่ใน data.js (กิจกรรม A3)
+ *   7. ENGSE300 > สร้างฟอร์ม A2 วิเคราะห์ตนเอง แล้วนำข้อความในแผ่นภาพรวมช่อง E13 ไปใส่ var A2FORM ใน compass.html
+ *      (ถ้าต้องการให้นักศึกษาได้สำเนาคำตอบทางอีเมล: เปิดฟอร์มจากช่อง E11 > การตั้งค่า > คำตอบ
+ *       > ส่งสำเนาคำตอบให้ผู้ตอบ เลือก "เสมอ" · ตั้งด้วยสคริปต์ไม่ได้)
  *
  * อัปเดตสคริปต์: เปิด Apps Script วางไฟล์นี้ทับทั้งไฟล์ บันทึก แล้วรีเฟรชชีต (ทริกเกอร์ซิงก์เดิมใช้ต่อได้)
  *
@@ -30,7 +35,8 @@ var DATA_URL = 'https://se-rmutl.github.io/engse300/data.js';
 
 var SHEET = { summary: 'ภาพรวม', acts: 'กิจกรรม', sync: 'ข้อมูลซิงก์' };
 var CELL = { formEdit: 'B9', formPublic: 'B10', lastSync: 'B11', syncNote: 'B12',
-             a3Edit: 'E9', a3Public: 'E10' };                // D9:D10 เป็นป้ายชื่อของฟอร์ม A3
+             a3Edit: 'E9', a3Public: 'E10',                 // D9:D10 เป็นป้ายชื่อของฟอร์ม A3
+             a2Edit: 'E11', a2Public: 'E12', a2Config: 'E13' }; // D11:D13 เป็นป้ายชื่อของฟอร์ม A2 วิเคราะห์ตนเอง
 var ACT = { firstRow: 6, idCol: 2, linkCol: 4 };          // แผ่นกิจกรรม: แถวแรกของนักศึกษา, คอลัมน์ B รหัส, D ลิงก์ที่อาจารย์ใส่เอง
 var A5_ROUNDS = 3;                                         // รอบสรุป A5: สัปดาห์ 8, 10, 12
 
@@ -48,7 +54,14 @@ var Q_LINK = 'ลิงก์สมุดงาน A2/A5 (Google Sheets)';
 var A3_TITLE = 'ENGSE300 ส่งงาน A3 ชุดเอกสารสมัครงาน ภาค 2/2569';
 var A3_SHEET = 'ส่งงาน A3';
 var A3_COMPANY = 'บริษัทเป้าหมาย';
-var SYNC_WIDTH = 24;                                       // A–V เดิม + W A3 ส่งกี่ครั้ง + X A3 ส่งล่าสุด
+var A2_TITLE = 'ENGSE300 ส่ง A2 วิเคราะห์ตนเอง ภาค 2/2569';
+var A2_SHEET = 'ส่ง A2 ตนเอง';
+var A2_POS1 = 'ตำแหน่งที่สนใจ อันดับ 1';
+var A2_POS2 = 'ตำแหน่งที่สนใจ อันดับ 2';
+// ชื่อตำแหน่งตรงกับ dropdown ในสมุดงานและหน้าเข็มทิศ (ห้ามสะกดต่าง)
+var POSITIONS = ['Software Developer (Web)', 'Mobile Developer', 'QA / Software Tester', 'Business Analyst',
+                 'DevOps / Cloud', 'Data / AI', 'UX/UI Designer', 'อื่นๆ (ระบุในข้อเหตุผล)'];
+var SYNC_WIDTH = 25;                                       // A–V เดิม + W/X A3 + Y A2 ฟอร์มตนเอง
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('ENGSE300')
@@ -56,6 +69,7 @@ function onOpen() {
     .addSeparator()
     .addItem('สร้างแบบทดสอบ A1', 'createA1Quiz')
     .addItem('สร้างฟอร์มส่งงาน A3', 'createA3Form')
+    .addItem('สร้างฟอร์ม A2 วิเคราะห์ตนเอง', 'createA2SelfForm')
     .addItem('ตั้งซิงก์อัตโนมัติทุกคืน', 'installNightlySync')
     .addItem('ยกเลิกซิงก์อัตโนมัติ', 'removeNightlySync')
     .addToUi();
@@ -175,6 +189,82 @@ function createA3Form() {
     'ลิงก์สำหรับนักศึกษาอยู่ที่แผ่น "ภาพรวม" ช่อง ' + CELL.a3Public + ' คำตอบลงแผ่น "' + A3_SHEET + '"');
 }
 
+/* ------------------------------------------------------------------ A2 self form */
+
+/**
+ * ฟอร์มส่ง A2 วิเคราะห์ตนเอง (ตำแหน่ง เหตุผล ทักษะเด่น สิ่งที่ต้องพัฒนา)
+ * หน้าเข็มทิศตำแหน่ง SE เปิดฟอร์มนี้พร้อมคำตอบที่กรอกให้ นักศึกษากรอกรหัส ตรวจ แก้ แล้วกดส่งเอง
+ * หน้าเข็มทิศไม่เก็บและไม่ส่งข้อมูลใด ข้อมูลถึงอาจารย์ทางฟอร์มนี้เท่านั้น
+ */
+function createA2SelfForm() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sum = sheetOrStop_(ss, SHEET.summary);
+  if (sum.getRange(CELL.a2Edit).getValue()) {
+    var ui = ui_();
+    if (!ui) { Logger.log('มีฟอร์ม A2 วิเคราะห์ตนเองอยู่แล้ว ถ้าต้องการสร้างใหม่ให้สั่งจากเมนู ENGSE300 ในชีต'); return; }
+    var ok = ui.alert('มีฟอร์ม A2 วิเคราะห์ตนเองอยู่แล้ว', 'สร้างฟอร์มใหม่แทนลิงก์เดิมหรือไม่ (ฟอร์มเดิมยังอยู่ใน Drive และต้องแก้ค่า A2FORM ในหน้าเข็มทิศใหม่)', ui.ButtonSet.YES_NO);
+    if (ok !== ui.Button.YES) return;
+  }
+  var form = FormApp.create(A2_TITLE);
+  form.setDescription('ส่งผลวิเคราะห์ตนเองของงาน A2 · ถ้าเปิดจากหน้าเข็มทิศตำแหน่ง SE คำตอบจะกรอกไว้ให้แล้ว ตรวจและแก้ให้เป็นเรื่องจริงก่อนส่ง\n' +
+    'ส่งได้หลายครั้ง อาจารย์ใช้การส่งครั้งล่าสุด (ส่งฟอร์มนี้หรือกรอกในสมุดงานก็ได้) · รายชื่อบริษัทเป้าหมาย 10 แห่งยังกรอกในสมุดงานแผ่น "A2 บริษัทเป้าหมาย"\n' +
+    'เข็มทิศตำแหน่ง SE: https://se-rmutl.github.io/engse300/compass.html · เกณฑ์ประเมิน: https://se-rmutl.github.io/engse300/rubrics.html#A2');
+  form.setCollectEmail(true);
+  form.setAllowResponseEdits(true);
+  form.setLimitOneResponsePerUser(false);
+  form.setConfirmationMessage('ส่ง A2 วิเคราะห์ตนเองแล้ว อาจารย์ใช้การส่งครั้งล่าสุด ต้องการแก้ให้ส่งใหม่ หรือกด "แก้ไขคำตอบ" · บริษัทเป้าหมาย 10 แห่งกรอกต่อในสมุดงาน');
+
+  form.addTextItem().setTitle(Q_ID).setRequired(true)
+    .setValidation(FormApp.createTextValidation()
+      .setHelpText('กรอกรหัสนักศึกษา เช่น 67543210003-9')
+      .requireTextMatchesPattern('^[0-9-]{8,15}$').build());
+  var p1 = form.addListItem().setTitle(A2_POS1).setRequired(true).setChoiceValues(POSITIONS);
+  var p2 = form.addListItem().setTitle(A2_POS2).setRequired(true).setChoiceValues(POSITIONS);
+  var why = form.addParagraphTextItem().setTitle('ทำไมสนใจตำแหน่งนี้').setRequired(true)
+    .setHelpText('เล่าเรื่องจริง 1 เรื่อง: ทำอะไร ในวิชาหรือโครงงานไหน ไม่ใช่แค่ "ชอบ"');
+  var s1 = form.addTextItem().setTitle('ทักษะเด่นข้อ 1 และหลักฐาน').setRequired(true)
+    .setHelpText('ทักษะ · ลิงก์ repo / prototype หรือชื่องานที่ใช้ทักษะนี้');
+  var s2 = form.addTextItem().setTitle('ทักษะเด่นข้อ 2 และหลักฐาน').setRequired(true);
+  var s3 = form.addTextItem().setTitle('ทักษะเด่นข้อ 3 และหลักฐาน').setRequired(true);
+  var dev = form.addTextItem().setTitle('ทักษะที่ต้องพัฒนาก่อนออกฝึก').setRequired(true);
+  form.addTextItem().setTitle('จังหวัดหรือพื้นที่ที่ไปฝึกได้');
+  form.addTextItem().setTitle('ที่พักและการเดินทาง');
+  form.addTextItem().setTitle('ลักษณะบริษัทที่อยากไป');
+  var score = form.addTextItem().setTitle('ผลเข็มทิศ (ระบบกรอกให้ ไม่ต้องแก้)')
+    .setHelpText('ตำแหน่ง ชอบทำ/ทำได้/ตลาด จากหน้าเข็มทิศ เว้นว่างได้ถ้าไม่ได้ใช้เข็มทิศ');
+
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  renameResponseSheet_(ss, form, A2_SHEET);
+
+  // หาเลข entry ของแต่ละข้อ: สร้างคำตอบตัวอย่าง (ไม่ส่ง) แล้วอ่านจากลิงก์กรอกล่วงหน้า
+  var mark = { pos1: POSITIONS[0], pos2: POSITIONS[1], why: 'zzwhy', s1: 'zzs1', s2: 'zzs2', s3: 'zzs3', dev: 'zzdev', score: 'zzscore' };
+  var pre = form.createResponse()
+    .withItemResponse(p1.createResponse(mark.pos1)).withItemResponse(p2.createResponse(mark.pos2))
+    .withItemResponse(why.createResponse(mark.why)).withItemResponse(s1.createResponse(mark.s1))
+    .withItemResponse(s2.createResponse(mark.s2)).withItemResponse(s3.createResponse(mark.s3))
+    .withItemResponse(dev.createResponse(mark.dev)).withItemResponse(score.createResponse(mark.score))
+    .toPrefilledUrl();
+  var byVal = {};
+  (pre.split('?')[1] || '').split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i < 0 || kv.indexOf('entry.') !== 0) return;
+    byVal[decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '))] = kv.slice(0, i);
+  });
+  var e = {};
+  Object.keys(mark).forEach(function (k) { if (byVal[mark[k]]) e[k] = byVal[mark[k]]; });
+  var missing = Object.keys(mark).filter(function (k) { return !e[k]; });
+  var config = JSON.stringify({ url: form.getPublishedUrl(), e: e });
+
+  sum.getRange('D11:D13').setValues([['ลิงก์แก้ไขฟอร์ม A2 วิเคราะห์ตนเอง'], ['ลิงก์ฟอร์ม A2 สำหรับนักศึกษา'], ['ค่าตั้ง A2FORM สำหรับหน้าเข็มทิศ']]);
+  sum.getRange(CELL.a2Edit).setValue(form.getEditUrl());
+  sum.getRange(CELL.a2Public).setValue(form.getPublishedUrl());
+  sum.getRange(CELL.a2Config).setNumberFormat('@').setValue(config);
+  alert_('สร้างฟอร์ม A2 วิเคราะห์ตนเองแล้ว',
+    'คำตอบลงแผ่น "' + A2_SHEET + '" · ค่าตั้งสำหรับหน้าเข็มทิศอยู่ที่แผ่น "ภาพรวม" ช่อง ' + CELL.a2Config +
+    (missing.length ? '\nหาเลข entry ไม่ครบ: ' + missing.join(', ') + ' (ข้อเหล่านี้จะไม่ถูกกรอกให้)' : '') +
+    '\nถ้าต้องการส่งสำเนาคำตอบให้นักศึกษาทางอีเมล เปิดฟอร์มจากช่อง ' + CELL.a2Edit + ' > การตั้งค่า > คำตอบ > ส่งสำเนาคำตอบให้ผู้ตอบ');
+}
+
 /** ตั้งชื่อแผ่นคำตอบของฟอร์มให้อ่านง่าย ถ้าหาไม่เจอหรือมีชื่อนี้แล้ว ใช้ชื่อที่ Google ตั้งให้ */
 function renameResponseSheet_(ss, form, name) {
   try {
@@ -225,7 +315,8 @@ function syncAll() {
 
   var a1 = readA1_(sum.getRange(CELL.formEdit).getValue());
   var a3 = readA3_(sum.getRange(CELL.a3Edit).getValue());
-  var rows = [], opened = 0, sentA3 = 0;
+  var a2 = readA2Self_(sum.getRange(CELL.a2Edit).getValue());
+  var rows = [], opened = 0, sentA3 = 0, sentA2 = 0;
   roster.forEach(function (s) {
     var k = key_(s.id);
     var q = a1[k] || {};
@@ -234,6 +325,12 @@ function syncAll() {
     var link = s.manual || q.link || '';
     var w = link ? readWorkbook_(link, k) : { status: 'ยังไม่ส่งลิงก์' };
     if (/^เปิดได้/.test(w.status)) opened++;
+    var f = a2[k] || {};
+    if (f.count) {                                   // ตำแหน่งจากฟอร์ม A2 ใช้แทนค่าในสมุดงาน
+      sentA2++;
+      w.pos1 = f.pos1 || w.pos1; w.pos2 = f.pos2 || w.pos2;
+      w.a2 = (w.pos1 || 'ยังไม่ระบุตำแหน่ง') + ' (ฟอร์ม) · ' + (w.targets === undefined ? '?' : w.targets) + ' บริษัท';
+    }
     rows.push([
       "'" + s.id, link, w.status, w.id || '', w.group || '', w.pos1 || '', w.pos2 || '',
       num_(w.targets), num_(w.applied), num_(w.interview), num_(w.accepted), num_(w.confirmed),
@@ -241,20 +338,43 @@ function syncAll() {
       w.a2 || '', w.a5 || '',
       q.best === undefined ? '' : q.best, q.tries || '', q.last ? Utilities.formatDate(q.last, tz, 'd/M/yyyy HH:mm') : '',
       q.email || '', Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm'),
-      d.count || '', d.last ? Utilities.formatDate(d.last, tz, 'd/M/yyyy HH:mm') + (d.company ? ' · ' + d.company : '') : ''
+      d.count || '', d.last ? Utilities.formatDate(d.last, tz, 'd/M/yyyy HH:mm') + (d.company ? ' · ' + d.company : '') : '',
+      f.count ? f.count + ' ครั้ง · ' + Utilities.formatDate(f.last, tz, 'd/M/yyyy HH:mm') : ''
     ]);
   });
 
   var width = SYNC_WIDTH;
   if (out.getMaxColumns() < width) out.insertColumnsAfter(out.getMaxColumns(), width - out.getMaxColumns());
-  out.getRange(1, 23, 1, 2).setValues([['A3 ส่งกี่ครั้ง', 'A3 ส่งล่าสุด']]);
+  out.getRange(1, 23, 1, 3).setValues([['A3 ส่งกี่ครั้ง', 'A3 ส่งล่าสุด', 'A2 ฟอร์มตนเอง ส่งล่าสุด']]);
   if (out.getLastRow() > 1) out.getRange(2, 1, out.getLastRow() - 1, width).clearContent();
   if (rows.length) out.getRange(2, 1, rows.length, width).setValues(rows);
 
   var responses = Object.keys(a1).reduce(function (n, k) { return n + (a1[k].tries || 0); }, 0);
   sum.getRange(CELL.lastSync).setValue(Utilities.formatDate(now, tz, 'd/M/yyyy HH:mm'));
   sum.getRange(CELL.syncNote).setValue('เปิดสมุดงานได้ ' + opened + '/' + roster.length + ' · คำตอบ A1 ' + responses + ' ครั้ง' +
-    (sum.getRange(CELL.a3Edit).getValue() ? ' · ส่ง A3 แล้ว ' + sentA3 + ' คน' : ''));
+    (sum.getRange(CELL.a3Edit).getValue() ? ' · ส่ง A3 แล้ว ' + sentA3 + ' คน' : '') +
+    (sum.getRange(CELL.a2Edit).getValue() ? ' · ส่งฟอร์ม A2 แล้ว ' + sentA2 + ' คน' : ''));
+}
+
+/** ฟอร์ม A2 วิเคราะห์ตนเองรายคน: จำนวนครั้ง และตำแหน่งของการส่งล่าสุด */
+function readA2Self_(editUrl) {
+  var by = {};
+  if (!editUrl) return by;
+  FormApp.openByUrl(editUrl).getResponses().forEach(function (r) {
+    var id = '', p1 = '', p2 = '';
+    r.getItemResponses().forEach(function (ir) {
+      var t = ir.getItem().getTitle();
+      if (t === Q_ID) id = String(ir.getResponse()).trim();
+      if (t === A2_POS1) p1 = String(ir.getResponse() || '').trim();
+      if (t === A2_POS2) p2 = String(ir.getResponse() || '').trim();
+    });
+    if (!id) return;
+    var k = key_(id), s = by[k] || (by[k] = { count: 0 });
+    s.count++;
+    var ts = r.getTimestamp();
+    if (!s.last || ts > s.last) { s.last = ts; s.pos1 = p1; s.pos2 = p2; }
+  });
+  return by;
 }
 
 /** การส่ง A3 รายคน: จำนวนครั้ง เวลาและบริษัทของการส่งล่าสุด */
