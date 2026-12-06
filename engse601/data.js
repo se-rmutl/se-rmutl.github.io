@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.8",
+    version: "2.9",
     term: "2/2569",
     updated: "25 พฤศจิกายน 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 สัปดาห์ในแผนนับจากสัปดาห์แรกของภาค วันที่จริงของแต่ละครั้งและวันหยุดดูที่หน้าสิ่งที่ต้องส่ง",
     history: [
+      { v: "2.9", date: "8 ธ.ค. 2569", note: "เฉลยแบบฝึกครั้งที่ 3: สไลด์เฉลย P1–P11 แบบฉบับร่างกับฉบับแก้ SE LabBook ฉบับแก้พร้อมตารางเทียบ และหัวข้อเฉลยในเอกสารประกอบการเรียน (เผยแพร่หลังฝึกในคาบ)" },
       { v: "2.8", date: "6 ธ.ค. 2569", note: "ครั้งที่ 3 ฉบับ 2.0: สไลด์ 2 ชุดทำใหม่ ตัวอักษรใหญ่ขึ้น ปล่อยเนื้อหาทีละขั้นด้วยคลิกหรือลูกศร ภาพจากหน้าจอระบบ CI และโค้ด ทุกข้อในรายการตรวจมีตัวอย่าง ผลถ้าปล่อยไว้ และฉบับแก้ จากส่วนยืม-คืนอุปกรณ์ของ SE LabBook · เอกสารประกอบการเรียนครั้งที่ 3 ฉบับ 2.0 · เกณฑ์คะแนน CP1 5 คะแนน (2/2/1) · ลิงก์ repo ตัวอย่างทีม T00 ในการ์ดครั้งที่ 2–3 รายละเอียดงาน D02 D06 D07 D08 REPO CP1 และคู่มือ SRS" },
       { v: "2.7", date: "6 ธ.ค. 2569", note: "ครั้งที่ 3 เทคนิคการทบทวน: เอกสารประกอบการเรียน สไลด์ 2 ชุด ชุดตรวจ SRS ไขว้ทีมแบบวงต่อกัน แบบฝึก SE LabBook ฉบับร่าง และแม่แบบกับตัวอย่าง CP1 (README review-given review-received) รายละเอียด CP1 ใหม่ แม่แบบ SRS 1.2 และเอกสารออกแบบ 1.1 หน้าปกไม่มีรหัสนักศึกษา" },
       { v: "2.6", date: "1 ธ.ค. 2569", note: "README.md หน้าแรกของ repo ทีม: แม่แบบ 5 หัวข้อ (ภาพรวม ทีมและหน้าที่ การรันระบบ ตารางเอกสาร การทำงานร่วมกัน) ตัวอย่าง SE LabBook และเพิ่มในโครงสร้าง repo มาตรฐาน แม่แบบ V&V Profile ฉบับ 1.2 ไม่ใส่รหัสนักศึกษาใน repo ที่เปิดให้ทุกคนอ่าน พร้อมตัวอย่างที่กรอกแล้ว สไลด์ครั้งที่ 2 ชุด 3 ฉบับ 1.2 และเอกสารประกอบการเรียนครั้งที่ 2 ฉบับ 1.3 เพิ่มงาน README" },
@@ -133,6 +134,8 @@ window.ENGSE601 = {
         { label: "สไลด์ทั้ง 2 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-03-slides.pdf", g: "read" },
         { label: "ชุดตรวจ SRS ไขว้ทีม", href: "handouts/session-03-inspection.html", g: "work", main: true },
         { label: "แบบฝึก SE LabBook ฉบับร่าง", href: "handouts/session-03-practice.html", g: "work" },
+        { label: "เฉลยแบบฝึก: สไลด์ฉบับร่างกับฉบับแก้", href: "slides/session-03-practice-answers.html", g: "work" },
+        { label: "SE LabBook ฉบับแก้ (เฉลย)", href: "handouts/session-03-practice-fixed.html", g: "work" },
         { label: "แม่แบบ CP1 review-given", href: "handouts/cp1-review-given-template.md", g: "work" },
         { label: "แม่แบบ CP1 review-received", href: "handouts/cp1-review-received-template.md", g: "work" },
         { label: "แม่แบบ CP1 README", href: "handouts/cp1-readme-template.md", g: "work" },
