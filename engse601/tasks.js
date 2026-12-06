@@ -173,14 +173,17 @@ window.ENGSE601_TASKS = {
       steps: [
         "ในคาบ: ตรวจ SRS ของทีมถัดไปตามวงด้วยรายการตรวจ Q1–Q15 ผู้บันทึกกรอก docs/vv/cp1/review-given.md แล้วเปิด issue ส่งผลใน repo ของทีมเจ้าของ",
         "หลังคาบ: เปิด issue ใน repo ของทีมตัวเองทีละข้อที่ได้รับ ติดป้าย type:defect และ severity",
+        "AI รอบสอง: ให้ AI ตรวจ SRS ฉบับ 1.0 ตามบัตรคำสั่งของรายวิชา แล้วตัดสินทีละข้อ ยืนยัน ไม่ใช่ข้อบกพร่อง หรือถามเจ้าของระบบ พร้อมเหตุผล ข้อที่ยืนยันและเป็นข้อใหม่เปิด issue เพิ่ม",
         "แก้ SRS เป็นฉบับ 1.1 อ้างเลข issue ในประวัติการแก้ไข แล้วสร้าง tag srs-v1.1",
-        "กรอก docs/vv/cp1/review-received.md ผลการพิจารณาทีละข้อ และ docs/vv/cp1/README.md ผู้รับผิดชอบรายส่วน",
+        "กรอก docs/vv/cp1/review-received.md ผลการพิจารณาทีละข้อ และหัวข้อ 4 ผลรอบ AI แล้วกรอก docs/vv/cp1/README.md ผู้รับผิดชอบรายส่วน",
         "ปิด issue ส่งผลของทีมผู้ตรวจพร้อมความเห็นสรุปการแก้ และแก้ตารางเอกสารใน README.md หลักเป็นฉบับ 1.1"
       ],
-      done: "docs/vv/cp1/ มี README.md review-given.md และ review-received.md กรอกครบตามแม่แบบ และมี tag srs-v1.1 · 5 คะแนน: ผลที่ตรวจให้ 2 · การแก้ SRS ของทีมเอง 2 · ปิดงาน 1 ไม่ขึ้นกับจำนวนข้อบกพร่อง (เกณฑ์เต็มในชุดตรวจ ข้อ 9)",
-      time: "ในคาบ 1 ชั่วโมง · หลังคาบ 2–3 ชั่วโมง",
+      done: "docs/vv/cp1/ มี README.md review-given.md และ review-received.md กรอกครบตามแม่แบบ และมี tag srs-v1.1 · 5 คะแนน: ผลที่ตรวจให้ 2 · การแก้ SRS ของทีมเอง 2 · ปิดงาน 1 (รวม review-received หัวข้อ 4 รอบ AI) ไม่ขึ้นกับจำนวนข้อบกพร่องหรือจำนวนที่ AI ชี้ (เกณฑ์เต็มในชุดตรวจ ข้อ 9)",
+      time: "ในคาบ 1 ชั่วโมง · หลังคาบ 3–4 ชั่วโมง รวมรอบ AI 30–45 นาที",
       links: [
         { label: "ชุดตรวจ SRS ไขว้ทีมและขั้นตอน CP1", href: "handouts/session-03-inspection.html" },
+        { label: "แนวทางตรวจ SRS", href: "handouts/session-03-review-guide.html" },
+        { label: "บัตรคำสั่ง AI รอบสอง", href: "handouts/session-03-ai-review.html" },
         { label: "แม่แบบ review-given", href: "handouts/cp1-review-given-template.md" },
         { label: "แม่แบบ review-received", href: "handouts/cp1-review-received-template.md" },
         { label: "แม่แบบ README ของ cp1", href: "handouts/cp1-readme-template.md" },
