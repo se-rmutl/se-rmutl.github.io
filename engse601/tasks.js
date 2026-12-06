@@ -160,7 +160,8 @@ window.ENGSE601_TASKS = {
       time: "30–45 นาที",
       links: [
         { label: "แม่แบบ README", href: "handouts/readme-template.md" },
-        { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md" }
+        { label: "ตัวอย่าง README SE LabBook", href: "handouts/readme-example.md" },
+        { label: "repo ตัวอย่างทีม T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example" }
       ]
     },
     CP1: {
@@ -180,7 +181,7 @@ window.ENGSE601_TASKS = {
         { label: "แม่แบบ review-given", href: "handouts/cp1-review-given-template.md" },
         { label: "แม่แบบ review-received", href: "handouts/cp1-review-received-template.md" },
         { label: "แม่แบบ README ของ cp1", href: "handouts/cp1-readme-template.md" },
-        { label: "ตัวอย่าง CP1 SE LabBook", href: "handouts/cp1-review-received-example.md" }
+        { label: "repo ตัวอย่างทีม T00 (CP1)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/vv/cp1" }
       ]
     },
     D08: {
