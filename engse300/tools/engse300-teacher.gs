@@ -131,12 +131,12 @@ function createA3Form() {
 
   var form = FormApp.create(A3_TITLE);
   form.setDescription('ส่งชุดเอกสารสมัครงานที่จะใช้สมัครจริงกับบริษัทเป้าหมาย 1 แห่งจากรายชื่อใน A2\n' +
-    'ส่งได้หลายครั้ง อาจารย์ประเมินจากการส่งครั้งล่าสุด ถ้าผลยังไม่ผ่าน แก้ตามที่ระบุแล้วส่งฟอร์มนี้ใหม่ภายใน 1 สัปดาห์\n' +
+    'อาจารย์แจ้งผลทางอีเมลที่ใช้ส่งฟอร์มนี้และในคาบ · ส่งได้หลายครั้ง อาจารย์ประเมินจากการส่งครั้งล่าสุด ถ้าผลยังไม่ผ่าน แก้ตามที่ระบุแล้วส่งฟอร์มนี้ใหม่ภายใน 1 สัปดาห์\n' +
     'เกณฑ์ประเมิน: https://se-rmutl.github.io/engse300/rubrics.html#A3');
   form.setCollectEmail(true);
   form.setAllowResponseEdits(false);
   form.setLimitOneResponsePerUser(false);
-  form.setConfirmationMessage('ส่ง A3 แล้ว อาจารย์จะประเมินตามเกณฑ์และแจ้งผล ถ้ายังไม่ผ่าน แก้ตามที่ระบุแล้วส่งฟอร์มนี้ใหม่');
+  form.setConfirmationMessage('ส่ง A3 แล้ว อาจารย์จะประเมินตามเกณฑ์และแจ้งผลทางอีเมลที่ใช้ส่งฟอร์มนี้และในคาบ ถ้ายังไม่ผ่าน แก้ตามที่ระบุแล้วส่งฟอร์มนี้ใหม่');
 
   var url = function () { return FormApp.createTextValidation().requireTextIsUrl().build(); };
   form.addTextItem().setTitle(Q_ID).setRequired(true)
