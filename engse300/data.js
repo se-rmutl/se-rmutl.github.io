@@ -123,7 +123,8 @@ window.ENGSE300 = {
       tool: { href: "compass.html", label: "เข็มทิศตำแหน่ง SE" }, tool2: { href: "places.html", label: "ศูนย์รวมที่ฝึก SE" } },
     S3: { w: [4, 4], no: "คาบ 3", week: "สัปดาห์ 4 · ต่อจากคาบ 2", hours: 3, title: "เอกสารสมัครงาน",
       topics: ["Resume ที่อ่านจบใน 1 นาที", "จดหมายและอีเมลสมัครงาน", "Portfolio: GitHub และ LinkedIn"],
-      output: "A3", desc: ["d5"], slides: "slides/session-03.html", handout: "handouts/ENGSE300-session-03.pdf" },
+      output: "A3", desc: ["d5"], slides: "slides/session-03.html", handout: "handouts/ENGSE300-session-03.pdf",
+      tool: { href: "handouts/portfolio.html", label: "คู่มือทำ GitHub และ LinkedIn" } },
     S4: { w: [5, 5], no: "คาบ 4", week: "สัปดาห์ 5", hours: 3, title: "การสัมภาษณ์งานและบุคลิกภาพ",
       topics: ["สัมภาษณ์ทั่วไป: เล่าเรื่องตัวเองด้วยตัวอย่างจากงานจริง", "สัมภาษณ์เทคนิค: coding, อธิบายโปรเจกต์, ออกแบบระบบเบื้องต้น", "การแต่งกาย มารยาท และการสัมภาษณ์ออนไลน์"],
       output: "-", desc: ["d6", "d9"] },
@@ -222,7 +223,7 @@ window.ENGSE300 = {
         { t: "กรอกแผ่น “A2 บริษัทเป้าหมาย” อย่างน้อย 5 แห่ง ให้ตรงกับตำแหน่งและพื้นที่จากข้อ 2 ภายใน 13 ธ.ค. · ไม่ต้องส่งไฟล์ อาจารย์ตรวจจากสมุดงาน", tool: "tool3" },
         { t: "สัปดาห์ 8–12 ใช้บริษัทจากข้อ 3 บันทึกการสมัครในแผ่น A5" }
       ] },
-    { id: "A3", rubric: true, tool: { href: "https://docs.google.com/forms/d/e/1FAIpQLScv7MUe6d9bYuHn5qeykgVPw8ieCRlfGZwFzgxU5Di0qov55A/viewform", label: "ส่งงาน A3" }, title: "ชุดเอกสารสมัครงาน", due: "สัปดาห์ 4–5 (ภายใน 20 ธ.ค.)", clo: ["CLO2", "CLO4"],
+    { id: "A3", rubric: true, tool: { href: "https://docs.google.com/forms/d/e/1FAIpQLScv7MUe6d9bYuHn5qeykgVPw8ieCRlfGZwFzgxU5Di0qov55A/viewform", label: "ส่งงาน A3" }, tool2: { href: "handouts/portfolio.html", label: "คู่มือทำ GitHub และ LinkedIn" }, title: "ชุดเอกสารสมัครงาน", due: "สัปดาห์ 4–5 (ภายใน 20 ธ.ค.)", clo: ["CLO2", "CLO4"],
       pass: "Resume จดหมายหรืออีเมลสมัครงาน และ Portfolio (GitHub อย่างน้อย 2 โปรเจกต์ที่มี README และ LinkedIn) ผ่านเช็กลิสต์" },
     { id: "A4", rubric: true, title: "สัมภาษณ์จำลอง", due: "สัปดาห์ 6 หรือ 8 ตามคิว", clo: ["CLO3", "CLO5"],
       pass: "ได้ระดับ \"พร้อม\" ตามแบบประเมิน ไม่ผ่านนัดสัมภาษณ์ใหม่ได้" },
