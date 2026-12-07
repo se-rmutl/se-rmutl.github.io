@@ -1,5 +1,5 @@
 /*
- * ENGSE601 · กำหนดการและสิ่งที่ต้องส่ง (ใช้ร่วมกันใน index.html และ deliverables.html)
+ * ENGSE601 · กำหนดการและสิ่งที่ต้องส่ง (ใช้ในหน้ารายวิชา index.html แท็บแผนภาคนี้และงานของฉัน)
  *
  * ที่มาของข้อมูล:
  *   1. เว็บแอปของชีตอาจารย์ (แผ่น "กำหนดการ") ตาม schedule.url ใน data.js ใช้ข้อมูลนี้เมื่อเรียกได้
@@ -218,7 +218,7 @@
   }
   function ics(M, opt) {
     opt = opt || {};
-    var site = opt.site || "https://se-rmutl.github.io/engse601/deliverables.html";
+    var site = opt.site || "https://se-rmutl.github.io/engse601/#my";
     var stamp = icsUtc(new Date());
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SE RMUTL//ENGSE601 2-2569//TH", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
       "X-WR-CALNAME:ENGSE601 ภาค 2/2569", "X-WR-TIMEZONE:Asia/Bangkok"];
