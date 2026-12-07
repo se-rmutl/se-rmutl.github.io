@@ -42,7 +42,7 @@
     .tabs { display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--line); }
     .tabs button { min-height: 48px; padding: 8px 18px; border: 0; border-bottom: 3px solid transparent; background: none; color: #405a72; font: inherit; font-weight: 700; cursor: pointer; }
     .tabs button[aria-selected="true"] { border-color: var(--course); color: var(--ink); }
-    .tabs button:focus-visible, .ph > summary:focus-visible, .act summary:focus-visible, .fold > summary:focus-visible, .sess > summary:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; }
+    .tabs button:focus-visible, .ph > summary:focus-visible, .act summary:focus-visible, .old > summary:focus-visible, .fold > summary:focus-visible, .sess > summary:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; }
     .page-en { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
     #panel-info .course-hero { padding: 36px 0 0; }
     .course-hero .fact-strip { margin-top: 34px; }
@@ -105,8 +105,15 @@
     .st .k { display: inline-block; margin-right: 3px; padding: 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--course), transparent 84%); color: #6b470a; font-size: .84rem; font-weight: 700; line-height: 1.6; }
     .st .k.find { background: color-mix(in srgb, var(--p2), transparent 88%); color: #04605e; }
     .st.on .k { text-decoration: none; }
-    .old { margin-top: 14px; border-top: 1px solid var(--line); }
-    .old > summary { padding: 12px 0 4px; font-weight: 700; cursor: pointer; }
+    .old { margin-bottom: 14px; padding: 0 16px; border: 1px solid #d9a39d; border-radius: 14px; background: #fdf4f2; }
+    .old > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; }
+    .old > summary::-webkit-details-marker { display: none; }
+    .old > summary::after { margin-left: auto; color: #a3372f; font-weight: 800; content: "+"; }
+    .old[open] > summary::after { content: "−"; }
+    .old > summary b { flex: none; color: #a3372f; }
+    .old > summary span { color: #405a72; font-size: .9rem; line-height: 1.4; }
+    .old.clear { border-color: #a9cdbb; background: #f0f7f3; }
+    .old.clear > summary b, .old.clear > summary::after { color: #2c6a4c; }
     .old > p, .next, .keep-note { margin: 0; color: #405a72; font-size: .88rem; }
     .old > p { padding-bottom: 8px; }
     .next { margin-top: 14px; padding: 0 4px; font-size: .94rem; }
@@ -321,11 +328,12 @@
       .tabs button { flex: 1; padding: 8px 6px; }
       .my { padding-top: 16px; }
       .pips { margin-bottom: 16px; }
+      .old { margin-inline: -8px; }
       .now { margin-inline: -8px; padding: 16px; }
       .print-btn { display: none; }
     }
     @media print {
-      .skip-link, .info-nav, .course-hero .btn-row, .pips, .page-nav, .picker, .band .btn-row, .tabs, .back-link, .now, .next, .keep-note, .print-btn, .st .tags { display: none !important; }
+      .skip-link, .info-nav, .course-hero .btn-row, .pips, .page-nav, .picker, .band .btn-row, .tabs, .back-link, .old, .now, .next, .keep-note, .print-btn, .st .tags { display: none !important; }
       .site-header { position: static; }
       .my-grid { display: block; }
       .act, .rule .card { break-inside: avoid; }
@@ -382,6 +390,11 @@
           <div class="pips" id="pips" aria-hidden="true"></div>
           <div class="my-grid">
             <div>
+              <details class="old" id="old" hidden>
+                <summary><b id="old-n"></b><span id="old-what"></span></summary>
+                <p>ทำแล้วให้ติ๊ก ยังไม่ทำให้รีบทำ กิจกรรม A1–A8 ส่งแก้ได้จนผ่านภายในภาค</p>
+                <ul class="sts" id="old-list"></ul>
+              </details>
               <div class="now" id="now"></div>
               <p class="next" id="next"></p>
               <p class="keep-note">ติ๊กเพื่อเตือนตัวเอง เก็บในเบราว์เซอร์นี้เท่านั้น ไม่ส่งถึงอาจารย์และไม่ใช่ผลประเมิน เปิดจาก LINE กับเปิดจาก Chrome หรือ Safari จะเป็นติ๊กคนละชุด ให้ใช้ที่เดิมทุกครั้ง</p>
@@ -749,7 +762,6 @@
 
     function renderNow() {
       var list = D.steps.filter(function (s) { return !ended && s.from <= curNo && curNo <= s.to; });
-      var late = D.steps.filter(function (s) { return s.to < curNo && !isOn(s); });
       var files = "";
       if (!ended) cur.sessions.forEach(function (id) {
         var s = D.sessions[id];
@@ -761,13 +773,23 @@
           "<h2>" + (today < day(W[0].mon) ? "สัปดาห์แรกที่มีคาบ" : "สัปดาห์นี้ต้องทำอะไร") + " <small>สัปดาห์ " + cur.n + " · " + weekRange(cur) + "</small></h2>" +
           '<div class="meet"><b>' + esc(meetLine(cur)) + "</b><span>" + esc(cur.title) + "</span>" + (files ? '<div class="tags">' + files + "</div>" : "") + "</div>") +
         (list.length ? '<ul class="sts">' + list.map(function (s) { return stepRow(s, true); }).join("") + "</ul>" :
-          ended ? "" : "<p>สัปดาห์นี้ไม่มีงานใหม่</p>") +
-        (late.length ? '<details class="old"' + (late.length <= 3 || ended ? " open" : "") + "><summary>ยังไม่ได้ติ๊กจากสัปดาห์ก่อน " + late.length + " ขั้น</summary>" +
-          "<p>ทำแล้วให้ติ๊ก ยังไม่ทำให้รีบทำ กิจกรรม A1–A8 ส่งแก้ได้จนผ่านภายในภาค</p>" +
-          '<ul class="sts">' + late.map(function (s) { return stepRow(s, true); }).join("") + "</ul></details>" : "");
+          ended ? "" : "<p>สัปดาห์นี้ไม่มีงานใหม่</p>");
       var nx = ended ? null : W[W.indexOf(cur) + 1];
       $("next").innerHTML = nx ? "<b>สัปดาห์หน้า</b> " + esc(meetLine(nx)) + " · " + esc(nx.title) : "";
       $("next").hidden = !nx;
+    }
+    /* งานค้าง: ขั้นของสัปดาห์ก่อนที่ยังไม่ได้ติ๊ก หดไว้ มีเลขสรุป · ติ๊กแล้วยังอยู่ในรายการจนเปิดหน้าใหม่ เผื่อติ๊กผิด */
+    var lateIds = [];
+    function renderOld() {
+      var past = D.steps.filter(function (s) { return s.to < curNo; }), n = lateIds.length, names = [], by = {};
+      past.forEach(function (s) { if (!isOn(s) && lateIds.indexOf(s.id) < 0) lateIds.push(s.id); });
+      if (lateIds.length !== n) $("old-list").innerHTML = past.filter(function (s) { return lateIds.indexOf(s.id) >= 0; }).map(function (s) { return stepRow(s, true); }).join("");
+      var left = past.filter(function (s) { return !isOn(s); });
+      left.forEach(function (s) { var k = s.act || "หาที่ฝึก"; if (!by[k]) { by[k] = 0; names.push(k); } by[k]++; });
+      $("old").hidden = !lateIds.length;
+      $("old").classList.toggle("clear", !left.length);
+      $("old-n").textContent = left.length ? "ค้างอยู่ " + left.length + " ขั้น" : "ไม่มีงานค้างแล้ว";
+      $("old-what").textContent = names.map(function (k) { return by[k] > 1 ? k + " (" + by[k] + ")" : k; }).join(" · ");
     }
     function renderTerm() {
       $("term").innerHTML = D.phases.map(function (p, i) {
@@ -781,6 +803,7 @@
       }).join("");
     }
     function renderCounts() {
+      renderOld();
       $("sum").innerHTML = "ทำแล้ว <b>" + count(D.steps) + "</b> จาก " + D.steps.length + " ขั้น";
       $("pips").innerHTML = D.phases.map(function (p, i) {
         var l = inPhase(p), n = count(l), k = 0, cells = "";
