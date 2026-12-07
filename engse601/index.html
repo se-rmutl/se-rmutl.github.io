@@ -328,12 +328,31 @@
     .ses-body dt { color: var(--muted); }
     .ses-body dd { margin: 0; color: #314a62; }
     .ses-body .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-    .links { display: flex; flex-wrap: wrap; gap: 6px; }
-    .lg + .lg { margin-top: 10px; }
-    .lg .lt { display: block; margin-bottom: 5px; color: var(--muted); font-size: .76rem; font-weight: 800; }
-    .lnk { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--course), transparent 50%); border-radius: 999px; background: #fff; color: var(--course-ink); font-size: .82rem; font-weight: 700; text-decoration: none; }
-    .lnk:hover { background: color-mix(in srgb, var(--course), transparent 90%); }
-    .lnk.main { border-color: var(--course-ink); background: var(--course-ink); color: #fff; }
+    /* เอกสารและลิงก์: เริ่มที่นี่ + กลุ่มพับได้ */
+    .la-start { display: grid; gap: 6px; margin-bottom: 10px; }
+    .la-start .k { display: block; margin-bottom: 4px; color: var(--muted); font-size: .76rem; font-weight: 800; }
+    .la-start a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 12px; border-radius: 10px; background: color-mix(in srgb, var(--course), transparent 88%); color: var(--course-ink); font-size: .86rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
+    .la-start a::after { margin-left: auto; padding-left: 8px; content: "→"; opacity: .85; }
+    .la-start a:hover { background: color-mix(in srgb, var(--course), transparent 80%); }
+    .la-g { border-top: 1px solid var(--line); }
+    .la-g:last-child, .la-one:last-child { border-bottom: 1px solid var(--line); }
+    .la-g > summary { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; min-height: 44px; padding: 6px 2px; cursor: pointer; list-style: none; }
+    .la-g > summary::-webkit-details-marker { display: none; }
+    .la-g > summary::before { color: var(--course); font-size: .7rem; content: "▶"; transition: transform .15s; }
+    .la-g[open] > summary::before { transform: rotate(90deg); }
+    .la-g > summary b { font-size: .86rem; }
+    .la-g > summary .pv { grid-column: 2; overflow: hidden; color: #6b7f92; font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
+    .la-g[open] > summary .pv { display: none; }
+    .la-g > summary .n { grid-row: 1; grid-column: 3; min-width: 22px; padding: 0 7px; border-radius: 99px; background: #edf1f4; color: #405a72; font-size: .74rem; font-weight: 800; text-align: center; }
+    .la-g > summary:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; }
+    .la-g ul, .la-one { margin: 0; padding: 0 0 8px 22px; list-style: none; }
+    .la-g li a, .la-one a { display: flex; align-items: baseline; min-height: 34px; padding: 6px 0; color: var(--course-ink); font-size: .85rem; font-weight: 600; line-height: 1.35; text-decoration: none; }
+    .la-g li + li a, .la-one li + li a { border-top: 1px dashed var(--line); }
+    .la-g li a:hover, .la-one a:hover { text-decoration: underline; }
+    ul.la-one { padding: 2px 0 2px 2px; border-top: 1px solid var(--line); }
+    ul.la-one.solo { padding-left: 24px; }
+    .la-one a { color: var(--ink); }
+    .la-g .fmt, .la-one .fmt { flex: none; margin-left: auto; padding-left: 8px; color: #6b7f92; font-size: .72rem; font-weight: 700; }
     .work { margin: 0; padding: 0; list-style: none; }
     .work li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--line); font-size: .9rem; }
     .work li:first-child { border-top: 0; padding-top: 0; }
@@ -878,6 +897,37 @@
     }
 
     /* ================= แผนภาคนี้ ================= */
+    /* เอกสารและลิงก์ของแต่ละครั้ง: ลิงก์ที่ติดดาว (main) อยู่บน "เริ่มที่นี่" ที่เหลือพับเป็นกลุ่มตามชนิด
+       จัดกลุ่มจากที่อยู่ไฟล์และชื่อลิงก์ ไม่ต้องใส่ค่าเพิ่มใน data.js · ครั้งที่มีลิงก์ไม่เกิน 5 อันแสดงเรียงกันไม่จัดกลุ่ม */
+    var LINK_GROUPS = [["slides", "สไลด์"], ["practice", "แบบฝึกและเฉลย"], ["other", "ใบงานและกิจกรรม"], ["tpl", "แม่แบบและตัวอย่าง"], ["guide", "คู่มือ"]];
+    function linkKind(l) {
+      if (l.g === "guide") return "guide";
+      if (/เฉลย|แบบฝึก/.test(l.label)) return "practice";
+      if (/^slides\//.test(l.href)) return "slides";
+      if (/^(แม่แบบ|ตัวอย่าง)|repo ตัวอย่าง/.test(l.label) || /^https:\/\/github\.com\//.test(l.href)) return "tpl";
+      return "other";
+    }
+    function linkFmt(l) { return /^https:\/\/github\.com\//.test(l.href) ? "GitHub" : /\.pdf$/.test(l.href) ? "PDF" : /\.docx$/.test(l.href) ? "Word" : /\.md$/.test(l.href) ? ".md" : ""; }
+    function linkA(l, main) {
+      var f = main ? "" : linkFmt(l), ext = /^https:/.test(l.href);
+      if (f && l.label.indexOf("(" + f + ")") >= 0) f = "";
+      return '<a href="' + esc(l.href) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(l.label) + (f ? '<span class="fmt">' + f + "</span>" : "") + "</a>";
+    }
+    function linksHtml(L) {
+      if (!L.length) return "";
+      if (L.length <= 5) return '<ul class="la-one">' + L.map(function (l) { return "<li>" + linkA(l) + "</li>"; }).join("") + "</ul>";
+      var main = L.filter(function (l) { return l.main; }), rest = L.filter(function (l) { return !l.main; });
+      var html = main.length ? '<div class="la-start"><span class="k">เริ่มที่นี่</span>' + main.map(function (l) { return linkA(l, true); }).join("") + "</div>" : "";
+      LINK_GROUPS.forEach(function (g) {
+        var xs = rest.filter(function (l) { return linkKind(l) === g[0]; });
+        if (!xs.length) return;
+        if (xs.length === 1) { html += '<ul class="la-one solo"><li>' + linkA(xs[0]) + "</li></ul>"; return; }
+        var pv = xs.map(function (l) { return l.label.replace(/\s*\(.*\)$/, ""); }).join(" · ");
+        html += '<details class="la-g"><summary><b>' + g[1] + '</b><span class="n">' + xs.length + '</span><span class="pv">' + esc(pv) + "</span></summary><ul>" +
+          xs.map(function (l) { return "<li>" + linkA(l) + "</li>"; }).join("") + "</ul></details>";
+      });
+      return html;
+    }
     function workLine(it) {
       var c = M ? cell(it.id) : null;
       var t = it.title.indexOf(it.id + " ") === 0 ? it.title.slice(it.id.length + 1) : it.title;
@@ -899,14 +949,7 @@
       var tags = [];
       if (s.cp) tags.push("ส่ง " + s.cp);
       if (hw.length) tags.push("งานหลังเรียน " + hw.length + " ชิ้น");
-      var groups = [["read", "อ่านและทบทวน"], ["work", "ทำงานของทีม"], ["guide", "คู่มือ"]];
-      var L = s.links || [];
-      var links = groups.map(function (g) {
-        var xs = L.filter(function (l) { return (l.g || "read") === g[0]; }).map(function (l) {
-          return '<a class="lnk' + (l.main ? " main" : "") + '" href="' + esc(l.href) + '">' + esc(l.label) + "</a>";
-        }).join("");
-        return xs ? '<div class="lg"><span class="lt">' + g[1] + '</span><div class="links">' + xs + "</div></div>" : "";
-      }).join("");
+      var links = linksHtml(s.links || []);
       var dl = "<dt>ในห้อง</dt><dd>" + esc(s.inClass) + "</dd><dt>งานโครงงาน</dt><dd>" + esc(s.project) + "</dd>" + (s.tools ? "<dt>เครื่องมือ</dt><dd>" + esc(s.tools) + "</dd>" : "");
       var work = (mine.length ? '<p class="work-h">ส่งหรือทำในครั้งนี้</p><ul class="work">' + mine.map(workLine).join("") + "</ul>" : "") +
         (hw.length ? '<p class="work-h">งานหลังเรียนที่สั่งในครั้งนี้</p><ul class="work">' + hw.map(workLine).join("") + "</ul>" : "");
@@ -1146,10 +1189,10 @@
     var tab = store.get("engse601.tab") || (team ? "my" : "info");
     showTab(TABS.indexOf(tab) >= 0 ? tab : "info");
 
-    /* print: เปิดทุกครั้งเรียนในแท็บที่เห็นก่อนพิมพ์ แล้วคืนสภาพเดิม */
+    /* print: เปิดทุกครั้งเรียนและกลุ่มลิงก์ในแท็บที่เห็นก่อนพิมพ์ แล้วคืนสภาพเดิม */
     var closed = [];
     window.addEventListener("beforeprint", function () {
-      closed = Array.prototype.filter.call(document.querySelectorAll('[role="tabpanel"]:not([hidden]) details.ses'), function (d) { return !d.open; });
+      closed = Array.prototype.filter.call(document.querySelectorAll('[role="tabpanel"]:not([hidden]) details.ses, [role="tabpanel"]:not([hidden]) details.la-g'), function (d) { return !d.open; });
       closed.forEach(function (d) { d.open = true; });
     });
     window.addEventListener("afterprint", function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
