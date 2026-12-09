@@ -5,8 +5,8 @@
  * งานที่สั่งก่อนถึงคาบ ให้แก้รายละเอียดที่นี่ก่อนท้ายคาบนั้น
  */
 window.ENGSE601_TASKS = {
-  version: "1.4",
-  updated: "8 ธ.ค. 2569",
+  version: "1.5",
+  updated: "9 ธ.ค. 2569",
   items: {
     REG: {
       assigned: "",
@@ -192,20 +192,23 @@ window.ENGSE601_TASKS = {
     },
     D08: {
       assigned: "S3",
-      why: "ครั้งที่ 4 เป็นการทบทวนการออกแบบ (walkthrough) ต้องมีเอกสารให้ตรวจ และเป็นฐานของการทดสอบการรวมและ API ในครั้งที่ 10",
+      why: "ครั้งที่ 4 เป็นการทบทวนการออกแบบ (walkthrough) ต้องมีเอกสารให้ตรวจ และเป็นฐานของการทดสอบการรวมและ API ในครั้งที่ 10 เนื้อหาเดียวกันนี้ใช้ต่อในปริญญานิพนธ์บทที่ 3",
       steps: [
-        "เขียนตามแม่แบบเอกสารออกแบบ: แผนภาพ C2 deployment ER และ sequence ของ use case หลัก พร้อมเหตุผลการตัดสินใจ (ADR)",
-        "เก็บสเปก API ฉบับเต็มเป็น docs/design/openapi.yaml",
+        "อ่านแนวทางออกแบบจาก SRS แล้วทำตามขั้นตอนในหัวข้อ 3 โดยเปิดแม่แบบและตัวอย่าง SE LabBook คู่กัน",
+        "ฉบับ 1.0 ทำบท 1–6 ของแม่แบบ: ความต้องการที่กำหนดการออกแบบและ ADR · C2 · C3 พร้อมแผนภาพ Component · การติดตั้ง · ER และพจนานุกรมข้อมูล · แผนภาพลำดับของ use case หลัก · แผนภาพสถานะ · หน้าจอและ API",
+        "เก็บสเปก API ฉบับเต็มเป็น docs/design/openapi.yaml ทุก operation มี x-requirements และ x-roles",
         "เติมคอลัมน์การออกแบบใน RTM ให้ทุกความต้องการชี้ไปส่วนที่ออกแบบ",
-        "บันทึก docs/design/SDD-Txx.docx และ .pdf แล้วสร้าง tag sdd-v1.0"
+        "ตรวจตามรายการ DC1–DC13 ในหัวข้อ 16 ของแนวทาง แล้วบันทึก docs/design/SDD-Txx.docx และ .pdf และสร้าง tag sdd-v1.0",
+        "แผนภาพกิจกรรม แผนภาพคลาส และ pseudocode ยังไม่ต้องทำ ทำในฉบับ 1.1 หลังการทบทวนครั้งที่ 4"
       ],
-      done: "มีเอกสาร openapi.yaml และ tag sdd-v1.0 ก่อนเริ่มคาบครั้งที่ 4",
-      time: "4–6 ชั่วโมงต่อทีม",
+      done: "มีเอกสารออกแบบ openapi.yaml และ tag sdd-v1.0 ก่อนเริ่มคาบครั้งที่ 4",
+      time: "6–8 ชั่วโมงต่อทีม",
       links: [
+        { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
         { label: "เอกสารออกแบบใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/design" },
-        { label: "แผนภาพไหนอยู่เอกสารไหน", href: "srs-guide.html#design" }
+        { label: "ตรวจก่อนส่ง DC1–DC14", href: "design-guide.html#checklist" }
       ]
     },
     D09: {
