@@ -1,13 +1,13 @@
 /*
  * ENGSE601 · ข้อมูลสำรองของกำหนดการและสิ่งที่ต้องส่ง
- * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-12-09T12:00:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
+ * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-12-09T12:30:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
  * หน้าเว็บใช้ไฟล์นี้เมื่อยังไม่ได้ตั้ง scheduleUrl ใน data.js หรือเรียกเว็บแอปไม่ได้
  * แก้วันหรืองาน: แก้ในชีต ไม่ต้องแก้ไฟล์นี้ (อัปเดตไฟล์นี้เป็นครั้งคราวเพื่อให้ข้อมูลสำรองไม่เก่าเกินไป)
  */
 window.ENGSE601_SCHEDULE = {
   "ok": true,
   "version": 1,
-  "updated": "2026-12-09T12:00:00+07:00",
+  "updated": "2026-12-09T12:30:00+07:00",
   "offset": "+07:00",
   "settings": {"day":"อังคาร","start":"13:00","end":"16:00","room":"C3-404","cpTime":"23:59","peerUrl":"","regOpen":false},
   "sessions": [
@@ -41,9 +41,9 @@ window.ENGSE601_SCHEDULE = {
     {"id":"D06","title":"V&V Strategy 1 หน้า","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/vv/02-vv-strategy.md","link":"","note":""},
     {"id":"D07","title":"SRS ฉบับ 1.0 และ RTM","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/srs/SRS-Txx.docx และ .pdf · tag srs-v1.0","link":"srs-guide.html","note":"ใช้ทบทวนไขว้ทีมในครั้งที่ 3"},
     {"id":"REPO","title":"README.md หน้าแรกของ repo","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"README.md ที่ root ของ repo ครบ 5 หัวข้อตามแม่แบบ","link":"handouts/readme-template.md","note":"ตรวจรวมใน CP1 และต้องเป็นปัจจุบันทุกจุดตรวจ"},{"id":"CP1","title":"CP1 บันทึกผลการทบทวน SRS และ SRS ฉบับแก้","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S3","due":"2026-12-13T23:59:00+07:00","weight":5,"where":"docs/vv/cp1/ README.md · review-given.md · review-received.md · SRS ฉบับ 1.1 พร้อม tag srs-v1.1","link":"handouts/session-03-inspection.html","note":"README.md ในโฟลเดอร์ระบุผู้รับผิดชอบรายส่วน"},
-    {"id":"D08A","title":"ร่างสถาปัตยกรรม: ADR C2 และ C3","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S4","due":"2026-12-20T23:59:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf หัวข้อ 2–3 (ร่าง ยังไม่ต้องสร้าง tag)","link":"design-guide.html#steps","note":"เริ่มในคาบครั้งที่ 4 · ใช้เป็นฐานของ CP2 · ทีมที่มีโค้ดแล้ววาดจากของจริง (as-built) และจดจุดที่ไม่ตรงกับ SRS"},
-    {"id":"D08B","title":"เอกสารออกแบบฉบับ 1.1: แก้ตามผลตรวจ แผนภาพคลาส และอัลกอริทึม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S8","due":"2027-01-12T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · tag sdd-v1.1","link":"design-guide.html#class","note":"แก้ตามผลตรวจแบบครั้งที่ 7 · ใช้ใน white-box ครั้งที่ 8 และ CP3"},
-    {"id":"D08","title":"เอกสารออกแบบฉบับ 1.0","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S6","due":"2026-12-29T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · docs/design/openapi.yaml · tag sdd-v1.0","link":"design-guide.html","note":"บท 1–6 ของแม่แบบและ RTM · ใช้ตรวจแบบไขว้ทีมในครั้งที่ 7"},
+    {"id":"D08A","title":"ร่างสถาปัตยกรรม: ADR C2 และ C3","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S4","due":"2026-12-20T23:59:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf หัวข้อ 2–3 (ร่าง ยังไม่ต้องสร้าง tag)","link":"design-guide.html#d08a","note":"เริ่มในคาบครั้งที่ 4 · ใช้เป็นฐานของ CP2 · ทีมที่มีโค้ดแล้ววาดจากของจริง (as-built) และจดจุดที่ไม่ตรงกับ SRS"},
+    {"id":"D08B","title":"เอกสารออกแบบฉบับ 1.1: แก้ตามผลตรวจ แผนภาพคลาส และอัลกอริทึม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S8","due":"2027-01-12T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · tag sdd-v1.1","link":"design-guide.html#d08b","note":"แก้ตามผลตรวจแบบครั้งที่ 7 · ใช้ใน white-box ครั้งที่ 8 และ CP3"},
+    {"id":"D08","title":"เอกสารออกแบบฉบับ 1.0","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S6","due":"2026-12-29T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · docs/design/openapi.yaml · tag sdd-v1.0 · SRS ฉบับ 1.2 tag srs-v1.2 ถ้ามีคำขอเปลี่ยน","link":"design-guide.html#d08","note":"บท 1–6 ของแม่แบบและ RTM · ใช้ตรวจแบบไขว้ทีมในครั้งที่ 7 · SRS 1.1 เป็น baseline แก้ผ่าน issue type:change"},
     {"id":"D09","title":"ตั้ง linter และใช้ PR review ทุก Sprint","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S5","due":"2026-12-22T13:00:00+07:00","weight":null,"where":".github/workflows/ · pull request ที่มีผู้รีวิว","link":"","note":"ตรวจรวมใน CP2 · ทีมคนเดียวให้คู่จากครั้งที่ 3 รีวิว"},
     {"id":"CP2","title":"CP2 Master Test Plan v1.0","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S5","due":"2026-12-27T23:59:00+07:00","weight":5,"where":"docs/vv/cp2/","link":"","note":"แผนการทดสอบหลัก ทะเบียนความเสี่ยง และการประมาณการ"},
     {"id":"PE1","title":"ประเมินเพื่อนรอบที่ 1 (หลัง CP2)","scope":"เดี่ยว","kind":"ประเมินเพื่อน","session":"S5","due":"2027-01-03T23:59:00+07:00","weight":null,"where":"แบบประเมินเพื่อน","link":"","note":"ใช้ปรับคะแนน CP1–CP2 รายคน · ทีมคนเดียวไม่ต้องทำ"},

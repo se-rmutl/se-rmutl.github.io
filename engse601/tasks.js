@@ -5,7 +5,7 @@
  * งานที่สั่งก่อนถึงคาบ ให้แก้รายละเอียดที่นี่ก่อนท้ายคาบนั้น
  */
 window.ENGSE601_TASKS = {
-  version: "1.6",
+  version: "1.7",
   updated: "9 ธ.ค. 2569",
   items: {
     REG: {
@@ -198,12 +198,14 @@ window.ENGSE601_TASKS = {
         "ตารางความต้องการที่กำหนดการออกแบบ (2.1) และ ADR อย่างน้อย 2 เรื่อง แต่ละเรื่องมีทางเลือกอย่างน้อย 2 ทาง (2.2)",
         "แผนภาพ C2 พร้อมตาราง container (3.2) และแผนภาพ C3 ของ container หลักพร้อมตารางโมดูล (3.3)",
         "ทีมที่เขียนโค้ดไปแล้ว: วาดจากโค้ดจริง (as-built) แล้วจดจุดที่ไม่ตรงกับ SRS เป็น issue ป้าย type:defect",
+        "SRS ฉบับ 1.1 เป็น baseline: สร้างป้าย type:change และเปิด issue ทุกครั้งที่การออกแบบพบว่า SRS ขาด กำกวม หรือขัดกัน ไม่แก้ SRS ตรง ๆ",
         "commit docs/design/SDD-Txx.docx ฉบับร่าง (0.x) ยังไม่ต้องสร้าง tag"
       ],
       done: "SDD-Txx.docx มีบท 2 และ 3.1–3.3 ครบ เปิดอ่านแล้วรู้ว่าระบบแบ่งเป็นส่วนใด และแต่ละความต้องการอยู่โมดูลใด",
       time: "ในคาบ 1.5 ชั่วโมง · หลังคาบ 2–3 ชั่วโมงต่อทีม",
       links: [
-        { label: "แนวทางออกแบบ หัวข้อ 4–7", href: "design-guide.html#asr" },
+        { label: "แนวทางออกแบบ ช่วงที่ 1 (D08A)", href: "design-guide.html#d08a" },
+        { label: "ส่ง D08A ได้เมื่อ", href: "design-guide.html#d08a-done" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" }
       ]
@@ -217,12 +219,15 @@ window.ENGSE601_TASKS = {
         "เก็บสเปก API ฉบับเต็มเป็น docs/design/openapi.yaml ทุก operation มี x-requirements และ x-roles",
         "เติมคอลัมน์การออกแบบใน RTM ให้ทุกความต้องการชี้ไปส่วนที่ออกแบบ",
         "ตรวจตามรายการ DC1–DC13 ในหัวข้อ 16 ของแนวทาง แล้วบันทึก docs/design/SDD-Txx.docx และ .pdf และสร้าง tag sdd-v1.0",
+        "ถ้ามีคำขอเปลี่ยน SRS (type:change) ที่ตกลงแล้ว รวมเป็น SRS ฉบับ 1.2 พร้อม RTM และ tag srs-v1.2 ส่งพร้อมกัน ระหว่าง 14–29 ธ.ค. ไม่เพิ่มความต้องการใหม่ ยกเว้นข้อที่การออกแบบพบว่าขาดหรือขัดกัน",
         "แผนภาพกิจกรรม แผนภาพคลาส และ pseudocode ยังไม่ต้องทำ ทำในฉบับ 1.1 (D08B)"
       ],
       done: "มีเอกสารออกแบบ openapi.yaml และ tag sdd-v1.0 ก่อนเริ่มคาบครั้งที่ 6",
       time: "6–8 ชั่วโมงต่อทีม (ช่วง 16–29 ธ.ค.)",
       links: [
-        { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html" },
+        { label: "แนวทางออกแบบ ช่วงที่ 2 (D08)", href: "design-guide.html#d08" },
+        { label: "ส่ง D08 ได้เมื่อ", href: "design-guide.html#d08-done" },
+        { label: "SRS ระหว่างออกแบบ (baseline)", href: "design-guide.html#baseline" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
         { label: "เอกสารออกแบบใน repo ตัวอย่าง T00", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/design" },
@@ -241,7 +246,8 @@ window.ENGSE601_TASKS = {
       done: "มี tag sdd-v1.1 ก่อนเริ่มคาบครั้งที่ 8 และ issue จากการตรวจแบบปิดครบหรือระบุเหตุผลที่ไม่แก้",
       time: "4–6 ชั่วโมงต่อทีม",
       links: [
-        { label: "แนวทางออกแบบ หัวข้อ 13–14", href: "design-guide.html#class" },
+        { label: "แนวทางออกแบบ ช่วงที่ 3 (D08B)", href: "design-guide.html#d08b" },
+        { label: "ส่ง D08B ได้เมื่อ", href: "design-guide.html#d08b-done" },
         { label: "ตรวจก่อนส่ง DC1–DC14", href: "design-guide.html#checklist" }
       ]
     },
