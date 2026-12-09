@@ -1,5 +1,5 @@
 // ตรวจเลนของ PR ใน repo se-rmutl.github.io (หลายรายวิชาใช้ repo เดียวกัน)
-// เตือนเท่านั้น ไม่บล็อกการ merge · กติกาเต็มอยู่ใน handoff/00-shared-conventions.md (Project "SE Works")
+// เตือนเท่านั้น ไม่บล็อกการ merge · กติกาเต็มอยู่ใน AGENTS.md ที่ root ของ repo
 // ทดสอบในเครื่อง: node .github/scripts/lane-check.test.js
 
 const fs = require('fs');
