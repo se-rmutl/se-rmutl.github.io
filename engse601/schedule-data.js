@@ -1,13 +1,13 @@
 /*
  * ENGSE601 · ข้อมูลสำรองของกำหนดการและสิ่งที่ต้องส่ง
- * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-12-06T17:00:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
+ * สำเนาจากแผ่น "กำหนดการ" ในชีตอาจารย์ ณ 2026-12-09T12:00:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
  * หน้าเว็บใช้ไฟล์นี้เมื่อยังไม่ได้ตั้ง scheduleUrl ใน data.js หรือเรียกเว็บแอปไม่ได้
  * แก้วันหรืองาน: แก้ในชีต ไม่ต้องแก้ไฟล์นี้ (อัปเดตไฟล์นี้เป็นครั้งคราวเพื่อให้ข้อมูลสำรองไม่เก่าเกินไป)
  */
 window.ENGSE601_SCHEDULE = {
   "ok": true,
   "version": 1,
-  "updated": "2026-11-26T08:30:00+07:00",
+  "updated": "2026-12-09T12:00:00+07:00",
   "offset": "+07:00",
   "settings": {"day":"อังคาร","start":"13:00","end":"16:00","room":"C3-404","cpTime":"23:59","peerUrl":"","regOpen":false},
   "sessions": [
@@ -15,10 +15,10 @@ window.ENGSE601_SCHEDULE = {
     {"id":"H1","label":"งดเรียน","week":2,"date":"2026-12-01","start":"","end":"","room":"","status":"งด","topic":"หยุดตามประกาศมหาวิทยาลัย","note":"","link":""},
     {"id":"S2","label":"ครั้งที่ 2","week":2,"date":"2026-12-01","start":"13:00","end":"16:00","room":"ออนไลน์ MS Teams","status":"ชดเชย","topic":"V&V และแบบจำลองกระบวนการทดสอบ","note":"ชดเชยวันหยุด 1 ธ.ค. เรียนออนไลน์","link":""},
     {"id":"S3","label":"ครั้งที่ 3","week":3,"date":"2026-12-08","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"เทคนิคการทบทวน","note":"","link":""},
-    {"id":"S4","label":"ครั้งที่ 4","week":4,"date":"2026-12-15","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"ทบทวนการออกแบบ โค้ด และ static analysis","note":"","link":""},
+    {"id":"S4","label":"ครั้งที่ 4","week":4,"date":"2026-12-15","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"ทบทวนการออกแบบ โค้ด และ static analysis","note":"คลินิกสถาปัตยกรรม: ทุกทีมร่าง ADR C2 C3 ในห้อง ทีมที่มีโค้ดแล้ววาดจากของจริง · ครึ่งหลัง static analysis · ยังไม่ตรวจแบบไขว้ทีม","link":""},
     {"id":"S5","label":"ครั้งที่ 5","week":5,"date":"2026-12-22","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"วางแผนและประมาณการทดสอบ","note":"","link":""},
     {"id":"S6","label":"ครั้งที่ 6","week":6,"date":"2026-12-29","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"ออกแบบกรณีทดสอบ I: black-box","note":"","link":""},
-    {"id":"S7","label":"ครั้งที่ 7","week":7,"date":"2027-01-05","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"ออกแบบกรณีทดสอบ II","note":"","link":""},
+    {"id":"S7","label":"ครั้งที่ 7","week":7,"date":"2027-01-05","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"ออกแบบกรณีทดสอบ II","note":"ชั่วโมงแรกตรวจแบบไขว้ทีม (เอกสารออกแบบฉบับ 1.0) ตามวง ใช้รายการ DC1–DC13","link":""},
     {"id":"S8","label":"ครั้งที่ 8","week":8,"date":"2027-01-12","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"Component testing และ white-box","note":"","link":""},
     {"id":"MID","label":"สอบกลางภาค","week":9,"date":"2027-01-19","start":"","end":"","room":"","status":"สอบ","topic":"สอบกลางภาค","note":"วันเวลาตามตารางสอบของมหาวิทยาลัย","link":""},
     {"id":"S9","label":"ครั้งที่ 9","week":10,"date":"2027-01-26","start":"13:00","end":"16:00","room":"C3-404","status":"ปกติ","topic":"สร้างและตรวจสอบข้อมูลทดสอบ","note":"","link":""},
@@ -41,7 +41,9 @@ window.ENGSE601_SCHEDULE = {
     {"id":"D06","title":"V&V Strategy 1 หน้า","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/vv/02-vv-strategy.md","link":"","note":""},
     {"id":"D07","title":"SRS ฉบับ 1.0 และ RTM","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"docs/srs/SRS-Txx.docx และ .pdf · tag srs-v1.0","link":"srs-guide.html","note":"ใช้ทบทวนไขว้ทีมในครั้งที่ 3"},
     {"id":"REPO","title":"README.md หน้าแรกของ repo","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S3","due":"2026-12-08T13:00:00+07:00","weight":null,"where":"README.md ที่ root ของ repo ครบ 5 หัวข้อตามแม่แบบ","link":"handouts/readme-template.md","note":"ตรวจรวมใน CP1 และต้องเป็นปัจจุบันทุกจุดตรวจ"},{"id":"CP1","title":"CP1 บันทึกผลการทบทวน SRS และ SRS ฉบับแก้","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S3","due":"2026-12-13T23:59:00+07:00","weight":5,"where":"docs/vv/cp1/ README.md · review-given.md · review-received.md · SRS ฉบับ 1.1 พร้อม tag srs-v1.1","link":"handouts/session-03-inspection.html","note":"README.md ในโฟลเดอร์ระบุผู้รับผิดชอบรายส่วน"},
-    {"id":"D08","title":"เอกสารออกแบบฉบับ 1.0","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S4","due":"2026-12-15T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · docs/design/openapi.yaml · tag sdd-v1.0","link":"srs-guide.html#design","note":"ใช้ทบทวนการออกแบบในครั้งที่ 4"},
+    {"id":"D08A","title":"ร่างสถาปัตยกรรม: ADR C2 และ C3","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S4","due":"2026-12-20T23:59:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf หัวข้อ 2–3 (ร่าง ยังไม่ต้องสร้าง tag)","link":"design-guide.html#steps","note":"เริ่มในคาบครั้งที่ 4 · ใช้เป็นฐานของ CP2 · ทีมที่มีโค้ดแล้ววาดจากของจริง (as-built) และจดจุดที่ไม่ตรงกับ SRS"},
+    {"id":"D08B","title":"เอกสารออกแบบฉบับ 1.1: แก้ตามผลตรวจ แผนภาพคลาส และอัลกอริทึม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S8","due":"2027-01-12T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · tag sdd-v1.1","link":"design-guide.html#class","note":"แก้ตามผลตรวจแบบครั้งที่ 7 · ใช้ใน white-box ครั้งที่ 8 และ CP3"},
+    {"id":"D08","title":"เอกสารออกแบบฉบับ 1.0","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"S6","due":"2026-12-29T13:00:00+07:00","weight":null,"where":"docs/design/SDD-Txx.docx และ .pdf · docs/design/openapi.yaml · tag sdd-v1.0","link":"design-guide.html","note":"บท 1–6 ของแม่แบบและ RTM · ใช้ตรวจแบบไขว้ทีมในครั้งที่ 7"},
     {"id":"D09","title":"ตั้ง linter และใช้ PR review ทุก Sprint","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"S5","due":"2026-12-22T13:00:00+07:00","weight":null,"where":".github/workflows/ · pull request ที่มีผู้รีวิว","link":"","note":"ตรวจรวมใน CP2 · ทีมคนเดียวให้คู่จากครั้งที่ 3 รีวิว"},
     {"id":"CP2","title":"CP2 Master Test Plan v1.0","scope":"กลุ่ม","kind":"จุดตรวจ","session":"S5","due":"2026-12-27T23:59:00+07:00","weight":5,"where":"docs/vv/cp2/","link":"","note":"แผนการทดสอบหลัก ทะเบียนความเสี่ยง และการประมาณการ"},
     {"id":"PE1","title":"ประเมินเพื่อนรอบที่ 1 (หลัง CP2)","scope":"เดี่ยว","kind":"ประเมินเพื่อน","session":"S5","due":"2027-01-03T23:59:00+07:00","weight":null,"where":"แบบประเมินเพื่อน","link":"","note":"ใช้ปรับคะแนน CP1–CP2 รายคน · ทีมคนเดียวไม่ต้องทำ"},

@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.16",
+    version: "2.17",
     term: "2/2569",
     updated: "9 ธันวาคม 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 วันที่ของแต่ละครั้งมาจากกำหนดการของอาจารย์ ถ้าอาจารย์แจ้งเปลี่ยนในห้อง ให้ยึดตามที่แจ้ง",
     history: [
+      { v: "2.17", date: "9 ธ.ค. 2569", note: "ปรับแผนการออกแบบ: ครั้งที่ 4 เป็นคลินิกสถาปัตยกรรม (ร่าง ADR C2 C3 ในห้อง ทีมที่มีโค้ดแล้ววาดจากของจริง) · D08A ร่างสถาปัตยกรรม อา. 20 ธ.ค. · D08 เอกสารออกแบบฉบับ 1.0 เลื่อนเป็น อ. 29 ธ.ค. 13:00 · ตรวจแบบไขว้ทีมในครั้งที่ 7 · D08B ฉบับ 1.1 ก่อนครั้งที่ 8" },
       { v: "2.16", date: "9 ธ.ค. 2569", note: "แนวทางออกแบบซอฟต์แวร์จาก SRS (design-guide.html) ใช้กับ D08 และครั้งที่ 4: จาก C2 C3 ถึงข้อมูล แผนภาพลำดับ สถานะ API แผนภาพคลาส และอัลกอริทึม ตัวอย่างส่วนยืม-คืนของ SE LabBook · เอกสารออกแบบฉบับ 1.0 ทำถึง C3 ส่วนระดับรายละเอียดทำในฉบับ 1.1" },
       { v: "2.15", date: "8 ธ.ค. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 3 ฉบับ 2.3: เพิ่มภาพแบบเดียวกับสไลด์ 16 รูป (หน้าจอจำลอง SRS ที่ผู้ตรวจขีดเขียน 7 คู่ข้อรายการตรวจ issue ที่ใช้ได้กับใช้ไม่ได้ คำว่า ตามสมควร กับโค้ดและกรณีทดสอบ บันทึกบทบาทและการประชุม รอบ AI) แทนตารางตัวอย่างที่เป็นตัวหนังสือ และคำถามลองจัดระดับ" },
       { v: "2.14", date: "8 ธ.ค. 2569", note: "เผยแพร่เฉลยแบบฝึกครั้งที่ 3 หลังฝึกในคาบ: สไลด์เฉลย P1–P11 แบบฉบับร่างกับฉบับแก้ SE LabBook ฉบับแก้พร้อมตารางเทียบ และตารางเฉลยในเอกสารประกอบการเรียนครั้งที่ 3 (รายละเอียดในฉบับ 2.10)" },
@@ -154,8 +155,8 @@ window.ENGSE601 = {
         { label: "ลักษณะความต้องการที่ดี", href: "srs-guide.html#quality", g: "guide" }
       ] },
     S4: { no: "ครั้งที่ 4", week: "สัปดาห์ 4", hours: 3, title: "ทบทวนการออกแบบ โค้ด และ static analysis",
-      topics: ["design review: สถาปัตยกรรม ER และ API spec", "code review ผ่าน pull request", "static analysis: linter, cyclomatic complexity, quality gate"],
-      inClass: "walkthrough การออกแบบ และสาธิตเครื่องมือ", project: "ตั้ง linter และใช้ PR review ทุก Sprint", tools: "ESLint, SonarQube", clo: ["CLO2"], desc: ["d9", "d13"],
+      topics: ["คลินิกสถาปัตยกรรม: ร่าง ADR, C2 และ C3 จาก SRS (ทีมที่มีโค้ดแล้ว วาดแบบจากของจริงและเทียบกับ SRS)", "code review ผ่าน pull request", "static analysis: linter, cyclomatic complexity, quality gate"],
+      inClass: "ร่างสถาปัตยกรรมของทีมในห้องตามแนวทางออกแบบ แล้วเดินวงฟังกันทีมละ 3–4 นาที และสาธิต static analysis", project: "ร่างสถาปัตยกรรม (D08A) อา. 20 ธ.ค. · เอกสารออกแบบฉบับ 1.0 (D08) อ. 29 ธ.ค. · ตั้ง linter และใช้ PR review ทุก Sprint", tools: "ESLint, SonarQube", clo: ["CLO2"], desc: ["d9", "d13"],
       links: [
         { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html", g: "guide", main: true },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
@@ -169,8 +170,12 @@ window.ENGSE601 = {
       topics: ["equivalence partitioning", "boundary value analysis", "decision table", "องค์ประกอบของกรณีทดสอบและการสอบย้อนกลับ"],
       inClass: "ออกแบบจากความต้องการ 3–5 ข้อของโครงงาน", project: "กรณีทดสอบฟังก์ชันหลัก และ Test Case ID ใน RTM", clo: ["CLO3"], desc: ["d11", "d16"] },
     S7: { no: "ครั้งที่ 7", week: "สัปดาห์ 7", hours: 3, title: "ออกแบบกรณีทดสอบ II",
-      topics: ["state transition testing", "use case และ user story: Given–When–Then", "pairwise testing", "experience-based: error guessing, exploratory, checklist"],
-      inClass: "เขียน acceptance criteria ของ backlog", project: "acceptance criteria ของ Sprint ถัดไป และ state diagram", clo: ["CLO3"], desc: ["d16"] },
+      topics: ["ตรวจแบบไขว้ทีม: เอกสารออกแบบฉบับ 1.0 ด้วยรายการ DC1–DC13", "state transition testing", "use case และ user story: Given–When–Then", "pairwise testing", "experience-based: error guessing, exploratory, checklist"],
+      inClass: "ตรวจแบบไขว้ทีมตามวง แล้วเขียน acceptance criteria ของ backlog", project: "acceptance criteria ของ Sprint ถัดไป และ state diagram · เอกสารออกแบบฉบับ 1.1 (D08B) ก่อนครั้งที่ 8", clo: ["CLO3"], desc: ["d16"],
+      links: [
+        { label: "รายการตรวจเอกสารออกแบบ DC1–DC14", href: "design-guide.html#checklist", g: "guide", main: true },
+        { label: "แนวทางออกแบบจาก SRS", href: "design-guide.html", g: "guide" }
+      ] },
     S8: { no: "ครั้งที่ 8", week: "สัปดาห์ 8", hours: 3, title: "Component testing และ white-box",
       topics: ["statement และ branch coverage", "basis path และ cyclomatic complexity", "test double: stub, mock, fake", "TDD และข้อจำกัดของ coverage", "ทบทวนก่อนสอบกลางภาค"],
       inClass: "คำนวณ basis path จากโค้ดตัวอย่าง", project: "unit test โมดูล backend และรายงาน coverage", tools: "Jest, JUnit หรือ pytest", cp: "CP3", clo: ["CLO3"], desc: ["d4"] },
