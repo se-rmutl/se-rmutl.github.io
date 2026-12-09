@@ -190,7 +190,7 @@ window.ENGSE601_TASKS = {
         { label: "repo ตัวอย่างทีม T00 (CP1)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/tree/main/docs/vv/cp1" }
       ]
     },
-    D08A: {
+    "D08-A": {
       assigned: "S4",
       why: "ตกลงโครงของระบบให้ตรงกันทั้งทีมก่อนลงรายละเอียด และใช้เป็นฐานของแผนการทดสอบใน CP2 (ระดับการทดสอบและความเสี่ยงแยกตาม container และโมดูล)",
       steps: [
@@ -204,29 +204,29 @@ window.ENGSE601_TASKS = {
       done: "SDD-Txx.docx มีบท 2 และ 3.1–3.3 ครบ เปิดอ่านแล้วรู้ว่าระบบแบ่งเป็นส่วนใด และแต่ละความต้องการอยู่โมดูลใด",
       time: "ในคาบ 1.5 ชั่วโมง · หลังคาบ 2–3 ชั่วโมงต่อทีม",
       links: [
-        { label: "แนวทางออกแบบ ช่วงที่ 1 (D08A)", href: "design-guide.html#d08a" },
-        { label: "ส่ง D08A ได้เมื่อ", href: "design-guide.html#d08a-done" },
+        { label: "แนวทางออกแบบ ช่วงที่ 1 (D08-A)", href: "design-guide.html#d08-a" },
+        { label: "ส่ง D08-A ได้เมื่อ", href: "design-guide.html#d08-a-done" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" }
       ]
     },
-    D08: {
+    "D08-B": {
       assigned: "S4",
       why: "เอกสารออกแบบฉบับ 1.0 ใช้ตรวจแบบไขว้ทีมในครั้งที่ 7 และเป็นฐานของการทดสอบการรวมและ API ในครั้งที่ 10 เนื้อหาเดียวกันนี้ใช้ต่อในปริญญานิพนธ์บทที่ 3",
       steps: [
-        "ต่อจากร่างสถาปัตยกรรม (D08A) ตามขั้นตอนในหัวข้อ 3 ของแนวทางออกแบบ โดยเปิดแม่แบบและตัวอย่าง SE LabBook คู่กัน",
+        "ต่อจากร่างสถาปัตยกรรม (D08-A) ตามขั้นตอนในหัวข้อ 3 ของแนวทางออกแบบ โดยเปิดแม่แบบและตัวอย่าง SE LabBook คู่กัน",
         "ฉบับ 1.0 ทำบท 1–6 ของแม่แบบให้ครบ: การติดตั้ง · ER และพจนานุกรมข้อมูล · แผนภาพลำดับของ use case หลัก · แผนภาพสถานะ · หน้าจอและ API",
         "เก็บสเปก API ฉบับเต็มเป็น docs/design/openapi.yaml ทุก operation มี x-requirements และ x-roles",
         "เติมคอลัมน์การออกแบบใน RTM ให้ทุกความต้องการชี้ไปส่วนที่ออกแบบ",
         "ตรวจตามรายการ DC1–DC13 ในหัวข้อ 16 ของแนวทาง แล้วบันทึก docs/design/SDD-Txx.docx และ .pdf และสร้าง tag sdd-v1.0",
         "ถ้ามีคำขอเปลี่ยน SRS (type:change) ที่ตกลงแล้ว รวมเป็น SRS ฉบับ 1.2 พร้อม RTM และ tag srs-v1.2 ส่งพร้อมกัน ระหว่าง 14–29 ธ.ค. ไม่เพิ่มความต้องการใหม่ ยกเว้นข้อที่การออกแบบพบว่าขาดหรือขัดกัน",
-        "แผนภาพกิจกรรม แผนภาพคลาส และ pseudocode ยังไม่ต้องทำ ทำในฉบับ 1.1 (D08B)"
+        "แผนภาพกิจกรรม แผนภาพคลาส และ pseudocode ยังไม่ต้องทำ ทำในฉบับ 1.1 (D08-C)"
       ],
       done: "มีเอกสารออกแบบ openapi.yaml และ tag sdd-v1.0 ก่อนเริ่มคาบครั้งที่ 6",
       time: "6–8 ชั่วโมงต่อทีม (ช่วง 16–29 ธ.ค.)",
       links: [
-        { label: "แนวทางออกแบบ ช่วงที่ 2 (D08)", href: "design-guide.html#d08" },
-        { label: "ส่ง D08 ได้เมื่อ", href: "design-guide.html#d08-done" },
+        { label: "แนวทางออกแบบ ช่วงที่ 2 (D08-B)", href: "design-guide.html#d08-b" },
+        { label: "ส่ง D08-B ได้เมื่อ", href: "design-guide.html#d08-b-done" },
         { label: "SRS ระหว่างออกแบบ (baseline)", href: "design-guide.html#baseline" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
@@ -234,7 +234,7 @@ window.ENGSE601_TASKS = {
         { label: "ตรวจก่อนส่ง DC1–DC14", href: "design-guide.html#checklist" }
       ]
     },
-    D08B: {
+    "D08-C": {
       assigned: "S7",
       why: "แก้ข้อบกพร่องที่ทีมอื่นพบตอนตรวจแบบครั้งที่ 7 และเพิ่มระดับรายละเอียดที่ใช้ออกแบบ unit test และ white-box ในครั้งที่ 8 และ CP3",
       steps: [
@@ -246,8 +246,8 @@ window.ENGSE601_TASKS = {
       done: "มี tag sdd-v1.1 ก่อนเริ่มคาบครั้งที่ 8 และ issue จากการตรวจแบบปิดครบหรือระบุเหตุผลที่ไม่แก้",
       time: "4–6 ชั่วโมงต่อทีม",
       links: [
-        { label: "แนวทางออกแบบ ช่วงที่ 3 (D08B)", href: "design-guide.html#d08b" },
-        { label: "ส่ง D08B ได้เมื่อ", href: "design-guide.html#d08b-done" },
+        { label: "แนวทางออกแบบ ช่วงที่ 3 (D08-C)", href: "design-guide.html#d08-c" },
+        { label: "ส่ง D08-C ได้เมื่อ", href: "design-guide.html#d08-c-done" },
         { label: "ตรวจก่อนส่ง DC1–DC14", href: "design-guide.html#checklist" }
       ]
     },
