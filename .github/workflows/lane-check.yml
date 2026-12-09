@@ -1,0 +1,30 @@
+# ตรวจว่า PR แก้เฉพาะโฟลเดอร์ของเลนตัวเอง base เป็น main และไม่ชนกับ PR ที่เปิดอยู่
+# เตือนด้วยความเห็นใน PR เท่านั้น ไม่บล็อกการ merge · เลนกำหนดใน .github/lanes.json
+name: lane-check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: lane-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lane-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { run } = require('./.github/scripts/lane-check.js');
+            await run({ github, context, core });
