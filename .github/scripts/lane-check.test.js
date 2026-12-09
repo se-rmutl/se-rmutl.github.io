@@ -25,6 +25,9 @@ check('ไฟล์แต่ละแบบเข้าเลนถูก', () =
   assert.strictEqual(id('se-ce-compass.html'), 'teacher');
   assert.strictEqual(id('se71/index.html'), 'teacher');
   assert.strictEqual(id('engse214/x.html'), '(none)');
+  assert.strictEqual(id('AGENTS.md'), 'shared');
+  assert.strictEqual(id('CLAUDE.md'), 'shared');
+  assert.strictEqual(id('se-wil/AGENTS.md'), 'sewil');
 });
 
 check('#41 ENGSE300 แก้ไฟล์ร่วมและหน้าพาไปของ SE-COOP/SE-WIL', () => {
@@ -98,6 +101,7 @@ check('งานอื่นของอาจารย์และไฟล์�
   const text = render(config, { head: 'engse601-z' }, r);
   assert.match(text, /อาจารย์สั่ง/);
   assert.match(text, /lanes\.json/);
+  assert.match(text, /AGENTS\.md/);
 });
 
 console.log(`\n${n} ข้อผ่านทั้งหมด`);
