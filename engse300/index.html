@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="../assets/class-portal.css?v=2">
-  <script src="data.js?v=19" defer></script>
+  <script src="data.js?v=20" defer></script>
   <script src="companies.js?v=1" defer></script>
   <style>
     .course-page { --course: #bc8416; --p1: #bc8416; --p2: #057a78; --p3: #184d8d; }
@@ -73,6 +73,19 @@
 
     /* my work */
     .my { padding: 24px 0 0; scroll-margin-top: 84px; }
+    /* แท็บเครื่องมือ */
+    .tg + .tg { margin-top: 26px; }
+    .tg h3 { margin: 0 0 10px; color: #405a72; font-size: 1rem; }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .tool { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 150px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+    .tool:hover { border-color: var(--course); box-shadow: 0 6px 18px rgba(16,37,63,.08); }
+    .tool:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; }
+    .tool b { font-size: 1.1rem; line-height: 1.35; }
+    .tool b::after { color: var(--course); content: " →"; }
+    .tool.ext b::after { content: " ↗"; }
+    .tool span { flex: 1; color: #405a72; font-size: .92rem; line-height: 1.55; }
+    .tool .chip { align-self: flex-start; font-style: normal; }
+    #panel-tools { padding-bottom: 64px; }
     .my-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px; align-items: start; }
     .sum { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
     .sum b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
@@ -390,6 +403,7 @@
       <nav class="page-nav" aria-label="ในหน้านี้">
         <a href="#plan">แผนภาคนี้</a>
         <a href="#my">งานของฉัน</a>
+        <a href="#tools">เครื่องมือ</a>
         <a href="#goals">จุดประสงค์</a>
         <a href="#path">เส้นทาง</a>
         <a href="#activities">กิจกรรม</a>
@@ -410,6 +424,7 @@
           <button type="button" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="true">ข้อมูลรายวิชา</button>
           <button type="button" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">แผนภาคนี้</button>
           <button type="button" role="tab" id="tab-my" aria-controls="panel-my" aria-selected="false" tabindex="-1">งานของฉัน</button>
+          <button type="button" role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1">เครื่องมือ</button>
         </div>
       </div>
     </div>
@@ -456,6 +471,20 @@
         </div>
       </section>
 
+    </div>
+
+    <div id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <section class="my" id="tools" aria-labelledby="tools-title">
+        <div class="wrap">
+          <div class="plan-head">
+            <div>
+              <h2 id="tools-title">เครื่องมือ</h2>
+              <p>ใช้ได้ทั้งเทอม ไม่ต้องรอคาบ ป้ายบอกว่าใช้กับงานไหน</p>
+            </div>
+          </div>
+          <div id="tool-groups"></div>
+        </div>
+      </section>
     </div>
 
     <div id="panel-info" role="tabpanel" aria-labelledby="tab-info">
@@ -1004,12 +1033,25 @@
       return "<li>" + (r.u ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.t) + "</a>" : esc(r.t)) + "</li>";
     }).join("");
 
+    /* แท็บเครื่องมือ: การ์ดจาก data.js tools แบ่ง 3 กลุ่ม */
+    function renderTools() {
+      var G = [["do", "ฝึกและเตรียมตัว"], ["find", "หาที่ฝึก"], ["check", "ตรวจตัวเอง"]];
+      $("tool-groups").innerHTML = G.map(function (g) {
+        var items = (D.tools || []).filter(function (x) { return x.g === g[0]; });
+        if (!items.length) return "";
+        return '<div class="tg"><h3>' + esc(g[1]) + '</h3><ul class="tools">' + items.map(function (x) {
+          return '<li><a class="tool' + (x.ext ? " ext" : "") + '" href="' + esc(x.href) + '"' + (x.ext ? ' target="_blank" rel="noopener"' : "") + "><b>" + esc(x.t) + "</b><span>" + esc(x.d) + '</span><em class="chip c">' + esc(x.when) + "</em></a></li>";
+        }).join("") + "</ul></div>";
+      }).join("");
+    }
+    renderTools();
+
     function renderAll() { lateIds = []; $("old-list").innerHTML = ""; renderPlan(); renderNow(); renderTerm(); renderCounts(); }
     renderAll();
     setTrack(track);
 
     /* tabs: ลิงก์ # เดิมทุกอันยังใช้ได้ เปิดแท็บที่มีส่วนนั้นแล้วเลื่อนไปหา */
-    var TABS = ["info", "plan", "my"];
+    var TABS = ["info", "plan", "my", "tools"];
     function showTab(t) {
       TABS.forEach(function (k) {
         $("panel-" + k).hidden = k !== t;
