@@ -417,7 +417,8 @@
     top.querySelector(".menu-panel").addEventListener("click", function (ev) { if (ev.target.closest("a")) set(false); });
     document.addEventListener("click", function (ev) { if (!top.contains(ev.target)) set(false); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && top.classList.contains("menu-open")) { set(false); btn.focus(); } });
-    window.addEventListener("resize", function () { if (window.innerWidth > 800) set(false); });
+    /* ตรงกับจุดเปลี่ยนเป็นปุ่มเมนูใน secui.css (1080px) */
+    window.addEventListener("resize", function () { if (window.innerWidth > 1080) set(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initMenu); else initMenu();
 
