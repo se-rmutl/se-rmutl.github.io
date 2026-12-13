@@ -38,7 +38,7 @@ window.ENGSE207.plan = {
       links: [
         { label: "เอกสารประกอบการเรียน", href: "notes/t01.html", g: "read", main: true },
         { label: "สไลด์ 1 แนะนำรายวิชา", href: "slides/t01-1-course.html", g: "read" },
-        { label: "สไลด์ 2 สถาปนิกและระบบตัวอย่าง", href: "slides/t01-2-architecture.html", g: "read" },
+        { label: "สไลด์ 2 สถาปัตยกรรมซอฟต์แวร์และ Task Board", href: "slides/t01-2-architecture.html", g: "read" },
         { label: "ใบงาน T01", href: "handouts/t01-worksheet.html", g: "lab", main: true },
         { label: "สไลด์ 3 ขั้นตอนปฏิบัติ", href: "slides/t01-3-lab.html", g: "lab" },
         { label: "ลงทะเบียนทีม", href: "register.html", g: "home", sec: true },
