@@ -61,12 +61,12 @@
       links: [{ label: "เอกสารครั้งที่ 2 เรื่องที่ 6", href: "notes/t02.html#p6" }, { label: "repo กลาง engse207-taskboard", href: "https://github.com/se-rmutl/engse207-taskboard" }, { label: "คู่มือติดตั้ง Docker", href: "docker.html" }, { label: "คู่มือคำสั่ง Docker", href: "notes/docker-guide.html" }] },
     D03: { assigned: "T03",
       why: "บริบท ขอบเขต และ quality scenario เป็นฐานของการตัดสินใจทุกเรื่องที่ตามมาในภาค",
-      steps: ["ในคาบ T03 ส่วน D: คัดลอก templates/arch-01-context.md ไปที่ docs/arch-01-context.md แล้ววาง QS จากปุ่มในใบงานลงส่วนที่ 6",
+      steps: ["ในคาบ T03 ส่วน D: คัดลอก templates/arch-01-context.md ไปที่ docs/arch-01-context.md ลบโครง QS-1 QS-2 ที่ยังว่างในส่วนที่ 6 แล้ววาง QS จากปุ่มในใบงานแทน",
         "เติมส่วนที่ 1–5: ระบบนี้คืออะไร ผู้ใช้และผู้เกี่ยวข้อง เป้าหมายและขอบเขต ระบบภายนอก ข้อจำกัดและข้อสมมติ",
         "ปรับ QS-1 (modifiability · เปลี่ยนกฎของงาน) และ QS-2 (availability · บริการขัดข้อง) ให้ครบ 6 ส่วน: source, stimulus, environment, artifact, response และ response measure พร้อมที่มาของตัวเลข (วัดได้ · ข้อสมมติ · จากโจทย์)",
         "เขียนส่วนที่ 7 ประเด็นสำคัญทางสถาปัตยกรรม 2–3 ข้อ และแหล่งอ้างอิงหรือการใช้ AI"],
       done: "ครบ 7 ส่วน · เพื่อนทีมอื่นอ่านแล้วบอกได้ว่าระบบทำอะไรให้ใคร และ QS แต่ละเรื่องวัดด้วยตัวเลขอะไร ทดลองซ้ำได้", time: "1–2 ชม.",
-      links: [{ label: "เอกสารครั้งที่ 3 ส่วนที่ 2 และ 6", href: "notes/t03.html#p6" }, { label: "ใบงาน T03 ส่วน D", href: "handouts/t03-worksheet.html#d" }, TPL_LINK("arch-01-context.md"), TP] },
+      links: [{ label: "เอกสารครั้งที่ 3 ข้อ 5.3 ARCH-01 รุ่นแรก", href: "notes/t03.html#s5-3" }, { label: "ใบงาน T03 ส่วน D", href: "handouts/t03-worksheet.html#d" }, TPL_LINK("arch-01-context.md"), TP] },
     D04: { assigned: "T05",
       why: "แผนภาพ Context และ Container ทำให้ทุกคนเห็นขอบเขตของระบบและส่วนที่ต้องสื่อสารกันตรงกัน",
       steps: ["วาด C4 System Context และ Container ใน draw.io",
@@ -163,7 +163,7 @@
       table: { title: "มิติการให้คะแนน (10)", rows: [["CLO6 · 5", "งาน บทบาท และ feedback"], ["CLO7 · 5", "แหล่งอ้างอิง การใช้ AI และทักษะที่พัฒนา"]] } },
     A9L: { why: "เก็บหลักฐานรายคนทุกครั้งสอน ใช้เขียน A9 ท้ายภาคและใช้แยกงานของแต่ละคนออกจากงานทีม",
       steps: ["คัดลอก templates/A9-log.md ไปที่ individual/A9-log-<รหัสนักศึกษา>.md ตั้งแต่ T02",
-        "ทุกครั้งสอนเพิ่ม 1 แถว: บทบาท งานที่ทำ (ลิงก์) feedback ที่ให้หรือรับ แหล่งอ้างอิงหรือการใช้ AI"],
+        "ทุกครั้งสอนเติมแถวของครั้งนั้น (แม่แบบมีแถว T02–T15 ไว้แล้ว): บทบาท งานที่ทำ (ลิงก์) feedback ที่ให้หรือรับ แหล่งอ้างอิงหรือการใช้ AI · commit ด้วยบัญชีของตัวเอง"],
       done: "มีแถวของทุกครั้งสอนที่ผ่านมา", time: "5–10 นาทีต่อครั้ง" }
   };
 
@@ -196,10 +196,11 @@
   });
   items.L02.links = [{ label: "ใบงาน T02 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t02-worksheet.html#h" }, TPL_LINK("lab-note.md")];
   items.L03.links = [{ label: "ใบงาน T03 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t03-worksheet.html#h" }, TPL_LINK("lab-note.md")];
-  /* ใบงาน T02–T03 มีปุ่มสร้างบันทึกแล็บให้แล้ว · L02 ส่งก่อน T04 พร้อม L03 */
+  /* ใบงาน T02–T03 มีปุ่มสร้างบันทึกแล็บให้แล้ว · ภาคนี้ L02 ส่งก่อน T04 และ L03 ส่งก่อน T05 */
   items.L02.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T02 แล้ววางใน docs/labs/t02.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
   items.L03.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T03 แล้ววางใน docs/labs/t03.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
   items.L02.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T04";
+  items.L03.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T05";
 
   window.ENGSE207_TASKS = { version: 1, items: items };
 })();
