@@ -5,8 +5,8 @@
  * งานที่สั่งก่อนถึงคาบ ให้แก้รายละเอียดที่นี่ก่อนท้ายคาบนั้น
  */
 window.ENGSE601_TASKS = {
-  version: "1.8",
-  updated: "9 ธ.ค. 2569",
+  version: "1.9",
+  updated: "14 ธ.ค. 2569",
   items: {
     REG: {
       assigned: "",
@@ -204,6 +204,7 @@ window.ENGSE601_TASKS = {
       done: "SDD-Txx.docx มีบท 2 และ 3.1–3.3 ครบ เปิดอ่านแล้วรู้ว่าระบบแบ่งเป็นส่วนใด และแต่ละความต้องการอยู่โมดูลใด",
       time: "ในคาบ 1.5 ชั่วโมง · หลังคาบ 2–3 ชั่วโมงต่อทีม",
       links: [
+        { label: "ใบงาน D08-A (ร่างในคาบ)", href: "handouts/session-04-d08a-worksheet.html" },
         { label: "แนวทางออกแบบ ช่วงที่ 1 (D08-A)", href: "design-guide.html#d08-a" },
         { label: "ส่ง D08-A ได้เมื่อ", href: "design-guide.html#d08-a-done" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
@@ -261,7 +262,13 @@ window.ENGSE601_TASKS = {
         "ทีมคนเดียว: ผลัดกันรีวิวกับคู่จากครั้งที่ 3 (คนจากทีมอื่น) เชิญคู่เป็น collaborator เพื่อให้กด Approve ได้ (repo ขององค์กรให้บทบาท Write) คู่รีวิวและแสดงความเห็นเท่านั้น ไม่ push โค้ดเข้า repo ของทีม"
       ],
       done: "workflow รันได้ และมี pull request ที่ผ่านการรีวิวแล้วอย่างน้อย 1 รายการ (ทีมคนเดียว ผู้รีวิวมาจากทีมอื่น) อาจารย์ตรวจรวมใน CP2",
-      time: "1–2 ชั่วโมง"
+      time: "1–2 ชั่วโมง",
+      links: [
+        { label: "สไลด์ code review และ static analysis", href: "slides/session-04-static-analysis.html" },
+        { label: "ตัวอย่าง workflow lint (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/.github/workflows/lint.yml" },
+        { label: "ตัวอย่าง eslint.config.js (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/eslint.config.js" },
+        { label: "PR สาธิตที่ lint ไม่ผ่าน (ห้าม merge)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/pull/5" }
+      ]
     },
     CP2: {
       assigned: "S5",

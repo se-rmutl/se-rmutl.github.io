@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.19",
+    version: "2.20",
     term: "2/2569",
-    updated: "9 ธันวาคม 2569",
+    updated: "14 ธันวาคม 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 วันที่ของแต่ละครั้งมาจากกำหนดการของอาจารย์ ถ้าอาจารย์แจ้งเปลี่ยนในห้อง ให้ยึดตามที่แจ้ง",
     history: [
+      { v: "2.20", date: "14 ธ.ค. 2569", note: "สื่อครั้งที่ 4: สไลด์ 2 ชุดแบบโต๊ะตรวจ (คลินิกสถาปัตยกรรม · code review และ static analysis) พร้อม PDF · ใบงาน D08-A 1 หน้า A4 สำหรับร่าง 2.1 ADR C2 C3 ในคาบ · บัตรจดคำถาม walkthrough 4 วง (T01–T05 · T06–T10 · T11–T15 · T16–T20) · ตัวอย่าง ESLint และ workflow lint ใน repo T00 ใช้กับ D09 · เครื่องมือครั้งที่ 4 เป็น ESLint และ GitHub Actions" },
       { v: "2.19", date: "9 ธ.ค. 2569", note: "แม่แบบเอกสารออกแบบฉบับ 1.2: ป้าย D08-A D08-B D08-C ทุกหัวข้อ ตารางส่วนที่ส่งในแต่ละงาน เพิ่ม 5.3 แผนภาพกิจกรรม และบท 7 แผนภาพคลาสกับอัลกอริทึม การสอบย้อนกลับเป็นบท 8 รายการตรวจเป็น DC1–DC14 · ตัวอย่าง SE LabBook ฉบับ 1.1 (45 หน้า) ครบ 3 ช่วง ตรงกับ repo T00 · แนวทางออกแบบ 1.3" },
       { v: "2.18", date: "9 ธ.ค. 2569", note: "งานออกแบบเปลี่ยนชื่อเรียงตามลำดับ: D08-A ร่างสถาปัตยกรรม (20 ธ.ค.) → D08-B เอกสารออกแบบฉบับ 1.0 (29 ธ.ค.) → D08-C ฉบับ 1.1 (12 ม.ค.) เดิม D08A D08 D08B · แนวทางออกแบบ 1.2 แบ่ง 3 ช่วงพร้อมกล่อง \"ส่งได้เมื่อ\" และ SRS 1.1 เป็น baseline ระหว่างออกแบบ (แก้ผ่าน issue type:change รวมเป็น SRS 1.2 ส่งพร้อม D08-B) · สไลด์และเอกสารครั้งที่ 3 ใช้ชื่อและกำหนดใหม่" },
       { v: "2.17", date: "9 ธ.ค. 2569", note: "ปรับแผนการออกแบบ: ครั้งที่ 4 เป็นคลินิกสถาปัตยกรรม (ร่าง ADR C2 C3 ในห้อง ทีมที่มีโค้ดแล้ววาดจากของจริง) · D08A ร่างสถาปัตยกรรม อา. 20 ธ.ค. · D08 เอกสารออกแบบฉบับ 1.0 เลื่อนเป็น อ. 29 ธ.ค. 13:00 · ตรวจแบบไขว้ทีมในครั้งที่ 7 · D08B ฉบับ 1.1 ก่อนครั้งที่ 8" },
@@ -158,9 +159,15 @@ window.ENGSE601 = {
       ] },
     S4: { no: "ครั้งที่ 4", week: "สัปดาห์ 4", hours: 3, title: "ทบทวนการออกแบบ โค้ด และ static analysis",
       topics: ["คลินิกสถาปัตยกรรม: ร่าง ADR, C2 และ C3 จาก SRS (ทีมที่มีโค้ดแล้ว วาดแบบจากของจริงและเทียบกับ SRS)", "code review ผ่าน pull request", "static analysis: linter, cyclomatic complexity, quality gate"],
-      inClass: "ร่างสถาปัตยกรรมของทีมในห้องตามแนวทางออกแบบ แล้วเดินวงฟังกันทีมละ 3–4 นาที และสาธิต static analysis", project: "ร่างสถาปัตยกรรม (D08-A) อา. 20 ธ.ค. · เอกสารออกแบบฉบับ 1.0 (D08-B) อ. 29 ธ.ค. · ตั้ง linter และใช้ PR review ทุก Sprint", tools: "ESLint, SonarQube", clo: ["CLO2"], desc: ["d9", "d13"],
+      inClass: "ร่างสถาปัตยกรรมของทีมในห้องตามแนวทางออกแบบ แล้วเล่าแบบให้ทีมอื่นฟังเป็นวง (4 วง วงละ 5 ทีม ทีมละ 4 นาที) และสาธิต static analysis บน repo ตัวอย่าง T00", project: "ร่างสถาปัตยกรรม (D08-A) อา. 20 ธ.ค. · เอกสารออกแบบฉบับ 1.0 (D08-B) อ. 29 ธ.ค. · ตั้ง linter และใช้ PR review ทุก Sprint", tools: "ESLint, GitHub Actions", clo: ["CLO2"], desc: ["d9", "d13"],
       links: [
+        { label: "สไลด์ 1 คลินิกสถาปัตยกรรม", href: "slides/session-04-architecture.html", g: "read" },
+        { label: "สไลด์ 2 code review และ static analysis", href: "slides/session-04-static-analysis.html", g: "read" },
+        { label: "สไลด์ทั้ง 2 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-04-slides.pdf", g: "read" },
+        { label: "ใบงาน D08-A ร่างสถาปัตยกรรม", href: "handouts/session-04-d08a-worksheet.html", g: "work", main: true },
+        { label: "บัตรจดคำถาม walkthrough", href: "handouts/session-04-walkthrough-card.html", g: "work" },
         { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html", g: "guide", main: true },
+        { label: "ตัวอย่าง workflow lint และ ESLint (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/.github/workflows/lint.yml" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
         { label: "แผนภาพไหนอยู่เอกสารไหน", href: "srs-guide.html#design" }
