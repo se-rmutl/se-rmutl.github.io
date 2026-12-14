@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.21",
+    version: "2.22",
     term: "2/2569",
     updated: "14 ธันวาคม 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 วันที่ของแต่ละครั้งมาจากกำหนดการของอาจารย์ ถ้าอาจารย์แจ้งเปลี่ยนในห้อง ให้ยึดตามที่แจ้ง",
     history: [
+      { v: "2.22", date: "14 ธ.ค. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 4 ฉบับ 1.0 (HTML + PDF): ความต้องการที่กำหนดการออกแบบ ADR C2 C3 as-built SRS baseline walkthrough static analysis cyclomatic complexity code review quality gate และ D09 · ใบงาน D08-A ฉบับ 1.1 เป็น A4 2 หน้า หน้า-หลัง · ลิงก์ตัวอย่างใน repo T00: PR ที่รีวิวครบรอบ (#8) ผล walkthrough และ issue type:change (#7)" },
       { v: "2.21", date: "14 ธ.ค. 2569", note: "เลิกใช้คำ เชิงสถิต และ เชิงพลวัต ใช้ การตรวจโดยไม่รันโปรแกรม (static testing) และ การทดสอบโดยรันโปรแกรม (dynamic testing) ทั้งเว็บ พร้อมภาพตรวจรถ (ตรวจตอนจอด เห็นสาเหตุ · ลองขับ เห็นอาการ) และสร้างบ้าน ในเอกสารประกอบการเรียนครั้งที่ 1 ฉบับ 1.4 ครั้งที่ 2 ฉบับ 1.5 ครั้งที่ 3 ฉบับ 2.6 สไลด์ครั้งที่ 2 และ 3 และแม่แบบ V&V Strategy 1.2 · สไลด์ครั้งที่ 4 ฉบับ 1.1 เพิ่มหน้าทบทวน ADR (ADR-03) และทบทวนการตรวจโดยไม่รันกับการทดสอบโดยรัน 2 หน้าพร้อมตัวอย่างของวันนี้" },
       { v: "2.20", date: "14 ธ.ค. 2569", note: "สื่อครั้งที่ 4: สไลด์ 2 ชุดแบบโต๊ะตรวจ (คลินิกสถาปัตยกรรม · code review และ static analysis) พร้อม PDF · ใบงาน D08-A 1 หน้า A4 สำหรับร่าง 2.1 ADR C2 C3 ในคาบ · บัตรจดคำถาม walkthrough 4 วง (T01–T05 · T06–T10 · T11–T15 · T16–T20) · ตัวอย่าง ESLint และ workflow lint ใน repo T00 ใช้กับ D09 · เครื่องมือครั้งที่ 4 เป็น ESLint และ GitHub Actions" },
       { v: "2.19", date: "9 ธ.ค. 2569", note: "แม่แบบเอกสารออกแบบฉบับ 1.2: ป้าย D08-A D08-B D08-C ทุกหัวข้อ ตารางส่วนที่ส่งในแต่ละงาน เพิ่ม 5.3 แผนภาพกิจกรรม และบท 7 แผนภาพคลาสกับอัลกอริทึม การสอบย้อนกลับเป็นบท 8 รายการตรวจเป็น DC1–DC14 · ตัวอย่าง SE LabBook ฉบับ 1.1 (45 หน้า) ครบ 3 ช่วง ตรงกับ repo T00 · แนวทางออกแบบ 1.3" },
@@ -162,6 +163,7 @@ window.ENGSE601 = {
       topics: ["คลินิกสถาปัตยกรรม: ร่าง ADR, C2 และ C3 จาก SRS (ทีมที่มีโค้ดแล้ว วาดแบบจากของจริงและเทียบกับ SRS)", "code review ผ่าน pull request", "static analysis: linter, cyclomatic complexity, quality gate"],
       inClass: "ร่างสถาปัตยกรรมของทีมในห้องตามแนวทางออกแบบ แล้วเล่าแบบให้ทีมอื่นฟังเป็นวง (4 วง วงละ 5 ทีม ทีมละ 4 นาที) และสาธิต static analysis บน repo ตัวอย่าง T00", project: "ร่างสถาปัตยกรรม (D08-A) อา. 20 ธ.ค. · เอกสารออกแบบฉบับ 1.0 (D08-B) อ. 29 ธ.ค. · ตั้ง linter และใช้ PR review ทุก Sprint", tools: "ESLint, GitHub Actions", clo: ["CLO2"], desc: ["d9", "d13"],
       links: [
+        { label: "เอกสารประกอบการเรียน", href: "notes/session-04.html", g: "read", main: true },
         { label: "สไลด์ 1 คลินิกสถาปัตยกรรม", href: "slides/session-04-architecture.html", g: "read" },
         { label: "สไลด์ 2 code review และ static analysis", href: "slides/session-04-static-analysis.html", g: "read" },
         { label: "สไลด์ทั้ง 2 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-04-slides.pdf", g: "read" },
@@ -169,6 +171,8 @@ window.ENGSE601 = {
         { label: "บัตรจดคำถาม walkthrough", href: "handouts/session-04-walkthrough-card.html", g: "work" },
         { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html", g: "guide", main: true },
         { label: "ตัวอย่าง workflow lint และ ESLint (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/.github/workflows/lint.yml" },
+        { label: "ตัวอย่าง PR ที่รีวิวครบรอบ (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/pull/8" },
+        { label: "ตัวอย่างผล walkthrough และ issue type:change (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/docs/design/walkthrough-d08a.md" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
         { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
         { label: "แผนภาพไหนอยู่เอกสารไหน", href: "srs-guide.html#design" }
