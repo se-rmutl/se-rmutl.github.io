@@ -5,8 +5,8 @@
  * งานที่สั่งก่อนถึงคาบ ให้แก้รายละเอียดที่นี่ก่อนท้ายคาบนั้น
  */
 window.ENGSE601_TASKS = {
-  version: "1.10",
-  updated: "14 ธ.ค. 2569",
+  version: "1.11",
+  updated: "15 ธ.ค. 2569",
   items: {
     REG: {
       assigned: "",
@@ -199,6 +199,7 @@ window.ENGSE601_TASKS = {
         "แผนภาพ C2 พร้อมตาราง container (3.2) และแผนภาพ C3 ของ container หลักพร้อมตารางโมดูล (3.3)",
         "ทีมที่เขียนโค้ดไปแล้ว: วาดจากโค้ดจริง (as-built) แล้วจดจุดที่ไม่ตรงกับ SRS เป็น issue ป้าย type:defect",
         "SRS ฉบับ 1.1 เป็น baseline: สร้างป้าย type:change และเปิด issue ทุกครั้งที่การออกแบบพบว่า SRS ขาด กำกวม หรือขัดกัน ไม่แก้ SRS ตรง ๆ",
+        "ตัดสินบัตรคำถามจาก walkthrough ทุกใบเป็น แก้ในแบบ · ตอบได้แล้ว · เปิด issue ก่อนส่ง (ดูตัวอย่างของ T00 ในลิงก์ด้านล่าง)",
         "commit docs/design/SDD-Txx.docx ฉบับร่าง (0.x) ยังไม่ต้องสร้าง tag"
       ],
       done: "SDD-Txx.docx มีบท 2 และ 3.1–3.3 ครบ เปิดอ่านแล้วรู้ว่าระบบแบ่งเป็นส่วนใด และแต่ละความต้องการอยู่โมดูลใด",
@@ -208,7 +209,9 @@ window.ENGSE601_TASKS = {
         { label: "แนวทางออกแบบ ช่วงที่ 1 (D08-A)", href: "design-guide.html#d08-a" },
         { label: "ส่ง D08-A ได้เมื่อ", href: "design-guide.html#d08-a-done" },
         { label: "แม่แบบเอกสารออกแบบ (Word)", href: "handouts/srs/ENGSE601-SDD-template.docx" },
-        { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" }
+        { label: "ตัวอย่างเอกสารออกแบบ (PDF)", href: "handouts/srs/ENGSE601-SDD-example-SE-LabBook.pdf" },
+        { label: "ตัวอย่าง issue type:change (repo T00 #7)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/issues/7" },
+        { label: "ตัวอย่างผล walkthrough ตัดสินบัตรทุกใบ (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/docs/design/walkthrough-d08a.md" }
       ]
     },
     "D08-B": {
@@ -267,7 +270,8 @@ window.ENGSE601_TASKS = {
         { label: "สไลด์ code review และ static analysis", href: "slides/session-04-static-analysis.html" },
         { label: "ตัวอย่าง workflow lint (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/.github/workflows/lint.yml" },
         { label: "ตัวอย่าง eslint.config.js (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/eslint.config.js" },
-        { label: "PR สาธิตที่ lint ไม่ผ่าน (ห้าม merge)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/pull/5" }
+        { label: "PR สาธิตที่ lint ไม่ผ่าน (ห้าม merge)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/pull/5" },
+        { label: "ตัวอย่าง PR ที่รีวิวครบรอบ (repo T00 #8)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/pull/8" }
       ]
     },
     CP2: {
