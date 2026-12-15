@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.22",
+    version: "2.23",
     term: "2/2569",
-    updated: "14 ธันวาคม 2569",
+    updated: "15 ธันวาคม 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 วันที่ของแต่ละครั้งมาจากกำหนดการของอาจารย์ ถ้าอาจารย์แจ้งเปลี่ยนในห้อง ให้ยึดตามที่แจ้ง",
     history: [
+      { v: "2.23", date: "15 ธ.ค. 2569", note: "ครั้งที่ 4: ใบขั้นตอนกิจกรรมของนักศึกษา คลินิกสถาปัตยกรรมและ walkthrough เล่าแบบเป็นวง กิจกรรมละ 1 หน้า A4 (HTML + PDF) ลิงก์ในหน้ารายวิชาครั้งที่ 4" },
       { v: "2.22", date: "14 ธ.ค. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 4 ฉบับ 1.0 (HTML + PDF): ความต้องการที่กำหนดการออกแบบ ADR C2 C3 as-built SRS baseline walkthrough static analysis cyclomatic complexity code review quality gate และ D09 · ใบงาน D08-A ฉบับ 1.1 เป็น A4 2 หน้า หน้า-หลัง · ลิงก์ตัวอย่างใน repo T00: PR ที่รีวิวครบรอบ (#8) ผล walkthrough และ issue type:change (#7)" },
       { v: "2.21", date: "14 ธ.ค. 2569", note: "เลิกใช้คำ เชิงสถิต และ เชิงพลวัต ใช้ การตรวจโดยไม่รันโปรแกรม (static testing) และ การทดสอบโดยรันโปรแกรม (dynamic testing) ทั้งเว็บ พร้อมภาพตรวจรถ (ตรวจตอนจอด เห็นสาเหตุ · ลองขับ เห็นอาการ) และสร้างบ้าน ในเอกสารประกอบการเรียนครั้งที่ 1 ฉบับ 1.4 ครั้งที่ 2 ฉบับ 1.5 ครั้งที่ 3 ฉบับ 2.6 สไลด์ครั้งที่ 2 และ 3 และแม่แบบ V&V Strategy 1.2 · สไลด์ครั้งที่ 4 ฉบับ 1.1 เพิ่มหน้าทบทวน ADR (ADR-03) และทบทวนการตรวจโดยไม่รันกับการทดสอบโดยรัน 2 หน้าพร้อมตัวอย่างของวันนี้" },
       { v: "2.20", date: "14 ธ.ค. 2569", note: "สื่อครั้งที่ 4: สไลด์ 2 ชุดแบบโต๊ะตรวจ (คลินิกสถาปัตยกรรม · code review และ static analysis) พร้อม PDF · ใบงาน D08-A 1 หน้า A4 สำหรับร่าง 2.1 ADR C2 C3 ในคาบ · บัตรจดคำถาม walkthrough 4 วง (T01–T05 · T06–T10 · T11–T15 · T16–T20) · ตัวอย่าง ESLint และ workflow lint ใน repo T00 ใช้กับ D09 · เครื่องมือครั้งที่ 4 เป็น ESLint และ GitHub Actions" },
@@ -168,6 +169,7 @@ window.ENGSE601 = {
         { label: "สไลด์ 2 code review และ static analysis", href: "slides/session-04-static-analysis.html", g: "read" },
         { label: "สไลด์ทั้ง 2 ชุด (PDF)", href: "slides/pdf/ENGSE601-session-04-slides.pdf", g: "read" },
         { label: "ใบงาน D08-A ร่างสถาปัตยกรรม", href: "handouts/session-04-d08a-worksheet.html", g: "work", main: true },
+        { label: "ขั้นตอนกิจกรรม คลินิกและ walkthrough", href: "handouts/session-04-activity-guide.html", g: "work" },
         { label: "บัตรจดคำถาม walkthrough", href: "handouts/session-04-walkthrough-card.html", g: "work" },
         { label: "แนวทางออกแบบจาก SRS (C4 และ UML)", href: "design-guide.html", g: "guide", main: true },
         { label: "ตัวอย่าง workflow lint และ ESLint (repo T00)", href: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example/blob/main/.github/workflows/lint.yml" },
