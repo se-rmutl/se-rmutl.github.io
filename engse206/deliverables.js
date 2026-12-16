@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /** ส่วนที่เป็น path แสดงเป็น code */
   /* `โค้ด` ในข้อความแสดงเป็น <code> · นอก backtick ทำ path README และ tag เป็นโค้ดให้เอง */
   const where = (s) => esc(s).split(/`([^`]+)`/).map((p, i) => i % 2 ? "<code>" + p + "</code>"
-    : p.replace(/((?:docs|individual|templates)\/[^\s,]*|README\.md|tag [\w.\-]+)/g, "<code>$1</code>")).join("");
+    : p.replace(/((?:docs|individual|templates|srs|design|diagrams|prototype)\/[^\s,]*|README\.md|tag [\w.\-]+)/g, "<code>$1</code>")).join("");
   const LINK_LABEL = { "register.html": { th: "หน้าลงทะเบียนทีม", en: "Team sign-up page" }, "register.html#repo": { th: "ขั้นตอนสร้าง repo ทีม", en: "How to create the repository" } };
 
   function linkHtml(it) {

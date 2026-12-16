@@ -47,20 +47,20 @@ window.ENGSE206.plan = {
         { th: "ปัญหา ความต้องการ และทางแก้ต่างกันอย่างไร", en: "How problems, needs and solutions differ" },
         { th: "กิจกรรมของวิศวกรรมความต้องการ 6 อย่างที่วนหลายรอบ", en: "Six requirements engineering activities that repeat" }
       ],
-      lab: { th: "กิจกรรม “แยกก่อนสร้าง” ในห้องย่อยออนไลน์ แยกบัตร 12 ใบเป็นสิ่งที่รู้แล้ว ต้องถามต่อ หรือทางแก้ แล้วบอกว่าอยู่ในเล่มใด · ทำ Pre-test และกรอกข้อมูลรายคน",
-        en: "“Separate before you build” in online breakout rooms: sort 12 cards into known facts, open questions or solutions, and say which document each belongs to. Complete the pre-test and personal details form." },
-      self: { th: "ทบทวนสไลด์และหัวข้อ “ตามรอยโจทย์เดียว” · เตรียมบัญชี GitHub และติดตั้ง Git · ตัวแทนทีมลงทะเบียนทีมภายใน พ. 23 ธ.ค. · ลองเขียนปัญหา ความต้องการ และทางแก้ของระบบที่เคยใช้",
-        en: "Review the slides and the “one problem” trail on this page. Get your GitHub account ready and install Git. Team representatives register their team by Wed 23 Dec. Try writing a problem, a need and a solution for a system you have used." },
-      evidence: { th: "IND-W01 และ Pre-test ไม่คิดคะแนน ใช้ดูความพร้อม", en: "IND-W01 and the pre-test are not marked; they show readiness." } },
+      lab: { th: "กิจกรรม “แยกก่อนสร้าง” ในห้องย่อยออนไลน์ แยกบัตร 12 ใบเป็นสิ่งที่รู้แล้ว ต้องถามต่อ หรือทางแก้ แล้วบอกว่าอยู่ในเล่มใด · ทำ Pre-test และกรอกข้อมูลรายคน · จับทีม อ่านชุดกรณีศึกษา เลือกเคสอันดับ 1 และเคสสำรอง ตัวแทนทีมกรอกแบบลงทะเบียนทีม แล้วใช้หลัก “แยกก่อนสร้าง” กับเคสของทีม",
+        en: "“Separate before you build” in online breakout rooms: sort 12 cards into known facts, open questions or solutions, and say which document each belongs to. Complete the pre-test and personal details form. Form teams, read the case set, choose a first-choice and a backup case, have a representative fill in the team form, then apply “separate before you build” to your own case." },
+      self: { th: "อ่านการ์ดเคสของทีมให้จบ ทำงานแรกหลังเลือกเคสให้เสร็จ (ปัญหาหนึ่งประโยค ผู้ได้รับผลกระทบ แยกข้อความในการ์ด และคำถาม 5 ข้อ) · เตรียมบัญชี GitHub ติดตั้ง Git แล้วสร้าง repo จากแม่แบบ · แก้สมาชิกหรือเคสได้ถึง พ. 23 ธ.ค.",
+        en: "Read your team's case card in full and finish the first task (a one-sentence problem, who is affected, sorting the card's statements and five questions). Get your GitHub account ready, install Git and create the repository from the template. Members or case can be changed until Wed 23 Dec." },
+      evidence: { th: "IND-W01 และ Pre-test ไม่คิดคะแนน ใช้ดูความพร้อม · ทีมและเคสในแบบลงทะเบียนทีม", en: "IND-W01 and the pre-test are not marked; they show readiness. Team and case are in the team form." } },
 
     W02: { no: 2, units: ["W02"], clo: [1],
       title: { th: "ปัญหา ผู้เกี่ยวข้อง และขอบเขต", en: "Problem, stakeholders and scope" },
       topics: [
         { th: "ผลกระทบ ผู้ใช้ ผู้ตัดสินใจ และสิ่งที่อยู่ในขอบเขต", en: "Impact, users, decision makers and what is in scope" },
-        { th: "Problem Brief จากเคสจองห้อง และเกณฑ์ตรวจ", en: "A Problem Brief for the room-booking case and how it is checked" }
+        { th: "Problem Brief ของเคสสาธิต SE-LabBook (ทีมตัวอย่าง T00) และเกณฑ์ตรวจ", en: "A Problem Brief for the SE-LabBook worked example (example team T00) and how it is checked" }
       ],
-      lab: { th: "เลือกเคสจากชุดที่อาจารย์เตรียม ตรวจว่า repo ทีมพร้อมและลิงก์อยู่ในแบบลงทะเบียนทีม เริ่ม SRS-01 และ commit ครั้งแรก",
-        en: "Choose a case from the instructor's set, check that the team repository is ready and its link is in the team form, start SRS-01 and make a first commit." },
+      lab: { th: "ตรวจว่า repo ทีมพร้อมและลิงก์อยู่ในแบบลงทะเบียนทีม คัดลอกแม่แบบ SRS-01 ไปที่ srs/ เติมจากงานแรกของเคสที่ทำไว้ในครั้งที่ 1 แล้ว commit ครั้งแรก",
+        en: "Check that the team repository is ready and its link is in the team form, copy the SRS-01 template into srs/, fill it in from the first case task you did in class 1, and make a first commit." },
       self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ช่วงบ่าย", en: "Complete the Problem Brief and the interview plan for the afternoon." },
       evidence: { th: "SRS-01 · IND-W02", en: "SRS-01 · IND-W02" } },
 
