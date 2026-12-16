@@ -8,10 +8,11 @@
  */
 window.ENGSE206 = {
   meta: {
-    version: "2.0",
+    version: "2.1",
     term: "2/2569",
     updated: { th: "16 ธันวาคม 2569", en: "16 December 2026" },
     history: [
+      { v: "2.1", date: "16 ธ.ค. 2569", note: "ลงทะเบียนทีมเปิดก่อนมี repo (แก้สมาชิกได้ถึง 23 ธ.ค.) แยกจาก Pre-test · A1/A2 ระบุรุ่นด้วย tag · A6 และหลักฐาน A5 ส่งใน individual/ · ปรับถ้อยคำทั้งพอร์ทัล" },
       { v: "2.0", date: "16 ธ.ค. 2569", note: "พอร์ทัลแบบหลายหน้า: แผน 12 ครั้งตามวันพฤหัสบดีจริง สิ่งที่ต้องส่ง ลงทะเบียนทีม และสถานะการส่ง ข้อมูลวันเรียนจากชีตผู้สอน" },
       { v: "1.0", date: "พ.ย. 2569", note: "หน้าเดียว แผน 17 สัปดาห์ตาม มคอ.3 v1.2" }
     ]
@@ -39,104 +40,110 @@ window.ENGSE206 = {
 
   /* ---------- กติกาการส่ง (deliverables.html) · {start} {end} {cpTime} แทนด้วยค่าจากชีต */
   rules: [
-    { th: "ส่ง = commit แล้ว push ขึ้น branch main ของ repo ทีม อาจารย์ตรวจจากสิ่งที่อยู่ใน main ณ เวลาครบกำหนด และระบุรุ่นที่ส่งด้วยลิงก์ commit หรือ tag ตามที่งานนั้นกำหนด",
-      en: "To submit, commit and push to the main branch of your team repository. Work is checked as it stands on main at the deadline, using the commit or tag link required by each task." },
-    { th: "งานส่งก่อนคาบครบกำหนดเวลาเริ่มคาบ ({start} น.) ของครั้งนั้น งานในคาบครบกำหนดเวลาเลิกคาบ ({end} น.) และจุดตรวจครบกำหนด {cpTime} น. ของวันที่ระบุ",
-      en: "Pre-class work is due when class starts ({start}). In-class work is due when class ends ({end}). Checkpoints are due at {cpTime} on the stated day." },
-    { th: "ส่วนของเล่ม SRS (SRS-01 ถึง 04) และเล่ม Design (DES-01 ถึง 05) ทำสะสมใน repo เดียว ไม่ได้ให้คะแนนแยกทีละส่วน อาจารย์ให้คะแนนเล่ม SRS (A1) จากรุ่นที่ส่งหลังครั้งที่ 6 และเล่ม Design (A2) จากรุ่นที่ส่งในครั้งที่ 12",
-      en: "SRS sections (SRS-01 to 04) and Design sections (DES-01 to 05) build up in one repository and are not marked one by one. The SRS (A1) is marked from the version submitted after class 6, and the Design (A2) from the version submitted in class 12." },
-    { th: "งานเดี่ยวเก็บในโฟลเดอร์ individual/ ของ repo ทีม ชื่อไฟล์ลงท้ายด้วยรหัสนักศึกษาเต็ม และเจ้าของงาน commit ด้วยบัญชี GitHub ของตัวเอง",
-      en: "Individual work goes in the individual/ folder of the team repository. File names end with your full student ID, and you commit them from your own GitHub account." },
-    { th: "ใช้ AI ช่วยในงานฝึกและงานทีมได้ ต้องบอกว่าใช้ส่วนไหน ตรวจผลเอง และห้ามรายงานบทบาทสมมติหรือบทสนทนาจาก AI ว่าเป็นหลักฐานจากผู้ใช้จริง · สอบ A3 และ A4 ไม่ใช้ Generative AI เว้นแต่ข้อสอบอนุญาต",
-      en: "AI may help with practice and team work if you state where you used it and check the result yourself. Never report role-play or AI-generated conversations as evidence from real users. A3 and A4 exams do not allow generative AI unless the paper says so." },
-    { th: "path ของไฟล์ใน repo ประกาศพร้อมแม่แบบ repo ทีม ประกาศแล้วไม่เปลี่ยน เพราะระบบตรวจการส่งอ่านตาม path นั้น",
-      en: "File paths are announced with the team repository template and will not change after that, because the submission checker reads those paths." },
-    { th: "ส่งไม่ทันหรือมีเหตุจำเป็น แจ้งอาจารย์ทางอีเมลมหาวิทยาลัยก่อนครบกำหนด วิธีส่งช้าและการเก็บหลักฐานเพิ่มเติมอาจารย์ประกาศเป็นครั้ง",
-      en: "If you cannot meet a deadline, email the instructor from your university account before it passes. Late submission and make-up arrangements are announced case by case." }
+    { th: "ส่งงาน = commit แล้ว push ขึ้น branch main ของ repo ทีม อาจารย์ดูงานจากสิ่งที่อยู่บน main ณ เวลาครบกำหนด",
+      en: "To submit, commit and push to the main branch of your team repository. Work is checked as it stands on main at the deadline." },
+    { th: "งานส่งก่อนคาบและส่วนของเล่มที่ทำต่อเนื่อง ต้องอยู่บน main ก่อนคาบเริ่ม (ปกติ {start} น.) · งานในคาบ ส่งก่อนเลิกคาบ (ปกติ {end} น.) · จุดตรวจ ส่งภายใน {cpTime} น. ของวันที่ระบุ",
+      en: "Pre-class work and ongoing document sections must be on main before class starts (usually {start}). In-class work is due before class ends (usually {end}). Checkpoints are due by {cpTime} on the stated day." },
+    { th: "เล่ม SRS และเล่ม Design ทำสะสมใน repo เดียว ไม่ได้ให้คะแนนทีละส่วน A1 ให้คะแนนจาก SRS-01 ถึง 03 ส่วน SRS-04 ทำหลังส่ง A1 จึงไม่อยู่ในคะแนน A1 แต่ใช้ต่อในเล่ม Design · A2 ให้คะแนนจาก DES-01 ถึง 05",
+      en: "The SRS and the Design document build up in one repository and are not marked section by section. A1 marks SRS-01 to 03. SRS-04 comes after A1, so it is not part of A1, but the Design document builds on it. A2 marks DES-01 to 05." },
+    { th: "รุ่นที่ส่ง A1 และ A2 คือ commit ที่ติด tag `A1` และ `A2` ติด tag ก่อนครบกำหนดด้วย `git tag A1` แล้ว `git push origin A1` หรือบน GitHub ที่ Releases › Draft a new release › ตั้ง tag A1 จาก main · ย้าย tag ได้ก่อนครบกำหนดเท่านั้น",
+      en: "The submitted version of A1 and A2 is the commit tagged `A1` and `A2`. Tag it before the deadline with `git tag A1` and `git push origin A1`, or on GitHub via Releases › Draft a new release › tag A1 from main. You may move a tag only before the deadline." },
+    { th: "งานเดี่ยว (เช่น A6 และหลักฐานสั้นสำหรับ A5) เป็นไฟล์ของแต่ละคนในโฟลเดอร์ individual/ ของ repo ทีม ชื่อไฟล์ลงท้ายด้วยรหัสนักศึกษาเต็ม และเจ้าของงาน commit ด้วยบัญชี GitHub ของตัวเอง",
+      en: "Individual work (such as A6 and the A5 evidence snapshot) is a file of your own in the individual/ folder of the team repository. The file name ends with your full student ID, and you commit it from your own GitHub account." },
+    { th: "ใช้ AI ช่วยในงานฝึกและงานทีมได้ แต่ต้องบอกว่าใช้ตรงไหน และตรวจผลเอง บทสนทนาจาก AI หรือบทบาทสมมติห้ามรายงานว่าเป็นหลักฐานจากผู้ใช้จริง · สอบ A3 และ A4 ห้ามใช้ Generative AI เว้นแต่ข้อสอบอนุญาต",
+      en: "AI may help with practice and team work if you say where you used it and check the result yourself. Never report role-play or AI-generated conversations as evidence from real users. A3 and A4 do not allow generative AI unless the paper says so." },
+    { th: "ตำแหน่งไฟล์ของแต่ละงานกำหนดไว้ในแม่แบบ repo ทีม ห้ามย้ายหรือเปลี่ยนชื่อ เพราะระบบตรวจการส่งหาไฟล์จากตำแหน่งนั้น",
+      en: "The location of each task's files is set in the team repository template. Do not move or rename them, because the submission checker looks for files there." },
+    { th: "ถ้าส่งไม่ทันหรือมีเหตุจำเป็น อีเมลถึงอาจารย์จากบัญชีมหาวิทยาลัยก่อนครบกำหนด วิธีส่งช้าและการเก็บหลักฐานเพิ่ม อาจารย์แจ้งเป็นรายกรณี",
+      en: "If you cannot meet a deadline, email the instructor from your university account before it passes. Late submission and make-up arrangements are decided case by case." }
   ],
 
   /* ---------- ลงทะเบียนทีม (register.html) */
   register: {
-    lead: { th: "ทีมละ 3–4 คน ทำ 4 ขั้นนี้ก่อนครั้งที่ 2 (พฤ. 24 ธ.ค.) หรือในคาบช่วงเช้าของวันนั้น ได้รหัสทีม S1-Txx แล้วระบบจึงตรวจงานใน repo ของทีมได้",
-      en: "Teams of 3–4 complete these four steps before class 2 (Thu 24 Dec) or during that morning. Once you have a team code (S1-Txx), the system can check your repository." },
+    lead: { th: "ทีมละ 3–4 คน ตัวแทนทีมกรอกแบบลงทะเบียนทีมได้ตั้งแต่ 16 ธ.ค. แก้สมาชิกได้ถึง พ. 23 ธ.ค. จากนั้นสร้าง repo จากแม่แบบ แล้วใส่ลิงก์ repo ในแบบลงทะเบียนเดิมภายใน พฤ. 24 ธ.ค. 13:00",
+      en: "Teams have 3–4 members. A representative can fill in the team form from 16 Dec and change members until Wed 23 Dec. Then create the repository from the template and add its link to the same form by Thu 24 Dec, 13:00." },
     account: [
       { t: { th: "บัญชี GitHub ของตัวเอง", en: "Your own GitHub account" },
-        d: { th: "ล็อกอินได้และจำรหัสผ่าน ใช้บัญชีเดียวตลอดภาค username ต้องตรงกับที่กรอกในแบบลงทะเบียนรายวิชา (ครั้งที่ 1)",
-          en: "Make sure you can sign in. Use one account all semester, with the same username you gave in the course registration form (class 1)." } },
+        d: { th: "ล็อกอินได้และจำรหัสผ่าน ใช้บัญชีเดียวตลอดภาค username ต้องตรงกับที่กรอกในแบบ Pre-test (ครั้งที่ 1)",
+          en: "Make sure you can sign in. Use one account all semester, with the same username you gave in the pre-test form (class 1)." } },
       { t: { th: "เพิ่มอีเมล @live.rmutl.ac.th ใน GitHub", en: "Add your @live.rmutl.ac.th email to GitHub" },
         d: { th: "GitHub › Settings › Emails › Add email แล้วกดยืนยันในกล่องจดหมายมหาวิทยาลัย อีเมลนี้เป็นอีเมลหลักของวิชา",
           en: "GitHub › Settings › Emails › Add email, then confirm from your university inbox. This is the course's main email address." } },
       { t: { th: "ติดตั้ง Git บนเครื่องที่นำมาเรียน", en: "Install Git on the laptop you bring" },
-        d: { th: "ตรวจด้วยคำสั่ง `git --version` ใช้ GitHub Desktop ก็ได้ ถ้าไม่ถนัดบรรทัดคำสั่ง",
+        d: { th: "ตรวจด้วยคำสั่ง `git --version` ถ้าไม่ถนัดบรรทัดคำสั่ง ใช้ GitHub Desktop ได้",
           en: "Check with `git --version`. GitHub Desktop is fine if you prefer not to use the command line." } }
     ],
     team: [
-      { th: "อาจารย์จัดทีมจากแบบลงทะเบียนรายวิชา โดยพยายามรักษาคนที่ขอกันมา แล้วประกาศรายชื่อทีมก่อนครั้งที่ 2", en: "The instructor forms teams from the course registration form, keeping requested pairings where possible, and announces them before class 2." },
-      { th: "ตั้งชื่อทีมภาษาอังกฤษสั้น ๆ ตัวพิมพ์เล็ก ไม่มีเว้นวรรค เช่น `roomfix` ใช้เป็นชื่อ repo", en: "Pick a short lowercase English team name without spaces, such as `roomfix`. It becomes part of the repository name." },
-      { th: "เลือกตัวแทนทีมหนึ่งคน สร้าง repo (ขั้นที่ 3) และกรอกแบบลงทะเบียนทีม (ขั้นที่ 4)", en: "Choose one team representative to create the repository (step 3) and fill in the team form (step 4)." },
-      { th: "เตรียม GitHub username ของทุกคนไว้ ตัวแทนต้องเพิ่มทุกคนเป็น collaborator", en: "Collect everyone's GitHub username. The representative adds each member as a collaborator." }
+      { th: "จับกลุ่มกันเองทีมละ 3–4 คนใน SEC เดียวกัน ใครยังหาทีมไม่ได้ แจ้งอาจารย์ในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค.", en: "Form your own team of 3–4 from the same section. If you cannot find a team, tell the instructor in the class group before Wed 23 Dec." },
+      { th: "ตั้งชื่อทีมภาษาอังกฤษสั้น ๆ ตัวพิมพ์เล็ก ไม่มีเว้นวรรค เช่น `roomfix` ชื่อนี้จะเป็นส่วนท้ายของชื่อ repo", en: "Pick a short lowercase English team name without spaces, such as `roomfix`. It becomes the end of the repository name." },
+      { th: "เลือกตัวแทนทีมหนึ่งคน เป็นคนกรอกแบบลงทะเบียนทีม (ขั้นที่ 3) และสร้าง repo (ขั้นที่ 4)", en: "Choose one representative to fill in the team form (step 3) and create the repository (step 4)." },
+      { th: "รวบรวม GitHub username ของทุกคนไว้ ตัวแทนต้องเพิ่มทุกคนเป็น collaborator ของ repo", en: "Collect everyone's GitHub username. The representative adds each member as a collaborator." }
     ],
     repo: [
       { t: { th: "สร้างจากแม่แบบ", en: "Create from the template" },
-        d: { th: "เปิดแม่แบบ `se-rmutl/engse206-team-template` กด **Use this template › Create a new repository**", en: "Open `se-rmutl/engse206-team-template` and choose **Use this template › Create a new repository**." } },
+        d: { th: "เปิดแม่แบบ `se-rmutl/engse206-team-template` (เปิดราว 22 ธ.ค.) กด **Use this template › Create a new repository**", en: "Open `se-rmutl/engse206-team-template` (available around 22 Dec) and choose **Use this template › Create a new repository**." } },
       { t: { th: "ตั้งชื่อและเลือก Private", en: "Name it and choose Private" },
         d: { th: "ชื่อ `engse206-2569-s{SEC}-<ชื่อทีม>` เช่น `engse206-2569-s1-roomfix` เลือก **Private**", en: "Name it `engse206-2569-s{SEC}-<team>`, for example `engse206-2569-s1-roomfix`, and choose **Private**." } },
       { t: { th: "เพิ่มอาจารย์และเพื่อน", en: "Add the instructor and members" },
-        d: { th: "Settings › Collaborators › Add people เพิ่ม `tkeatkaew` และเพื่อนในทีมทุกคน เพื่อนกดรับคำเชิญในอีเมล", en: "Settings › Collaborators › Add people: add `tkeatkaew` and every team member. Members accept the email invitation." } },
-      { t: { th: "คัดลอกลิงก์ repo", en: "Copy the repository link" },
-        d: { th: "คัดลอกลิงก์จากแถบที่อยู่ของเบราว์เซอร์ ใช้กรอกในขั้นที่ 4", en: "Copy the link from the browser's address bar for step 4." } }
+        d: { th: "Settings › Collaborators › Add people เพิ่ม `tkeatkaew` และเพื่อนในทีมทุกคน แล้วให้เพื่อนกดรับคำเชิญในอีเมล", en: "Settings › Collaborators › Add people: add `tkeatkaew` and every team member. Members accept the email invitation." } },
+      { t: { th: "ใส่ลิงก์ในแบบลงทะเบียนทีม", en: "Add the link to the team form" },
+        d: { th: "คัดลอกลิงก์จากแถบที่อยู่ของเบราว์เซอร์ เปิดลิงก์ “แก้ไขคำตอบ” ของแบบลงทะเบียนทีม ใส่ลิงก์ repo และตอบว่าเพิ่ม tkeatkaew แล้ว ภายใน พฤ. 24 ธ.ค. 13:00", en: "Copy the link from the address bar, open the team form's “edit response” link, add the repository link and confirm that tkeatkaew is added, by Thu 24 Dec, 13:00." } }
     ],
     form: {
-      where: { th: "ลิงก์แบบลงทะเบียนทีมส่งทางอีเมลมหาวิทยาลัยและช่องทางของชั้นเรียน ไม่เผยแพร่บนเว็บนี้ เพราะในฟอร์มมีรายชื่อนักศึกษาให้เลือก",
-        en: "The team form link is sent to your university email and the class channel. It is not published here because the form lists students' names to choose from." },
+      where: { th: "ลิงก์แบบลงทะเบียนทีมส่งในกลุ่มของชั้นเรียน ไม่ได้ลงไว้บนเว็บนี้ เพราะในฟอร์มมีรายชื่อนักศึกษาให้เลือก",
+        en: "The team form link is shared in the class group, not on this website, because the form lists students' names to choose from." },
       fields: [
         { t: { th: "ผู้กรอก", en: "Submitted by" }, d: { th: "เลือก “รหัส ชื่อ-นามสกุล” ของตัวเองจากรายชื่อ ไม่ต้องพิมพ์", en: "Choose your own “ID and full name” from the class list. No typing." } },
-        { t: { th: "สมาชิกทีม", en: "Team members" }, d: { th: "เลือกสมาชิกทุกคนจากรายชื่อ รวมตัวเอง 3–4 คน", en: "Choose every member from the class list, yourself included (3–4 people)." } },
-        { t: { th: "ชื่อทีม (ภาษาอังกฤษ)", en: "Team name (English)" }, d: { th: "ตรงกับชื่อใน repo", en: "Same as in the repository name." } },
-        { t: { th: "GitHub username ที่เปลี่ยน (ถ้ามี)", en: "Changed GitHub usernames (if any)" }, d: { th: "ระบบใช้ username จากแบบลงทะเบียนรายวิชา (ครั้งที่ 1) กรอกเฉพาะคนที่เปลี่ยนหรือยังไม่ได้กรอก", en: "The system uses the usernames from the course registration form (class 1). Fill in only those that changed or were missing." } },
-        { t: { th: "ลิงก์ repo ของทีม", en: "Team repository link" }, d: { th: "จากขั้นที่ 3", en: "From step 3." } },
-        { t: { th: "เพิ่ม tkeatkaew แล้วหรือยัง", en: "Has tkeatkaew been added?" }, d: { th: "ระบบตรวจการส่งเปิด repo ได้เมื่อเพิ่มแล้วเท่านั้น", en: "The checker can only open the repository once added." } }
+        { t: { th: "สมาชิกทีม", en: "Team members" }, d: { th: "เลือกสมาชิกทุกคนจากรายชื่อ รวมตัวเองด้วย 3–4 คน", en: "Choose every member from the class list, yourself included (3–4 people)." } },
+        { t: { th: "ชื่อทีม (ภาษาอังกฤษ)", en: "Team name (English)" }, d: { th: "ชื่อเดียวกับที่จะใช้ในชื่อ repo", en: "The same name you will use in the repository name." } },
+        { t: { th: "GitHub username ที่เปลี่ยน (ถ้ามี)", en: "Changed GitHub usernames (if any)" }, d: { th: "ส่วนใหญ่เว้นว่าง ระบบใช้ username ที่แต่ละคนกรอกในแบบ Pre-test (ครั้งที่ 1) กรอกเฉพาะคนที่เปลี่ยนภายหลัง", en: "Usually left blank. The system uses the usernames each person gave in the pre-test form (class 1). Fill in only those that changed later." } },
+        { t: { th: "ลิงก์ repo และการเพิ่ม tkeatkaew", en: "Repository link and adding tkeatkaew" }, d: { th: "อยู่หน้าที่ 2 ยังไม่มี repo ก็ข้ามแล้วกดส่งได้ กลับมาแก้คำตอบใส่ภายหลัง (ขั้นที่ 4)", en: "On page 2. If you have no repository yet, skip it and submit. Add it later by editing your response (step 4)." } },
+        { t: { th: "เรื่องที่อยากให้อาจารย์รู้ (ถ้ามี)", en: "Anything the instructor should know (optional)" }, d: { th: "เช่น ยังหาสมาชิกไม่ครบ", en: "For example, the team is not complete yet." } }
       ]
     },
     after: [
+      { t: { th: "เก็บลิงก์ “แก้ไขคำตอบ”", en: "Keep the “edit response” link" },
+        d: { th: "หน้าหลังกดส่งมีลิงก์นี้ครั้งเดียว คัดลอกเก็บไว้และส่งให้เพื่อนในทีม ใช้แก้สมาชิกและใส่ลิงก์ repo โดยไม่ต้องส่งใหม่ ถ้าทำหาย ขอจากอาจารย์", en: "The page after you submit shows this link once. Copy it and share it with your team. Use it to change members or add the repository link without submitting again. If you lose it, ask the instructor." } },
       { t: { th: "รับรหัสทีมทางอีเมล", en: "Get your team code by email" },
-        d: { th: "อาจารย์ซิงก์ทีมแล้วส่งรหัสทีม (เช่น `S{SEC}-T03`) ไปที่อีเมล @live.rmutl.ac.th ของสมาชิก", en: "After syncing teams, the instructor sends the team code (for example `S{SEC}-T03`) to members' @live.rmutl.ac.th addresses." } },
+        d: { th: "หลังปิดแก้สมาชิก (23 ธ.ค.) อาจารย์ส่งรหัสทีม เช่น `S{SEC}-T03` ไปที่อีเมล @live.rmutl.ac.th ของสมาชิก", en: "After member changes close (23 Dec), the instructor sends the team code, for example `S{SEC}-T03`, to members' @live.rmutl.ac.th addresses." } },
       { t: { th: "แก้ README.md บรรทัดแรก", en: "Edit the first line of README.md" },
-        d: { th: "ให้เป็น `# ENGSE206 · <รหัสทีม> · <ชื่อทีม>` แล้ว push ระบบตรวจว่า README มีรหัสทีมของตัวเอง", en: "Change it to `# ENGSE206 · <team code> · <team name>` and push. The checker looks for your team code in the README." } },
+        d: { th: "เมื่อมี repo แล้ว แก้เป็น `# ENGSE206 · <รหัสทีม> · <ชื่อทีม>` แล้ว push ระบบตรวจว่า README มีรหัสทีมของตัวเอง", en: "Once you have the repository, change it to `# ENGSE206 · <team code> · <team name>` and push. The checker looks for your team code in the README." } },
       { t: { th: "ดูหน้าสถานะการส่ง", en: "Open the submission status page" },
-        d: { th: "เลือกรหัสทีมของคุณ แล้วตรวจว่าระบบเปิด repo ได้", en: "Choose your team code and check that the system can open your repository." } }
+        d: { th: "เลือกรหัสทีม แล้วดูว่าระบบเปิด repo ของทีมได้", en: "Choose your team code and check that the system can open your repository." } }
     ],
     uses: [
       { t: { th: "รหัสนักศึกษา", en: "Student ID" }, d: { th: "ผูกสมาชิกกับรายชื่อในทะเบียน และใช้ตรวจงานเดี่ยวในโฟลเดอร์ individual/", en: "Links members to the class register and checks individual files in individual/." } },
-      { t: { th: "GitHub username", en: "GitHub username" }, d: { th: "ดูว่าใคร commit งานใด ใช้ประกอบงานรายคน ไม่จับคู่ด้วยอีเมลเพราะ GitHub อาจใช้อีเมลแบบ noreply", en: "Shows who committed what for individual evidence. Emails are not used for matching because GitHub may use a noreply address." } },
-      { t: { th: "อีเมล @live.rmutl.ac.th", en: "@live.rmutl.ac.th email" }, d: { th: "ส่งรหัสทีม ผลตรวจ และประกาศของวิชา", en: "Receives your team code, check results and course announcements." } },
-      { t: { th: "ลิงก์ repo", en: "Repository link" }, d: { th: "ระบบตรวจการส่งเปิดอ่านไฟล์ตาม path ทุกชั่วโมง หน้าสถานะไม่แสดงลิงก์นี้", en: "The checker reads files by path every hour. The status page never shows this link." } }
+      { t: { th: "GitHub username", en: "GitHub username" }, d: { th: "ใช้ดูว่าใคร commit อะไร ประกอบการดูงานรายคน ไม่ใช้อีเมลจับคู่ เพราะ GitHub อาจซ่อนอีเมลเป็นแบบ noreply", en: "Shows who committed what, for individual evidence. Emails are not used for matching because GitHub may hide them behind a noreply address." } },
+      { t: { th: "อีเมล @live.rmutl.ac.th", en: "@live.rmutl.ac.th email" }, d: { th: "ใช้ส่งรหัสทีมและประกาศของวิชา ผลตรวจการส่งดูที่หน้าสถานะการส่ง", en: "Used for your team code and course announcements. Check results are on the status page." } },
+      { t: { th: "ลิงก์ repo", en: "Repository link" }, d: { th: "ระบบตรวจการส่งเปิดอ่านไฟล์ตามตำแหน่งที่กำหนดทุกชั่วโมง หน้าสถานะไม่แสดงลิงก์นี้", en: "The checker reads files at the set locations every hour. The status page never shows this link." } }
     ],
     faq: [
       { q: { th: "ยังไม่มีทีม ทำอย่างไร", en: "I don't have a team yet" },
-        a: { th: "เลือก “ให้อาจารย์จัด” ในแบบลงทะเบียนรายวิชา อาจารย์จัดให้ลงตัวกับจำนวนนักศึกษาและประกาศก่อนครั้งที่ 2", en: "Choose “let the instructor decide” in the course registration form. Teams are balanced and announced before class 2." } },
+        a: { th: "แจ้งอาจารย์ในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค. อาจารย์ช่วยจัดให้ลงตัวกับจำนวนนักศึกษา", en: "Tell the instructor in the class group before Wed 23 Dec. The instructor will help balance the teams." } },
+      { q: { th: "ยังไม่มี repo กรอกได้ไหม", en: "Can we register before we have a repository?" },
+        a: { th: "ได้ ข้ามหน้า Repository แล้วกดส่ง เมื่อสร้าง repo แล้วค่อยกลับมาแก้คำตอบใส่ลิงก์ภายใน พฤ. 24 ธ.ค. 13:00", en: "Yes. Skip the Repository page and submit. Once the repository exists, edit your response to add the link by Thu 24 Dec, 13:00." } },
       { q: { th: "กรอกผิด แก้ได้ไหม", en: "Can I fix a mistake?" },
-        a: { th: "แก้ได้ด้วยลิงก์แก้ไขคำตอบที่ Google ส่งให้หลังกดส่ง ระบบซิงก์คำตอบล่าสุด", en: "Yes. Use the edit link Google sends after you submit. The latest answer is synced." } },
-      { q: { th: "สมาชิกเปลี่ยนทีมกลางภาค", en: "A member changes team mid-semester" },
-        a: { th: "แจ้งอาจารย์ทางอีเมลก่อน แล้วตัวแทนทั้งสองทีมแก้คำตอบในแบบลงทะเบียน", en: "Email the instructor first, then both team representatives update their form answers." } },
+        a: { th: "แก้ได้ด้วยลิงก์ “แก้ไขคำตอบ” ที่ขึ้นหลังกดส่ง อย่าส่งใหม่ เพราะจะมีสมาชิกซ้ำสองทีม ถ้าทำลิงก์หาย ขอจากอาจารย์", en: "Yes, with the “edit response” link shown after you submit. Do not submit again, or members will appear in two teams. If you lose the link, ask the instructor." } },
+      { q: { th: "สมาชิกเปลี่ยนทีมหลัง 23 ธ.ค.", en: "A member changes team after 23 Dec" },
+        a: { th: "อีเมลแจ้งอาจารย์ก่อน แล้วตัวแทนของทั้งสองทีมแก้คำตอบในแบบลงทะเบียน", en: "Email the instructor first, then both team representatives update their form answers." } },
       { q: { th: "ทำไม repo ต้องเป็น Private", en: "Why must the repository be private?" },
-        a: { th: "ในงานมีข้อมูลเคสและงานรายคน เปิดให้เฉพาะทีมและอาจารย์", en: "It holds case material and individual work, so only the team and instructor should see it." } }
+        a: { th: "ในงานมีข้อมูลเคสและงานรายคน จึงเปิดให้เฉพาะทีมและอาจารย์", en: "It holds case material and individual work, so only the team and instructor should see it." } }
     ]
   },
 
   /* ---------- สถานะการส่ง (submissions.html) */
   submissions: {
-    lead: { th: "ระบบเปิดอ่าน repo ของแต่ละทีมทุกชั่วโมง แล้วบอกว่างานแต่ละชิ้นมีไฟล์ครบและอยู่ถูก path หรือยัง ไม่ได้ให้คะแนน",
+    lead: { th: "ระบบเปิดอ่าน repo ของแต่ละทีมทุกชั่วโมง แล้วบอกว่างานแต่ละชิ้นมีไฟล์ครบและอยู่ถูกที่หรือยัง หน้านี้ไม่ให้คะแนน",
       en: "Each team repository is read every hour to see whether the files for each task are present at the right path. This page does not show marks." },
     privacy: { th: "หน้านี้แสดงเฉพาะรหัสทีมและผลตรวจ ไม่แสดงชื่อ อีเมล ลิงก์ repo หรือคะแนน รหัสนักศึกษาแสดงเฉพาะเลขท้าย",
       en: "Only team codes and check results are shown: no names, emails, repository links or marks. Student IDs show only their last digits." },
-    notOpen: { th: "ระบบตรวจการส่งยังไม่เปิด จะเริ่มตรวจหลังทีมลงทะเบียนและสร้าง repo ในครั้งที่ 2 ระหว่างนี้ดูงานที่ต้องส่งได้ที่หน้าสิ่งที่ต้องส่ง",
-      en: "The submission checker is not open yet. It starts after teams register and create repositories in class 2. Meanwhile, see the deliverables page." },
+    notOpen: { th: "ระบบตรวจการส่งยังไม่เปิด จะเริ่มตรวจเมื่อทีมใส่ลิงก์ repo ในแบบลงทะเบียนทีมแล้ว (ภายใน 24 ธ.ค.) ระหว่างนี้ดูงานที่ต้องส่งได้ที่หน้าสิ่งที่ต้องส่ง",
+      en: "The submission checker is not open yet. It starts once teams add their repository links to the team form (by 24 Dec). Meanwhile, see the deliverables page." },
     how: [
-      { th: "ตรวจว่ามีไฟล์หรือโฟลเดอร์ตาม path ใน branch `main` ชื่อและตำแหน่งต้องตรงทุกตัวอักษร", en: "Checks that files or folders exist at the given path on `main`. Names and locations must match exactly." },
+      { th: "ตรวจว่ามีไฟล์หรือโฟลเดอร์ในตำแหน่งที่กำหนดบน branch `main` ชื่อและตำแหน่งต้องตรงทุกตัวอักษร · A1 และ A2 ตรวจว่ามี tag", en: "Checks that files or folders exist at the set locations on `main`. Names and locations must match exactly. A1 and A2 are checked for their tags." },
       { th: "งานเดี่ยวในโฟลเดอร์ `individual/` ตรวจไฟล์ของสมาชิกทุกคนตามรหัสในแบบลงทะเบียนทีม", en: "Individual work in `individual/` is checked for every member, using the IDs in the team form." },
       { th: "เวลาที่แสดงคือเวลา commit แรกที่ไฟล์นั้นเข้ามา ถ้าหลังกำหนดจะขึ้นว่าส่งหลังกำหนด", en: "The time shown is the first commit that added the file. If it is after the deadline, it is marked late." },
-      { th: "ตรวจเนื้อหาเบื้องต้นด้วย เช่น ไฟล์ว่าง หรือยังเป็นแม่แบบที่ไม่ได้แก้ แต่ไม่ได้ตัดสินคุณภาพ คุณภาพประเมินตามเกณฑ์ของงาน", en: "It also flags empty files or untouched templates, but it does not judge quality. Quality is marked against each task's criteria." }
+      { th: "ตรวจเนื้อหาเบื้องต้นด้วย เช่น ไฟล์ว่าง หรือยังเป็นแม่แบบที่ไม่ได้แก้ แต่ไม่ได้ตัดสินคุณภาพ คุณภาพอาจารย์ประเมินตามเกณฑ์ของงาน", en: "It also flags empty files or untouched templates, but it does not judge quality. The instructor marks quality against each task's criteria." }
     ]
   }
 };

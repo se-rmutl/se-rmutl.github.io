@@ -47,10 +47,10 @@ window.ENGSE206.plan = {
         { th: "ปัญหา ความต้องการ และทางแก้ต่างกันอย่างไร", en: "How problems, needs and solutions differ" },
         { th: "กิจกรรมของวิศวกรรมความต้องการ 6 อย่างที่วนหลายรอบ", en: "Six requirements engineering activities that repeat" }
       ],
-      lab: { th: "กิจกรรม “แยกก่อนสร้าง” ในห้องย่อยออนไลน์ แยกบัตร 12 ใบเป็นสิ่งที่รู้แล้ว ต้องถามต่อ หรือทางแก้ แล้วบอกว่าอยู่ในเล่มใด · ส่งแบบลงทะเบียนรายวิชาและ Pre-test",
-        en: "“Separate before you build” in online breakout rooms: sort 12 cards into known facts, open questions or solutions, and say which document each belongs to. Submit the course registration form and pre-test." },
-      self: { th: "ทบทวนสไลด์และหัวข้อ “ตามรอยโจทย์เดียว” · เตรียมบัญชี GitHub และติดตั้ง Git · ลองเขียนปัญหา ความต้องการ และทางแก้ของระบบที่เคยใช้",
-        en: "Review the slides and the “one problem” trail on this page. Get your GitHub account ready and install Git. Try writing a problem, a need and a solution for a system you have used." },
+      lab: { th: "กิจกรรม “แยกก่อนสร้าง” ในห้องย่อยออนไลน์ แยกบัตร 12 ใบเป็นสิ่งที่รู้แล้ว ต้องถามต่อ หรือทางแก้ แล้วบอกว่าอยู่ในเล่มใด · ทำ Pre-test และกรอกข้อมูลรายคน",
+        en: "“Separate before you build” in online breakout rooms: sort 12 cards into known facts, open questions or solutions, and say which document each belongs to. Complete the pre-test and personal details form." },
+      self: { th: "ทบทวนสไลด์และหัวข้อ “ตามรอยโจทย์เดียว” · เตรียมบัญชี GitHub และติดตั้ง Git · ตัวแทนทีมลงทะเบียนทีมภายใน พ. 23 ธ.ค. · ลองเขียนปัญหา ความต้องการ และทางแก้ของระบบที่เคยใช้",
+        en: "Review the slides and the “one problem” trail on this page. Get your GitHub account ready and install Git. Team representatives register their team by Wed 23 Dec. Try writing a problem, a need and a solution for a system you have used." },
       evidence: { th: "IND-W01 และ Pre-test ไม่คิดคะแนน ใช้ดูความพร้อม", en: "IND-W01 and the pre-test are not marked; they show readiness." } },
 
     W02: { no: 2, units: ["W02"], clo: [1],
@@ -59,8 +59,8 @@ window.ENGSE206.plan = {
         { th: "ผลกระทบ ผู้ใช้ ผู้ตัดสินใจ และสิ่งที่อยู่ในขอบเขต", en: "Impact, users, decision makers and what is in scope" },
         { th: "Problem Brief จากเคสจองห้อง และเกณฑ์ตรวจ", en: "A Problem Brief for the room-booking case and how it is checked" }
       ],
-      lab: { th: "ยืนยันทีม เลือกเคสจากชุดที่อาจารย์เตรียม สร้าง repo ทีมจากแม่แบบ เริ่ม SRS-01 และ commit ครั้งแรก",
-        en: "Confirm teams, choose a case from the instructor's set, create the team repository from the template, start SRS-01 and make a first commit." },
+      lab: { th: "เลือกเคสจากชุดที่อาจารย์เตรียม ตรวจว่า repo ทีมพร้อมและลิงก์อยู่ในแบบลงทะเบียนทีม เริ่ม SRS-01 และ commit ครั้งแรก",
+        en: "Choose a case from the instructor's set, check that the team repository is ready and its link is in the team form, start SRS-01 and make a first commit." },
       self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ช่วงบ่าย", en: "Complete the Problem Brief and the interview plan for the afternoon." },
       evidence: { th: "SRS-01 · IND-W02", en: "SRS-01 · IND-W02" } },
 
@@ -84,8 +84,8 @@ window.ENGSE206.plan = {
         { th: "ข้อกำหนดเชิงหน้าที่ (FR) คุณภาพ (NFR) ข้อจำกัด และกติกา", en: "Functional (FR) and quality (NFR) requirements, constraints and rules" },
         { th: "บทบาท เป้าหมาย และขอบเขตของ Use Case", en: "Actors, goals and boundaries in a Use Case diagram" }
       ],
-      lab: { th: "เขียน FR/NFR และวาด Use Case ใน draw.io จากงานหลักหนึ่งเรื่อง ปรับ SRS-02 และ SRS-03 · ทำ A6 แบบฝึกเขียนข้อกำหนดพร้อมที่มา รายบุคคล",
-        en: "Write FRs and NFRs and draw a Use Case diagram in draw.io for one key task, updating SRS-02 and SRS-03. Complete A6, the individual requirements exercise." },
+      lab: { th: "เขียน FR/NFR และวาด Use Case ใน draw.io จากงานหลักหนึ่งเรื่อง ปรับ SRS-02 และ SRS-03 · ทำ A6 แบบฝึกเขียนข้อกำหนดพร้อมที่มา รายคน ในไฟล์ของตัวเองใน individual/",
+        en: "Write FRs and NFRs and draw a Use Case diagram in draw.io for one key task, updating SRS-02 and SRS-03. Complete A6, the individual requirements exercise, in your own file in individual/." },
       self: { th: "ตรวจเงื่อนไขของ NFR ให้วัดได้ และเติมคำอธิบาย Use Case สั้น ๆ", en: "Make the NFR conditions measurable and add short Use Case descriptions." },
       evidence: { th: "SRS-02/03 · A6 (5 คะแนน)", en: "SRS-02/03 · A6 (5 points)" } },
 
@@ -107,9 +107,9 @@ window.ENGSE206.plan = {
         { th: "A3 สอบกลางภาครายบุคคลในช่วงบรรยาย: หลักฐาน ข้อกำหนด เกณฑ์ยอมรับ และ UML ที่ฝึกแล้ว", en: "A3 individual midterm during the lecture slot: evidence, requirements, acceptance criteria and the UML you practised" },
         { th: "ข้อกำหนดกำกวม ขัดกัน ตกหล่น หรือทำไม่ได้ และการระบุรุ่นด้วย Git", en: "Ambiguous, conflicting, missing or infeasible requirements, and identifying a version with Git" }
       ],
-      lab: { th: "ทีมตรวจ SRS ของทีมอื่นด้วยรายการเดียวกัน แก้ตามที่พบ แล้วส่ง A1 พร้อมลิงก์รุ่นใน Git",
-        en: "Review another team's SRS with a shared checklist, fix what you find, then submit A1 with its Git version link." },
-      self: { th: "แก้ SRS ตามข้อเสนอแนะและส่ง A1 ก่อน 28 ม.ค.", en: "Revise the SRS from feedback and submit A1 before 28 Jan." },
+      lab: { th: "ทีมตรวจ SRS ของทีมอื่นด้วยรายการเดียวกัน แล้วจดสิ่งที่ต้องแก้ของเล่มตัวเอง",
+        en: "Review another team's SRS with a shared checklist and note what your own document needs to fix." },
+      self: { th: "แก้ SRS ตามข้อเสนอแนะ แล้วติด tag A1 ที่รุ่นที่ส่งภายใน พ. 27 ม.ค.", en: "Revise the SRS from feedback, then tag the submitted version A1 by Wed 27 Jan." },
       evidence: { th: "A3 สอบกลางภาค (20) · A1 เล่ม SRS (20)", en: "A3 midterm (20) · A1 SRS document (20)" } },
 
     W08: { no: 7, units: ["W08", "W09"], clo: [3, 4],
@@ -152,8 +152,8 @@ window.ENGSE206.plan = {
         { th: "Sequence Diagram ข้อความ ทางเลือก และทางผิดปกติ", en: "Sequence diagrams: messages, alternatives and exception paths" },
         { th: "ข้อตกลงข้อมูลเข้า–ออก การตรวจข้อมูล และผลเมื่อผิดเงื่อนไข", en: "Input/output contracts, validation and what happens when conditions fail" }
       ],
-      lab: { th: "เติม Sequence ทางปกติและผิดปกติ ตรวจให้ภาพ ข้อมูล และรหัสข้อกำหนดตรงกัน · ทุกคนส่งหลักฐานสั้นสำหรับ A5 ท้ายคาบ",
-        en: "Complete normal and exception Sequence diagrams and check that diagrams, data and requirement IDs agree. Everyone submits a short A5 evidence snapshot at the end of class." },
+      lab: { th: "เติม Sequence ทางปกติและผิดปกติ ตรวจให้ภาพ ข้อมูล และรหัสข้อกำหนดตรงกัน · ท้ายคาบทุกคนส่งหลักฐานสั้นสำหรับ A5 ในไฟล์ของตัวเองใน individual/",
+        en: "Complete normal and exception Sequence diagrams and check that diagrams, data and requirement IDs agree. At the end of class, everyone submits a short A5 evidence snapshot in their own file in individual/." },
       self: { th: "เตรียมอธิบายงานของตัวเอง ผลทดลอง และเหตุผลที่แก้แบบ สำหรับสัมภาษณ์ A5", en: "Prepare to explain your own work, test results and design changes for the A5 interview." },
       evidence: { th: "DES-02 · หลักฐานรายคนสำหรับ A5", en: "DES-02 · individual A5 evidence snapshot" } },
 
@@ -175,8 +175,8 @@ window.ENGSE206.plan = {
         { th: "เส้นทางจากปัญหา ข้อกำหนด แบบ ถึงผลทดลอง", en: "The path from problem and requirements to design and test results" },
         { th: "การส่งต่องานและการสื่อสารไทย/อังกฤษ", en: "Handing over and communicating in Thai and English" }
       ],
-      lab: { th: "นำเสนอทีมละ 4 นาที ถามและให้ข้อเสนอแนะ 2 นาที บันทึกว่าจะปรับหรือคงแบบพร้อมเหตุผล แล้วแก้และตรวจลิงก์ก่อนส่ง A2 · สัมภาษณ์ A5 ที่เหลือ",
-        en: "Four-minute team presentations with two minutes of questions and feedback. Record what you will change or keep and why, then fix and check links before submitting A2. Remaining A5 interviews." },
+      lab: { th: "นำเสนอทีมละ 4 นาที ถามและให้ข้อเสนอแนะ 2 นาที บันทึกว่าจะปรับหรือคงแบบพร้อมเหตุผล แล้วแก้ ตรวจลิงก์ และติด tag A2 ภายในวันเดียวกัน · สัมภาษณ์ A5 ที่เหลือ",
+        en: "Four-minute team presentations with two minutes of questions and feedback. Record what you will change or keep and why, then fix, check links and tag A2 the same day. Remaining A5 interviews." },
       self: { th: "ทบทวนเพื่อสอบปลายภาค: ผลกระทบของการเปลี่ยนข้อกำหนด Sequence และความสอดคล้องของแบบ", en: "Revise for the final: the impact of requirement changes, Sequence diagrams and design consistency." },
       evidence: { th: "A2 เล่ม Design ต้นแบบ และการนำเสนอ (30) · A5", en: "A2 Design document, prototype and presentation (30) · A5" } },
 
@@ -190,14 +190,14 @@ window.ENGSE206.plan = {
 
   /* ส่วนของสองเล่ม · from/to = ครั้งที่ที่ทำ (1–12) */
   books: [
-    { id: "SRS", t: { th: "เล่ม SRS", en: "SRS document" }, a: "A1", pts: 20, due: { th: "ส่งหลังครั้งที่ 6 ก่อน 28 ม.ค.", en: "Due after class 6, before 28 Jan" },
+    { id: "SRS", t: { th: "เล่ม SRS", en: "SRS document" }, a: "A1", pts: 20, due: { th: "tag A1 ภายใน 27 ม.ค. · ให้คะแนน SRS-01 ถึง 03", en: "Tag A1 by 27 Jan · marks SRS-01 to 03" },
       parts: [
         { id: "SRS-01", t: { th: "ปัญหา ผู้ใช้ เป้าหมาย วิธีเดิม ขอบเขต ข้อจำกัด และข้อสมมติ", en: "Problem, users, goals, current practice, scope, constraints and assumptions" }, from: 2, to: 3 },
         { id: "SRS-02", t: { th: "ใบบันทึกหลักฐานและการต่อรอง ตาราง FR/NFR พร้อมรหัส ที่มา ลำดับ และเกณฑ์ยอมรับ", en: "Evidence and negotiation log; FR/NFR table with IDs, sources, priority and acceptance criteria" }, from: 3, to: 6 },
         { id: "SRS-03", t: { th: "Use Case ภาพรวมพร้อมคำอธิบายสั้น และ Activity ของงานสำคัญ", en: "Use Case overview with short descriptions, and Activity diagrams for key tasks" }, from: 4, to: 6 },
-        { id: "SRS-04", t: { th: "baseline รุ่น บันทึกการเปลี่ยน ผลกระทบ และตารางเชื่อมโยง", en: "Baseline version, change log, impact and traceability table" }, from: 6, to: 7 }
+        { id: "SRS-04", t: { th: "baseline รุ่น บันทึกการเปลี่ยน ผลกระทบ และตารางเชื่อมโยง (ทำหลังส่ง A1 ไม่อยู่ในคะแนน A1)", en: "Baseline version, change log, impact and traceability table (after A1; not part of A1)" }, from: 6, to: 7 }
       ] },
-    { id: "DES", t: { th: "เล่ม Design", en: "Design document" }, a: "A2", pts: 30, due: { th: "ส่งครั้งที่ 12 · 4 มี.ค.", en: "Due class 12 · 4 Mar" },
+    { id: "DES", t: { th: "เล่ม Design", en: "Design document" }, a: "A2", pts: 30, due: { th: "tag A2 ในครั้งที่ 12 · 4 มี.ค.", en: "Tag A2 in class 12 · 4 Mar" },
       parts: [
         { id: "DES-01", t: { th: "design drivers ทางเลือกและเหตุผล C4 Context และ Container", en: "Design drivers, options and rationale; C4 Context and Container" }, from: 7, to: 8 },
         { id: "DES-02", t: { th: "Class, Sequence ข้อมูล กติกา และอินเทอร์เฟซของเส้นทางตัวแทน", en: "Class, Sequence, data, rules and interfaces for a representative path" }, from: 8, to: 10 },
@@ -209,7 +209,7 @@ window.ENGSE206.plan = {
 
   /* การประเมิน 100 คะแนน · ทีม 50 เดี่ยว 50 */
   assess: [
-    { id: "A1", t: { th: "เล่ม SRS", en: "SRS document" }, scope: "ทีม", pts: 20, when: { th: "หลังครั้งที่ 6 · ก่อน 28 ม.ค.", en: "After class 6 · before 28 Jan" }, clo: "CLO1–2" },
+    { id: "A1", t: { th: "เล่ม SRS", en: "SRS document" }, scope: "ทีม", pts: 20, when: { th: "หลังครั้งที่ 6 · ภายใน 27 ม.ค.", en: "After class 6 · by 27 Jan" }, clo: "CLO1–2" },
     { id: "A2", t: { th: "เล่ม Design ต้นแบบ และการนำเสนอ", en: "Design document, prototype and presentation" }, scope: "ทีม", pts: 30, when: { th: "ครั้งที่ 12 · 4 มี.ค.", en: "Class 12 · 4 Mar" }, clo: "CLO4–7" },
     { id: "A3", t: { th: "สอบกลางภาค", en: "Midterm exam" }, scope: "เดี่ยว", pts: 20, when: { th: "ครั้งที่ 6 · 21 ม.ค. ในคาบ", en: "Class 6 · 21 Jan, in class" }, clo: "CLO1–2" },
     { id: "A4", t: { th: "สอบปลายภาค", en: "Final exam" }, scope: "เดี่ยว", pts: 15, when: { th: "8–21 มี.ค. ตามตารางสอบ", en: "8–21 Mar, exam timetable" }, clo: "CLO3–4" },
@@ -228,14 +228,14 @@ window.ENGSE206.plan = {
   ],
 
   rules: [
-    { t: { th: "งานทีมดีไม่ได้แทนหลักฐานรายคน", en: "Good team work does not replace individual evidence" },
-      d: { th: "การบรรลุ CLO รายคนดูจาก A3–A6 เท่านั้น ทุกคนต้องอธิบายงานที่ตัวเองทำได้", en: "Individual CLO attainment comes from A3–A6 only. Everyone must be able to explain their own work." } },
+    { t: { th: "งานทีมดี ไม่ได้แปลว่าทุกคนผ่าน CLO", en: "A good team result does not mean everyone meets the CLOs" },
+      d: { th: "ผล CLO รายคนดูจากงานเดี่ยว A3–A6 เท่านั้น ทุกคนต้องอธิบายงานที่ตัวเองทำได้", en: "Individual CLO results come from individual work A3–A6 only. Everyone must be able to explain their own work." } },
     { t: { th: "หลักฐานต้องบอกที่มาตามจริง", en: "Label evidence honestly" },
       d: { th: "ระบุว่าข้อมูลมาจากผู้ใช้จริง บทบาทสมมติ หรือข้อสมมติ บทสนทนาจาก AI ไม่ใช่เสียงของผู้ใช้", en: "Say whether evidence comes from real users, role-play or assumptions. An AI conversation is not a user's voice." } },
-    { t: { th: "ทุกงานที่ให้คะแนนมีโอกาสฝึกก่อน", en: "Every marked task is practised first" },
+    { t: { th: "ทุกงานที่มีคะแนน ได้ฝึกก่อนเสมอ", en: "Every marked task is practised first" },
       d: { th: "แบบฝึก IND-Wxx ใช้รับข้อเสนอแนะ ไม่คิดคะแนน", en: "IND-Wxx exercises are for feedback and are not marked." } },
     { t: { th: "ส่งผ่าน repo ทีมเสมอ", en: "Always submit through the team repository" },
-      d: { th: "ระบุรุ่นที่ส่ง และตรวจว่าอาจารย์เปิดลิงก์ได้", en: "State the version you submit and check that the instructor can open the links." } }
+      d: { th: "ระบุรุ่นที่ส่งด้วย tag (A1 และ A2) และตรวจว่าอาจารย์เปิดลิงก์ในเล่มได้", en: "Mark the submitted version with a tag (A1 and A2) and check that the instructor can open the links in your documents." } }
   ],
 
   grades: "A 80 · B+ 75 · B 70 · C+ 65 · C 60 · D+ 55 · D 50 · F < 50"
