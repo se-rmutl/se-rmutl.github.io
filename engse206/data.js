@@ -8,10 +8,11 @@
  */
 window.ENGSE206 = {
   meta: {
-    version: "2.2",
+    version: "2.3",
     term: "2/2569",
     updated: { th: "16 ธันวาคม 2569", en: "16 December 2026" },
     history: [
+      { v: "2.3", date: "16 ธ.ค. 2569", note: "หน้าสถานะการส่ง: หาทีมจากเลขท้ายรหัสนักศึกษา การ์ดการลงทะเบียนของทีม (รหัสทีม ชื่อทีม สมาชิก เคส repo) และคอลัมน์เคส · ผู้กรอกแบบลงทะเบียนทีมได้อีเมลยืนยันรหัสทีม" },
       { v: "2.2", date: "16 ธ.ค. 2569", note: "ชุดกรณีศึกษา C01–C10 และ repo ตัวอย่าง SE-LabBook (ทีม T00) · แม่แบบ repo ทีมเปิดแล้ว · จับทีมและเลือกเคสในครั้งที่ 1 ตอบในแบบลงทะเบียนทีม หน้าลงทะเบียนแสดงเคสที่มีทีมแล้ว" },
       { v: "2.1", date: "16 ธ.ค. 2569", note: "ลงทะเบียนทีมเปิดก่อนมี repo (แก้สมาชิกได้ถึง 23 ธ.ค.) แยกจาก Pre-test · A1/A2 ระบุรุ่นด้วย tag · A6 และหลักฐาน A5 ส่งใน individual/ · ปรับถ้อยคำทั้งพอร์ทัล" },
       { v: "2.0", date: "16 ธ.ค. 2569", note: "พอร์ทัลแบบหลายหน้า: แผน 12 ครั้งตามวันพฤหัสบดีจริง สิ่งที่ต้องส่ง ลงทะเบียนทีม และสถานะการส่ง ข้อมูลวันเรียนจากชีตผู้สอน" },
@@ -126,8 +127,8 @@ window.ENGSE206 = {
         d: { th: "หน้าหลังกดส่งมีลิงก์นี้ครั้งเดียว คัดลอกเก็บไว้และส่งให้เพื่อนในทีม ใช้แก้สมาชิกและใส่ลิงก์ repo โดยไม่ต้องส่งใหม่ ถ้าทำหาย ขอจากอาจารย์", en: "The page after you submit shows this link once. Copy it and share it with your team. Use it to change members or add the repository link without submitting again. If you lose it, ask the instructor." } },
       { t: { th: "ดูเคสที่ได้", en: "Check your case" },
         d: { th: "อาจารย์ซิงก์แบบลงทะเบียนเป็นระยะ ตารางเคสบนหน้านี้แสดงว่าเคสไหนเป็นของทีมใด ถ้าทีมไม่ได้ทั้งสองเคส แก้คำตอบเลือกเคสที่ยังว่าง", en: "The instructor syncs the form from time to time. The case table on this page shows which team has each case. If you got neither choice, edit your response and pick a free case." } },
-      { t: { th: "รับรหัสทีมทางอีเมล", en: "Get your team code by email" },
-        d: { th: "หลังปิดแก้สมาชิก (23 ธ.ค.) อาจารย์ส่งรหัสทีม เช่น `S{SEC}-T03` ไปที่อีเมล @live.rmutl.ac.th ของสมาชิก", en: "After member changes close (23 Dec), the instructor sends the team code, for example `S{SEC}-T03`, to members' @live.rmutl.ac.th addresses." } },
+      { t: { th: "ดูรหัสทีม", en: "See your team code" },
+        d: { th: "ผู้กรอกได้อีเมลยืนยันรหัสทีม เช่น `S{SEC}-T03` เคสที่ได้ และลิงก์แก้ไขคำตอบ ที่อีเมล @live ภายในไม่กี่นาที (ถ้าส่งแบบ Pre-test แล้ว) ส่งต่อให้เพื่อนในทีม · ทุกคนดูเองได้ที่[หน้าสถานะการส่ง](submissions.html) ใส่เลข 5 ตัวท้ายของรหัส แล้วกด **หาทีมของฉัน**", en: "The person who filled in the form gets a confirmation email at their @live address within a few minutes (if they have done the pre-test form), with the team code such as `S{SEC}-T03`, the case and the edit link. Forward it to the team. Anyone can also open the [submission status page](submissions.html), enter the last five digits of their student ID and press **Find my team**." } },
       { t: { th: "แก้ README.md บรรทัดแรก", en: "Edit the first line of README.md" },
         d: { th: "เมื่อมี repo แล้ว แก้เป็น `# ENGSE206 · <รหัสทีม> · <ชื่อทีม>` แล้ว push ระบบตรวจว่า README มีรหัสทีมของตัวเอง", en: "Once you have the repository, change it to `# ENGSE206 · <team code> · <team name>` and push. The checker looks for your team code in the README." } },
       { t: { th: "ดูหน้าสถานะการส่ง", en: "Open the submission status page" },
@@ -142,6 +143,8 @@ window.ENGSE206 = {
     faq: [
       { q: { th: "ยังไม่มีทีม ทำอย่างไร", en: "I don't have a team yet" },
         a: { th: "แจ้งอาจารย์ในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค. อาจารย์ช่วยจัดให้ลงตัวกับจำนวนนักศึกษา", en: "Tell the instructor in the class group before Wed 23 Dec. The instructor will help balance the teams." } },
+      { q: { th: "ไม่รู้รหัสทีม หรือทำลิงก์แก้ไขคำตอบหาย", en: "I don't know our team code or lost the edit link" },
+        a: { th: "รหัสทีมดูได้ที่หน้าสถานะการส่ง ใส่เลข 5 ตัวท้ายของรหัสนักศึกษา แล้วกด หาทีมของฉัน · ลิงก์แก้ไขคำตอบอยู่ในอีเมลยืนยันที่ส่งถึงผู้กรอก ถ้าหาไม่เจอ ขอจากอาจารย์", en: "Open the submission status page, enter the last five digits of your student ID and press Find my team. The edit link is in the confirmation email sent to the person who filled in the form; if you cannot find it, ask the instructor." } },
       { q: { th: "สองทีมเลือกเคสเดียวกัน ใครได้", en: "Two teams chose the same case. Who gets it?" },
         a: { th: "ทีมที่ลงทะเบียนก่อน (รหัสทีมเลขน้อยกว่า) ได้เคสนั้น อีกทีมได้เคสสำรอง ถ้าเคสสำรองก็มีทีมแล้ว ให้แก้คำตอบเลือกเคสที่ยังว่าง เปลี่ยนเคสได้ถึง พ. 23 ธ.ค.", en: "The team that registered first (lower team number) gets it, and the other team gets its backup. If the backup is taken too, edit your response and pick a free case. You can change case until Wed 23 Dec." } },
       { q: { th: "ยังไม่มี repo กรอกได้ไหม", en: "Can we register before we have a repository?" },
@@ -157,10 +160,10 @@ window.ENGSE206 = {
 
   /* ---------- สถานะการส่ง (submissions.html) */
   submissions: {
-    lead: { th: "ระบบเปิดอ่าน repo ของแต่ละทีมทุกชั่วโมง แล้วบอกว่างานแต่ละชิ้นมีไฟล์ครบและอยู่ถูกที่หรือยัง หน้านี้ไม่ให้คะแนน",
-      en: "Each team repository is read every hour to see whether the files for each task are present at the right path. This page does not show marks." },
-    privacy: { th: "หน้านี้แสดงเฉพาะรหัสทีมและผลตรวจ ไม่แสดงชื่อ อีเมล ลิงก์ repo หรือคะแนน รหัสนักศึกษาแสดงเฉพาะเลขท้าย",
-      en: "Only team codes and check results are shown: no names, emails, repository links or marks. Student IDs show only their last digits." },
+    lead: { th: "ใส่เลขท้ายรหัสนักศึกษาเพื่อหาทีมของคุณ ดูรหัสทีม เคส และสิ่งที่ทีมต้องทำต่อ · ระบบเปิดอ่าน repo ของแต่ละทีมทุกชั่วโมง แล้วบอกว่างานแต่ละชิ้นมีไฟล์ครบและอยู่ถูกที่หรือยัง หน้านี้ไม่ให้คะแนน",
+      en: "Enter the last digits of your student ID to find your team, its code, its case and what to do next. Each team repository is read every hour to see whether the files for each task are present at the right path. This page does not show marks." },
+    privacy: { th: "หน้านี้แสดงรหัสทีม ชื่อทีม เคส และผลตรวจ ไม่แสดงชื่อคน อีเมล ลิงก์ repo หรือคะแนน รหัสนักศึกษาแสดงเฉพาะเลข 5 ตัวท้าย",
+      en: "Only team codes, team names, cases and check results are shown: no personal names, emails, repository links or marks. Student IDs show only their last five digits." },
     notOpen: { th: "ระบบตรวจการส่งยังไม่เปิด จะเริ่มตรวจเมื่อทีมใส่ลิงก์ repo ในแบบลงทะเบียนทีมแล้ว (ภายใน 24 ธ.ค.) ระหว่างนี้ดูงานที่ต้องส่งได้ที่หน้าสิ่งที่ต้องส่ง",
       en: "The submission checker is not open yet. It starts once teams add their repository links to the team form (by 24 Dec). Meanwhile, see the deliverables page." },
     how: [

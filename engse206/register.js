@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const R = D.register, T = X.T, esc = X.esc, $ = (id) => document.getElementById(id);
   const sec = X.getSec();
   let regOpen = null, taken = null;
-  const rich = (s) => esc(String(s).replace(/\{SEC\}/g, sec)).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  const rich = (s) => esc(String(s).replace(/\{SEC\}/g, sec)).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([\w.#\/-]+)\)/g, '<a href="$2">$1</a>');
   const pts = (list) => list.map((p) => "<li><b>" + esc(T(p.t)) + "</b><span>" + rich(T(p.d)) + "</span></li>").join("");
 
   function render() {
@@ -49,7 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const info = X.secInfo(sec) || {};
     const state = regOpen === true ? T("เปิดรับแล้ว", "Open now") : regOpen === false ? T("ไม่รับทีมใหม่ตอนนี้", "Not taking new teams now") : T("เปิดรับ 16–23 ธ.ค.", "Open 16–23 Dec");
     $("form-state").innerHTML = "<h3>" + esc(T("แบบลงทะเบียนทีม ", "Team form · ") + (info.label || "")) + " · " + esc(state) + "</h3><p>" + esc(T(R.form.where)) + "</p>" +
-      "<p>" + esc(T("ตัวแทนทีมกรอกคนเดียว ใช้เวลาประมาณ 5 นาที เลือกเคสก่อนกรอก ยังไม่ต้องมี repo · แก้สมาชิกและเคสได้ถึง พ. 23 ธ.ค. ด้วยลิงก์ “แก้ไขคำตอบ”", "One representative fills it in. It takes about 5 minutes; choose your case first. No repository is needed yet. Members and case can be changed until Wed 23 Dec with the “edit response” link.")) + "</p>";
+      "<p>" + esc(T("ตัวแทนทีมกรอกคนเดียว ใช้เวลาประมาณ 5 นาที เลือกเคสก่อนกรอก ยังไม่ต้องมี repo · แก้สมาชิกและเคสได้ถึง พ. 23 ธ.ค. ด้วยลิงก์ “แก้ไขคำตอบ”", "One representative fills it in. It takes about 5 minutes; choose your case first. No repository is needed yet. Members and case can be changed until Wed 23 Dec with the “edit response” link.")) + "</p>" +
+      "<p>" + esc(T("หลังส่ง ผู้กรอกได้อีเมลยืนยันรหัสทีมและลิงก์แก้ไขคำตอบ · ทุกคนดูรหัสทีมได้ที่หน้าสถานะการส่ง ", "After submitting, the person who filled it in gets a confirmation email with the team code and edit link. Everyone can see the team code on the ")) +
+      '<a href="submissions.html">' + esc(T("หาทีมของฉัน", "submission status page")) + "</a></p>";
   }
 
   render();
