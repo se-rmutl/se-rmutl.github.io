@@ -8,11 +8,12 @@
  */
 window.ENGSE601 = {
   meta: {
-    version: "2.23",
+    version: "2.24",
     term: "2/2569",
-    updated: "15 ธันวาคม 2569",
+    updated: "16 ธันวาคม 2569",
     scheduleNote: "เรียนวันอังคาร 13:00–16:00 น. ห้อง C3-404 วันที่ของแต่ละครั้งมาจากกำหนดการของอาจารย์ ถ้าอาจารย์แจ้งเปลี่ยนในห้อง ให้ยึดตามที่แจ้ง",
     history: [
+      { v: "2.24", date: "16 ธ.ค. 2569", note: "ทางเข้า repo ตัวอย่างทีม T00: ปุ่มในแท็บข้อมูลรายวิชา และในกล่อง path มาตรฐานใน repo มีลิงก์ไปของจริงทั้ง repo และลิงก์ \"ดูใน T00\" ที่โฟลเดอร์และไฟล์ที่ T00 มีแล้ว" },
       { v: "2.23", date: "15 ธ.ค. 2569", note: "ครั้งที่ 4: ใบขั้นตอนกิจกรรมของนักศึกษา คลินิกสถาปัตยกรรมและ walkthrough เล่าแบบเป็นวง กิจกรรมละ 1 หน้า A4 (HTML + PDF) ลิงก์ในหน้ารายวิชาครั้งที่ 4" },
       { v: "2.22", date: "14 ธ.ค. 2569", note: "เอกสารประกอบการเรียนครั้งที่ 4 ฉบับ 1.0 (HTML + PDF): ความต้องการที่กำหนดการออกแบบ ADR C2 C3 as-built SRS baseline walkthrough static analysis cyclomatic complexity code review quality gate และ D09 · ใบงาน D08-A ฉบับ 1.1 เป็น A4 2 หน้า หน้า-หลัง · ลิงก์ตัวอย่างใน repo T00: PR ที่รีวิวครบรอบ (#8) ผล walkthrough และ issue type:change (#7)" },
       { v: "2.21", date: "14 ธ.ค. 2569", note: "เลิกใช้คำ เชิงสถิต และ เชิงพลวัต ใช้ การตรวจโดยไม่รันโปรแกรม (static testing) และ การทดสอบโดยรันโปรแกรม (dynamic testing) ทั้งเว็บ พร้อมภาพตรวจรถ (ตรวจตอนจอด เห็นสาเหตุ · ลองขับ เห็นอาการ) และสร้างบ้าน ในเอกสารประกอบการเรียนครั้งที่ 1 ฉบับ 1.4 ครั้งที่ 2 ฉบับ 1.5 ครั้งที่ 3 ฉบับ 2.6 สไลด์ครั้งที่ 2 และ 3 และแม่แบบ V&V Strategy 1.2 · สไลด์ครั้งที่ 4 ฉบับ 1.1 เพิ่มหน้าทบทวน ADR (ADR-03) และทบทวนการตรวจโดยไม่รันกับการทดสอบโดยรัน 2 หน้าพร้อมตัวอย่างของวันนี้" },
@@ -269,17 +270,18 @@ window.ENGSE601 = {
       "ตรวจเองได้ว่า repo มีไฟล์ครบและอยู่ถูกที่หรือยัง ที่หน้าสถานะการส่ง (submissions.html) ระบบตรวจทุกชั่วโมง และกดตรวจทีมตัวเองใหม่ได้หลัง push"
     ],
     // โครงสร้าง repo มาตรฐาน { n: ชื่อ, d: คำอธิบาย, ids: รหัสงาน, c: โฟลเดอร์ย่อย }
+    example: "https://github.com/se-rmutl/ENGSE601-T00-SE-LabBook-Example",
     repo: [
-      { n: "README.md", d: "หน้าแรกของ repo: ระบบ ทีมและหน้าที่ วิธีรัน และตารางเอกสาร ตามแม่แบบ README", ids: ["REPO"] },
-      { n: ".github/workflows/", d: "linter และชุดทดสอบอัตโนมัติที่รันทุก pull request", ids: ["D09", "D15"] },
-      { n: "docs/", c: [
-        { n: "srs/", d: "proposal.pdf (SE02 เดิม) · SRS-Txx.docx และ .pdf · figures/", ids: ["D05", "D07", "CP1"] },
-        { n: "design/", d: "SDD-Txx.docx และ .pdf · openapi.yaml · figures/", ids: ["D08-A", "D08-B", "D08-C"] },
-        { n: "vv/", c: [
-          { n: "00-vv-profile.md", d: "V&V Profile ของทีม", ids: ["D02"] },
+      { n: "README.md", t: "README.md", d: "หน้าแรกของ repo: ระบบ ทีมและหน้าที่ วิธีรัน และตารางเอกสาร ตามแม่แบบ README", ids: ["REPO"] },
+      { n: ".github/workflows/", t: ".github/workflows", d: "linter และชุดทดสอบอัตโนมัติที่รันทุก pull request", ids: ["D09", "D15"] },
+      { n: "docs/", t: "docs", c: [
+        { n: "srs/", t: "docs/srs", d: "proposal.pdf (SE02 เดิม) · SRS-Txx.docx และ .pdf · figures/", ids: ["D05", "D07", "CP1"] },
+        { n: "design/", t: "docs/design", d: "SDD-Txx.docx และ .pdf · openapi.yaml · figures/", ids: ["D08-A", "D08-B", "D08-C"] },
+        { n: "vv/", t: "docs/vv", c: [
+          { n: "00-vv-profile.md", t: "docs/vv/00-vv-profile.md", d: "V&V Profile ของทีม", ids: ["D02"] },
           { n: "01-case-analysis.pdf", d: "ใบงานครั้งที่ 1 ฉบับทีม", ids: ["D03"] },
-          { n: "02-vv-strategy.md", d: "V&V Strategy 1 หน้า", ids: ["D06"] },
-          { n: "cp1/ … cp5/", d: "ชิ้นงานแต่ละจุดตรวจ และ README.md ระบุผู้รับผิดชอบรายส่วน", ids: ["CP1", "CP2", "CP3", "CP4", "CP5"] },
+          { n: "02-vv-strategy.md", t: "docs/vv/02-vv-strategy.md", d: "V&V Strategy 1 หน้า", ids: ["D06"] },
+          { n: "cp1/ … cp5/", t: "docs/vv/cp1", d: "ชิ้นงานแต่ละจุดตรวจ และ README.md ระบุผู้รับผิดชอบรายส่วน", ids: ["CP1", "CP2", "CP3", "CP4", "CP5"] },
           { n: "test-cases/", d: "กรณีทดสอบ อ้าง Test Case ID เดียวกับ RTM", ids: ["D10", "D11"] },
           { n: "test-data-plan.md", d: "แผนข้อมูลทดสอบ (ไม่ใช้ข้อมูลส่วนบุคคลจริง)", ids: ["D12"] },
           { n: "uat-plan.md", d: "แผนการทดสอบการยอมรับกับผู้ใช้", ids: ["D14"] },
