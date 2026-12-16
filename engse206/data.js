@@ -8,10 +8,11 @@
  */
 window.ENGSE206 = {
   meta: {
-    version: "2.1",
+    version: "2.2",
     term: "2/2569",
     updated: { th: "16 ธันวาคม 2569", en: "16 December 2026" },
     history: [
+      { v: "2.2", date: "16 ธ.ค. 2569", note: "ชุดกรณีศึกษา C01–C10 และ repo ตัวอย่าง SE-LabBook (ทีม T00) · แม่แบบ repo ทีมเปิดแล้ว · จับทีมและเลือกเคสในครั้งที่ 1 ตอบในแบบลงทะเบียนทีม หน้าลงทะเบียนแสดงเคสที่มีทีมแล้ว" },
       { v: "2.1", date: "16 ธ.ค. 2569", note: "ลงทะเบียนทีมเปิดก่อนมี repo (แก้สมาชิกได้ถึง 23 ธ.ค.) แยกจาก Pre-test · A1/A2 ระบุรุ่นด้วย tag · A6 และหลักฐาน A5 ส่งใน individual/ · ปรับถ้อยคำทั้งพอร์ทัล" },
       { v: "2.0", date: "16 ธ.ค. 2569", note: "พอร์ทัลแบบหลายหน้า: แผน 12 ครั้งตามวันพฤหัสบดีจริง สิ่งที่ต้องส่ง ลงทะเบียนทีม และสถานะการส่ง ข้อมูลวันเรียนจากชีตผู้สอน" },
       { v: "1.0", date: "พ.ย. 2569", note: "หน้าเดียว แผน 17 สัปดาห์ตาม มคอ.3 v1.2" }
@@ -27,10 +28,27 @@ window.ENGSE206 = {
     email: "thanit@rmutl.ac.th",
     site: "https://se-rmutl.github.io/engse206/",
     /* แม่แบบ repo ทีม · ready: false = ยังไม่เปิด ปุ่มสร้าง repo แสดงว่ายังไม่พร้อม */
-    template: { repo: "se-rmutl/engse206-team-template", ready: false },
+    template: { repo: "se-rmutl/engse206-team-template", ready: true },
+    /* repo ตัวอย่างของอาจารย์ (ทีม T00 เคส SE-LabBook) และชุดกรณีศึกษาในโฟลเดอร์ cases/ */
+    example: { repo: "se-rmutl/ENGSE206-T00-SE-LabBook-Example", cases: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/tree/main/cases" },
     repoName: "engse206-2569-s{SEC}-<ชื่อทีม>",
     archive: "https://github.com/se-rmutl/engse206-lab"
   },
+
+  /* ---------- ชุดกรณีศึกษา (register.html#cases) · รหัสและชื่อตรงกับ CASES ในสคริปต์ชีตผู้สอน และชื่อไฟล์การ์ดใน repo ตัวอย่าง
+   * เคสไหนมีทีมแล้ว มาจากเว็บแอป (cases: { C03: "S1-T01" }) แสดงเฉพาะรหัสทีม */
+  cases: [
+    { id: "C01", file: "C01-student-requests.md", th: "ยื่นและติดตามคำร้องของนักศึกษา", en: "Student request submission and tracking" },
+    { id: "C02", file: "C02-room-repair-requests.md", th: "แจ้งซ่อมอุปกรณ์ในห้องเรียนและห้องปฏิบัติการ", en: "Classroom and lab repair requests" },
+    { id: "C03", file: "C03-dorm-laundry.md", th: "จองคิวและติดตามสถานะเครื่องซักผ้าหอพัก", en: "Dorm laundry queue and machine status" },
+    { id: "C04", file: "C04-canteen-preorder.md", th: "สั่งล่วงหน้าและจัดคิวร้านเครื่องดื่มในโรงอาหาร", en: "Canteen drink pre-orders and queue" },
+    { id: "C05", file: "C05-lost-and-found.md", th: "แจ้งของหาย–พบของในมหาวิทยาลัย", en: "Campus lost and found" },
+    { id: "C06", file: "C06-event-checkin.md", th: "ลงทะเบียนและเช็กอินกิจกรรมของหลักสูตร", en: "Programme event registration and check-in" },
+    { id: "C07", file: "C07-team-task-tracking.md", th: "ติดตามงานกลุ่มและการแบ่งงานของสมาชิก", en: "Team task tracking and work sharing" },
+    { id: "C08", file: "C08-recycle-bank.md", th: "ธนาคารขยะรีไซเคิลในมหาวิทยาลัย", en: "Campus recycling bank" },
+    { id: "C09", file: "C09-advisor-appointments.md", th: "นัดหมายเข้าพบอาจารย์ที่ปรึกษา", en: "Advisor appointments" },
+    { id: "C10", file: "C10-common-area-issues.md", th: "แจ้งปัญหาพื้นที่ส่วนกลางและติดตามการแก้ไข", en: "Common-area issue reports and follow-up" }
+  ],
 
   /* ---------- กลุ่มเรียน: scheduleUrl = เว็บแอปของชีตผู้สอน SEC นั้น (Deploy > Manage deployments ลงท้าย /exec) */
   secs: {
@@ -60,8 +78,8 @@ window.ENGSE206 = {
 
   /* ---------- ลงทะเบียนทีม (register.html) */
   register: {
-    lead: { th: "ทีมละ 3–4 คน ตัวแทนทีมกรอกแบบลงทะเบียนทีมได้ตั้งแต่ 16 ธ.ค. แก้สมาชิกได้ถึง พ. 23 ธ.ค. จากนั้นสร้าง repo จากแม่แบบ แล้วใส่ลิงก์ repo ในแบบลงทะเบียนเดิมภายใน พฤ. 24 ธ.ค. 13:00",
-      en: "Teams have 3–4 members. A representative can fill in the team form from 16 Dec and change members until Wed 23 Dec. Then create the repository from the template and add its link to the same form by Thu 24 Dec, 13:00." },
+    lead: { th: "ทีมละ 3–4 คน จับทีมและเลือกเคสในครั้งที่ 1 (17 ธ.ค.) ตัวแทนทีมกรอกแบบลงทะเบียนทีมพร้อมเคสที่เลือก แก้สมาชิกและเคสได้ถึง พ. 23 ธ.ค. สร้าง repo จากแม่แบบได้เลย แล้วใส่ลิงก์ repo ในแบบลงทะเบียนเดิมภายใน พฤ. 24 ธ.ค. 13:00",
+      en: "Teams have 3–4 members. Form your team and choose a case in class 1 (17 Dec). A representative fills in the team form with the chosen case; members and case can be changed until Wed 23 Dec. The template is open now: create the repository and add its link to the same form by Thu 24 Dec, 13:00." },
     account: [
       { t: { th: "บัญชี GitHub ของตัวเอง", en: "Your own GitHub account" },
         d: { th: "ล็อกอินได้และจำรหัสผ่าน ใช้บัญชีเดียวตลอดภาค username ต้องตรงกับที่กรอกในแบบ Pre-test (ครั้งที่ 1)",
@@ -74,14 +92,15 @@ window.ENGSE206 = {
           en: "Check with `git --version`. GitHub Desktop is fine if you prefer not to use the command line." } }
     ],
     team: [
-      { th: "จับกลุ่มกันเองทีมละ 3–4 คนใน SEC เดียวกัน ใครยังหาทีมไม่ได้ แจ้งอาจารย์ในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค.", en: "Form your own team of 3–4 from the same section. If you cannot find a team, tell the instructor in the class group before Wed 23 Dec." },
+      { th: "จับกลุ่มกันเองทีมละ 3–4 คนใน SEC เดียวกัน ในคาบครั้งที่ 1 ใครยังหาทีมไม่ได้ แจ้งอาจารย์ในคาบหรือในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค.", en: "Form your own team of 3–4 from the same section in class 1. If you cannot find a team, tell the instructor in class or in the class group before Wed 23 Dec." },
+      { th: "อ่านชุดกรณีศึกษาด้วยกัน แล้วเลือกเคสที่อยากทำ (อันดับ 1) และเคสสำรอง ดูรายการและเคสที่มีทีมแล้วในตารางด้านล่าง", en: "Read the case set together, then choose the case you want (first choice) and a backup. See the list and which cases are taken in the table below." },
       { th: "ตั้งชื่อทีมภาษาอังกฤษสั้น ๆ ตัวพิมพ์เล็ก ไม่มีเว้นวรรค เช่น `roomfix` ชื่อนี้จะเป็นส่วนท้ายของชื่อ repo", en: "Pick a short lowercase English team name without spaces, such as `roomfix`. It becomes the end of the repository name." },
       { th: "เลือกตัวแทนทีมหนึ่งคน เป็นคนกรอกแบบลงทะเบียนทีม (ขั้นที่ 3) และสร้าง repo (ขั้นที่ 4)", en: "Choose one representative to fill in the team form (step 3) and create the repository (step 4)." },
       { th: "รวบรวม GitHub username ของทุกคนไว้ ตัวแทนต้องเพิ่มทุกคนเป็น collaborator ของ repo", en: "Collect everyone's GitHub username. The representative adds each member as a collaborator." }
     ],
     repo: [
       { t: { th: "สร้างจากแม่แบบ", en: "Create from the template" },
-        d: { th: "เปิดแม่แบบ `se-rmutl/engse206-team-template` (เปิดราว 22 ธ.ค.) กด **Use this template › Create a new repository**", en: "Open `se-rmutl/engse206-team-template` (available around 22 Dec) and choose **Use this template › Create a new repository**." } },
+        d: { th: "เปิดแม่แบบ `se-rmutl/engse206-team-template` กด **Use this template › Create a new repository** สร้างได้ตั้งแต่ครั้งที่ 1", en: "Open `se-rmutl/engse206-team-template` and choose **Use this template › Create a new repository**. You can do this from class 1." } },
       { t: { th: "ตั้งชื่อและเลือก Private", en: "Name it and choose Private" },
         d: { th: "ชื่อ `engse206-2569-s{SEC}-<ชื่อทีม>` เช่น `engse206-2569-s1-roomfix` เลือก **Private**", en: "Name it `engse206-2569-s{SEC}-<team>`, for example `engse206-2569-s1-roomfix`, and choose **Private**." } },
       { t: { th: "เพิ่มอาจารย์และเพื่อน", en: "Add the instructor and members" },
@@ -96,6 +115,7 @@ window.ENGSE206 = {
         { t: { th: "ผู้กรอก", en: "Submitted by" }, d: { th: "เลือก “รหัส ชื่อ-นามสกุล” ของตัวเองจากรายชื่อ ไม่ต้องพิมพ์", en: "Choose your own “ID and full name” from the class list. No typing." } },
         { t: { th: "สมาชิกทีม", en: "Team members" }, d: { th: "เลือกสมาชิกทุกคนจากรายชื่อ รวมตัวเองด้วย 3–4 คน", en: "Choose every member from the class list, yourself included (3–4 people)." } },
         { t: { th: "ชื่อทีม (ภาษาอังกฤษ)", en: "Team name (English)" }, d: { th: "ชื่อเดียวกับที่จะใช้ในชื่อ repo", en: "The same name you will use in the repository name." } },
+        { t: { th: "เคสที่ทีมเลือก และเคสสำรอง", en: "Chosen case and backup case" }, d: { th: "เลือกจากรายการ C01–C10 คนละเคสกัน หนึ่งเคสต่อหนึ่งทีม ถ้าเคสแรกมีทีมที่ลงทะเบียนก่อนได้ไปแล้ว ทีมจะได้เคสสำรอง", en: "Choose from C01–C10, two different cases. One case per team: if a team that registered earlier already has your first choice, you get your backup." } },
         { t: { th: "GitHub username ที่เปลี่ยน (ถ้ามี)", en: "Changed GitHub usernames (if any)" }, d: { th: "ส่วนใหญ่เว้นว่าง ระบบใช้ username ที่แต่ละคนกรอกในแบบ Pre-test (ครั้งที่ 1) กรอกเฉพาะคนที่เปลี่ยนภายหลัง", en: "Usually left blank. The system uses the usernames each person gave in the pre-test form (class 1). Fill in only those that changed later." } },
         { t: { th: "ลิงก์ repo และการเพิ่ม tkeatkaew", en: "Repository link and adding tkeatkaew" }, d: { th: "อยู่หน้าที่ 2 ยังไม่มี repo ก็ข้ามแล้วกดส่งได้ กลับมาแก้คำตอบใส่ภายหลัง (ขั้นที่ 4)", en: "On page 2. If you have no repository yet, skip it and submit. Add it later by editing your response (step 4)." } },
         { t: { th: "เรื่องที่อยากให้อาจารย์รู้ (ถ้ามี)", en: "Anything the instructor should know (optional)" }, d: { th: "เช่น ยังหาสมาชิกไม่ครบ", en: "For example, the team is not complete yet." } }
@@ -104,6 +124,8 @@ window.ENGSE206 = {
     after: [
       { t: { th: "เก็บลิงก์ “แก้ไขคำตอบ”", en: "Keep the “edit response” link" },
         d: { th: "หน้าหลังกดส่งมีลิงก์นี้ครั้งเดียว คัดลอกเก็บไว้และส่งให้เพื่อนในทีม ใช้แก้สมาชิกและใส่ลิงก์ repo โดยไม่ต้องส่งใหม่ ถ้าทำหาย ขอจากอาจารย์", en: "The page after you submit shows this link once. Copy it and share it with your team. Use it to change members or add the repository link without submitting again. If you lose it, ask the instructor." } },
+      { t: { th: "ดูเคสที่ได้", en: "Check your case" },
+        d: { th: "อาจารย์ซิงก์แบบลงทะเบียนเป็นระยะ ตารางเคสบนหน้านี้แสดงว่าเคสไหนเป็นของทีมใด ถ้าทีมไม่ได้ทั้งสองเคส แก้คำตอบเลือกเคสที่ยังว่าง", en: "The instructor syncs the form from time to time. The case table on this page shows which team has each case. If you got neither choice, edit your response and pick a free case." } },
       { t: { th: "รับรหัสทีมทางอีเมล", en: "Get your team code by email" },
         d: { th: "หลังปิดแก้สมาชิก (23 ธ.ค.) อาจารย์ส่งรหัสทีม เช่น `S{SEC}-T03` ไปที่อีเมล @live.rmutl.ac.th ของสมาชิก", en: "After member changes close (23 Dec), the instructor sends the team code, for example `S{SEC}-T03`, to members' @live.rmutl.ac.th addresses." } },
       { t: { th: "แก้ README.md บรรทัดแรก", en: "Edit the first line of README.md" },
@@ -120,6 +142,8 @@ window.ENGSE206 = {
     faq: [
       { q: { th: "ยังไม่มีทีม ทำอย่างไร", en: "I don't have a team yet" },
         a: { th: "แจ้งอาจารย์ในกลุ่มของชั้นเรียนก่อน พ. 23 ธ.ค. อาจารย์ช่วยจัดให้ลงตัวกับจำนวนนักศึกษา", en: "Tell the instructor in the class group before Wed 23 Dec. The instructor will help balance the teams." } },
+      { q: { th: "สองทีมเลือกเคสเดียวกัน ใครได้", en: "Two teams chose the same case. Who gets it?" },
+        a: { th: "ทีมที่ลงทะเบียนก่อน (รหัสทีมเลขน้อยกว่า) ได้เคสนั้น อีกทีมได้เคสสำรอง ถ้าเคสสำรองก็มีทีมแล้ว ให้แก้คำตอบเลือกเคสที่ยังว่าง เปลี่ยนเคสได้ถึง พ. 23 ธ.ค.", en: "The team that registered first (lower team number) gets it, and the other team gets its backup. If the backup is taken too, edit your response and pick a free case. You can change case until Wed 23 Dec." } },
       { q: { th: "ยังไม่มี repo กรอกได้ไหม", en: "Can we register before we have a repository?" },
         a: { th: "ได้ ข้ามหน้า Repository แล้วกดส่ง เมื่อสร้าง repo แล้วค่อยกลับมาแก้คำตอบใส่ลิงก์ภายใน พฤ. 24 ธ.ค. 13:00", en: "Yes. Skip the Repository page and submit. Once the repository exists, edit your response to add the link by Thu 24 Dec, 13:00." } },
       { q: { th: "กรอกผิด แก้ได้ไหม", en: "Can I fix a mistake?" },

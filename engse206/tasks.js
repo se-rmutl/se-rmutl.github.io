@@ -30,29 +30,33 @@
       done: { th: "ขึ้นหน้า “ส่งแล้ว” ถ้ากรอกอีเมลหรือ GitHub ผิด แจ้งอาจารย์ในแชตของคาบ ไม่ต้องส่งใหม่", en: "You see the “submitted” page. If your email or GitHub username is wrong, tell the instructor in the class chat; do not submit again." },
       time: { th: "20 นาที · ในคาบ", en: "20 minutes · in class" } },
 
-    REG: { en: "Register your team (representative)", assigned: "W01",
-      why: { th: "อาจารย์ต้องรู้ว่าใครอยู่ทีมไหนก่อนออกรหัสทีม และต่อมาต้องรู้ว่า repo ของทีมอยู่ที่ไหน ระบบจึงตรวจงานได้", en: "The instructor needs to know who is in each team before issuing team codes, and later where the repository is, so work can be checked." },
+    REG: { en: "Register your team and choose a case (representative)", assigned: "W01",
+      why: { th: "อาจารย์ต้องรู้ว่าใครอยู่ทีมไหนและทำเคสอะไรก่อนออกรหัสทีม และต่อมาต้องรู้ว่า repo ของทีมอยู่ที่ไหน ระบบจึงตรวจงานได้ · เลือกเคสในครั้งที่ 1 ทีมจึงอ่านเคสและเริ่มคิดได้ก่อนครั้งที่ 2", en: "The instructor needs to know who is in each team and which case it takes before issuing team codes, and later where the repository is, so work can be checked. Choosing in class 1 lets teams read their case before class 2." },
       steps: [
-        { th: "ตกลงสมาชิก 3–4 คนให้ครบ แล้วให้ตัวแทนหนึ่งคนเปิดลิงก์แบบลงทะเบียนทีมจากกลุ่มของชั้นเรียน", en: "Agree on 3–4 members, then one representative opens the team form link from the class group." },
-        { th: "เลือกตัวเองและสมาชิกจากรายชื่อ ใส่ชื่อทีม ถ้ายังไม่มี repo ข้ามหน้านั้นแล้วกดส่งได้เลย", en: "Choose yourself and the members from the list and enter the team name. If you have no repository yet, skip that page and submit." },
-        { th: "คัดลอกลิงก์ “แก้ไขคำตอบ” เก็บไว้และส่งให้เพื่อนในทีม แก้สมาชิกได้ถึง พ. 23 ธ.ค.", en: "Copy the “edit response” link and share it with your team. Members can be changed until Wed 23 Dec." }
+        { th: "ในคาบครั้งที่ 1 ตกลงสมาชิก 3–4 คน อ่านชุดกรณีศึกษาด้วยกัน แล้วเลือกเคสอันดับ 1 และเคสสำรอง", en: "In class 1, agree on 3–4 members, read the case set together and choose a first-choice case and a backup." },
+        { th: "ตัวแทนหนึ่งคนเปิดลิงก์แบบลงทะเบียนทีมจากกลุ่มของชั้นเรียน เลือกตัวเองและสมาชิกจากรายชื่อ ใส่ชื่อทีมและเคส ถ้ายังไม่มี repo ข้ามหน้านั้นแล้วกดส่งได้เลย", en: "One representative opens the team form link from the class group, chooses the members from the list, and enters the team name and cases. If you have no repository yet, skip that page and submit." },
+        { th: "คัดลอกลิงก์ “แก้ไขคำตอบ” เก็บไว้และส่งให้เพื่อนในทีม แก้สมาชิกและเคสได้ถึง พ. 23 ธ.ค.", en: "Copy the “edit response” link and share it with your team. Members and case can be changed until Wed 23 Dec." },
+        { th: "เริ่มงานแรกของเคสตามหน้า README ของชุดกรณีศึกษา: ปัญหาหนึ่งประโยค ผู้ได้รับผลกระทบ และคำถาม 5 ข้อ", en: "Start the first task in the case set README: a one-sentence problem, who is affected and five questions." }
       ],
-      done: { th: "ตัวแทนส่งแล้ว ทุกคนเห็นชื่อตัวเองในคำตอบ และทีมมีลิงก์แก้ไขคำตอบเก็บไว้", en: "The representative has submitted, everyone's name is in the response, and the team has kept the edit link." },
-      time: { th: "5 นาที", en: "5 minutes" },
-      links: [{ label: { th: "หน้าลงทะเบียนทีม", en: "Team registration page" }, href: "register.html" }] },
+      done: { th: "ตัวแทนส่งแล้ว ทุกคนเห็นชื่อตัวเองในคำตอบ ทีมมีลิงก์แก้ไขคำตอบ และเคสของทีมขึ้นในตารางเคสบนหน้าลงทะเบียนทีม", en: "The representative has submitted, everyone's name is in the response, the team has kept the edit link, and the team's case shows in the case table on the sign-up page." },
+      time: { th: "15 นาทีเลือกเคส · 5 นาทีกรอกแบบ", en: "15 minutes to choose a case · 5 minutes for the form" },
+      links: [{ label: { th: "ชุดกรณีศึกษา", en: "Case set" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/tree/main/cases" },
+        { label: { th: "เคสที่มีทีมแล้ว", en: "Cases taken" }, href: "register.html#cases" }] },
 
     D01: { en: "Create the team repository, add tkeatkaew and put its link in the team form", assigned: "W01",
       why: { th: "งานกลุ่มและงานเดี่ยวทุกชิ้นส่งใน repo นี้ ทุกทีมใช้แม่แบบเดียวกัน ตำแหน่งไฟล์จึงตรงกันและระบบตรวจได้", en: "All team and individual work is submitted here. Every team uses the same template, so file locations match and can be checked." },
       steps: [
-        { th: "สร้าง repo จาก se-rmutl/engse206-team-template (เปิดราว 22 ธ.ค.) ชื่อ engse206-2569-s1-<ชื่อทีม> แบบ Private", en: "Create a private repository from se-rmutl/engse206-team-template (available around 22 Dec) named engse206-2569-s1-<team>." },
+        { th: "สร้าง repo จาก se-rmutl/engse206-team-template ชื่อ engse206-2569-s1-<ชื่อทีม> แบบ Private (สร้างได้ตั้งแต่ครั้งที่ 1)", en: "Create a private repository from se-rmutl/engse206-team-template named engse206-2569-s1-<team> (possible from class 1)." },
         { th: "Settings › Collaborators เพิ่ม tkeatkaew และเพื่อนในทีม", en: "Settings › Collaborators: add tkeatkaew and your teammates." },
         { th: "เปิดลิงก์ “แก้ไขคำตอบ” ของแบบลงทะเบียนทีม ใส่ลิงก์ repo และตอบว่าเพิ่ม tkeatkaew แล้ว", en: "Open the team form's “edit response” link, add the repository link and confirm that tkeatkaew is added." }
       ],
       done: { th: "สมาชิกรับคำเชิญครบ ลิงก์ repo อยู่ในแบบลงทะเบียนทีม และหน้าสถานะการส่งเปิด repo ได้", en: "Every member has accepted, the repository link is in the team form, and the status page can open the repository." },
       time: { th: "15 นาที", en: "15 minutes" },
-      links: [{ label: { th: "ขั้นตอนสร้าง repo", en: "How to create the repository" }, href: "register.html#repo" }] },
+      links: [{ label: { th: "ขั้นตอนสร้าง repo", en: "How to create the repository" }, href: "register.html#repo" },
+        { label: { th: "แม่แบบ repo ทีม", en: "Team repository template" }, href: "https://github.com/se-rmutl/engse206-team-template" },
+        { label: { th: "repo ตัวอย่าง SE-LabBook", en: "SE-LabBook example repository" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example" }] },
 
-    "SRS-01": part(SRS, { th: "เติม Problem Brief: ปัญหา ผลกระทบ ผู้ใช้ ผู้ตัดสินใจ เป้าหมาย วิธีเดิม ขอบเขต ข้อจำกัด และข้อสมมติ", en: "Complete the Problem Brief: problem, impact, users, decision makers, goals, current practice, scope, constraints and assumptions." },
+    "SRS-01": part(SRS, { th: "คัดลอก templates/SRS-01-problem.md ไปที่ srs/ แล้วเติม Problem Brief: ปัญหา ผลกระทบ ผู้ใช้ ผู้ตัดสินใจ เป้าหมาย วิธีเดิม ขอบเขต ข้อจำกัด และข้อสมมติ เริ่มจากงานแรกที่ทำไว้หลังเลือกเคส", en: "Copy templates/SRS-01-problem.md to srs/ and complete the Problem Brief: problem, impact, users, decision makers, goals, current practice, scope, constraints and assumptions, starting from the first task you did after choosing the case." },
       "W02", "SRS-01 Problem, users and scope (Problem Brief)"),
     "SRS-02": part(SRS, { th: "บันทึกหลักฐานจากการสัมภาษณ์ ระบุที่มาว่าจริง จำลอง หรือข้อสมมติ และเติมตาราง FR/NFR พร้อมรหัส ลำดับ และเกณฑ์ยอมรับ", en: "Record interview evidence labelled real, simulated or assumed, and fill the FR/NFR table with IDs, priority and acceptance criteria." },
       "W03", "SRS-02 Evidence, negotiation and FR/NFR table"),
