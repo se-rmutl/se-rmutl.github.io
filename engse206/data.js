@@ -33,7 +33,8 @@ window.ENGSE206 = {
 
   /* ---------- กลุ่มเรียน: scheduleUrl = เว็บแอปของชีตผู้สอน SEC นั้น (Deploy > Manage deployments ลงท้าย /exec) */
   secs: {
-    "1": { label: "SEC 1", day: { th: "พฤหัสบดี", en: "Thursday" }, time: "08:00–13:00", room: "C3-405", scheduleUrl: "" }
+    "1": { label: "SEC 1", day: { th: "พฤหัสบดี", en: "Thursday" }, time: "08:00–13:00", room: "C3-405",
+      scheduleUrl: "https://script.google.com/macros/s/AKfycbwoAa4RiSykoLX0c0w76MIoD3jFxwsJliM-ObBeVxoEDkgIJWU_F_PKoneKj8XXwiUtSw/exec" }
   },
 
   /* ---------- กติกาการส่ง (deliverables.html) · {start} {end} {cpTime} แทนด้วยค่าจากชีต */
@@ -92,7 +93,7 @@ window.ENGSE206 = {
         { t: { th: "ผู้กรอก", en: "Submitted by" }, d: { th: "เลือก “รหัส ชื่อ-นามสกุล” ของตัวเองจากรายชื่อ ไม่ต้องพิมพ์", en: "Choose your own “ID and full name” from the class list. No typing." } },
         { t: { th: "สมาชิกทีม", en: "Team members" }, d: { th: "เลือกสมาชิกทุกคนจากรายชื่อ รวมตัวเอง 3–4 คน", en: "Choose every member from the class list, yourself included (3–4 people)." } },
         { t: { th: "ชื่อทีม (ภาษาอังกฤษ)", en: "Team name (English)" }, d: { th: "ตรงกับชื่อใน repo", en: "Same as in the repository name." } },
-        { t: { th: "GitHub username ของสมาชิก", en: "Members' GitHub usernames" }, d: { th: "ใช้ผูกงานใน repo กับเจ้าของงาน", en: "Used to link work in the repository to its author." } },
+        { t: { th: "GitHub username ที่เปลี่ยน (ถ้ามี)", en: "Changed GitHub usernames (if any)" }, d: { th: "ระบบใช้ username จากแบบลงทะเบียนรายวิชา (ครั้งที่ 1) กรอกเฉพาะคนที่เปลี่ยนหรือยังไม่ได้กรอก", en: "The system uses the usernames from the course registration form (class 1). Fill in only those that changed or were missing." } },
         { t: { th: "ลิงก์ repo ของทีม", en: "Team repository link" }, d: { th: "จากขั้นที่ 3", en: "From step 3." } },
         { t: { th: "เพิ่ม tkeatkaew แล้วหรือยัง", en: "Has tkeatkaew been added?" }, d: { th: "ระบบตรวจการส่งเปิด repo ได้เมื่อเพิ่มแล้วเท่านั้น", en: "The checker can only open the repository once added." } }
       ]
