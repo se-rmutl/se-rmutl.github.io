@@ -78,18 +78,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!m || m.off) return "";
     const mats = X.materials(M.data, m.units.filter((u) => /^W\d\d$/.test(u)));
     const two = m.units.filter((u) => /^W/.test(u)).length > 1;
-    const lab = (x) => esc(T(KIND_LABEL[x.kind])) + (two ? " " + x.unit : "");
-    const read = mats.filter((x) => x.kind !== "lab").map((x, i) => '<a' + (i === 0 ? ' class="main"' : "") + ' href="' + esc(x.href) + '">' + lab(x) + " →</a>").join("");
-    const labs = mats.filter((x) => x.kind === "lab").map((x, i) => '<a' + (i === 0 ? ' class="main"' : "") + ' href="' + esc(x.href) + '">' + lab(x) + " →</a>").join("");
+    const lab = (x) => esc(x.kind === "link" ? T(x.label) : T(KIND_LABEL[x.kind])) + (two ? " " + x.unit : "");
+    /* หมวดของลิงก์: notes slides = อ่านและทบทวน · lab = ปฏิบัติในห้อง · links ตาม g (read lab home guide) */
+    const grp = (x) => (x.kind === "link" ? x.g : x.kind === "lab" ? "lab" : "read");
+    const ext = (h) => (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : "");
+    const list = (g) => mats.filter((x) => grp(x) === g).map((x, i) => '<a' + (i === 0 && g !== "guide" ? ' class="main"' : "") + ' href="' + esc(x.href) + '"' + ext(x.href) + ">" + lab(x) + " →</a>").join("");
+    const read = list("read"), labs = list("lab"), homeL = list("home"), guide = list("guide");
     const nHw = M.items.filter((it) => it.homework && it.assignedSess === s).length;
     const nDue = M.items.filter((it) => it.sess === s).length;
     const home = (nHw ? '<a class="main" href="deliverables.html#after-' + s.id.toLowerCase() + '">' + esc(T("งานหลังเรียน " + nHw + " ชิ้น", nHw + " after-class task" + (nHw > 1 ? "s" : ""))) + " →</a>" : "") +
       (nDue ? '<a href="deliverables.html#g-' + s.id.toLowerCase() + '">' + esc(T("งานที่ผูกกับครั้งนี้ " + nDue + " ชิ้น", nDue + " task" + (nDue > 1 ? "s" : "") + " for this class")) + " →</a>" : "");
     let html = "";
-    if (read) html += '<div class="lgroup"><p>' + esc(T("อ่านและสไลด์", "Read and slides")) + "</p><div>" + read + "</div></div>";
+    if (read) html += '<div class="lgroup"><p>' + esc(T("อ่านและทบทวน", "Read and review")) + "</p><div>" + read + "</div></div>";
     if (labs) html += '<div class="lgroup"><p>' + esc(T("ปฏิบัติในห้อง", "In class")) + "</p><div>" + labs + "</div></div>";
-    if (!read && !labs && !m.exam) html += '<p class="pending">' + esc(T("สไลด์และใบงานขึ้นที่นี่ก่อนคาบ", "Slides and activities appear here before class")) + "</p>";
-    if (home) html += '<div class="lgroup"><p>' + esc(T("งานที่ต้องส่ง", "Deliverables")) + "</p><div>" + home + "</div></div>";
+    if (!read && !labs && !m.exam) html += '<p class="pending">' + esc(T("เอกสาร สไลด์ และใบงานขึ้นที่นี่ก่อนคาบ", "Notes, slides and activities appear here before class")) + "</p>";
+    if (homeL || home) html += '<div class="lgroup"><p>' + esc(T("งานหลังเรียน", "After class")) + "</p><div>" + homeL.replace(' class="main"', "") + home + "</div></div>";
+    if (guide) html += '<div class="lgroup"><p>' + esc(T("คู่มือ", "Guides")) + "</p><div>" + guide + "</div></div>";
     return html;
   }
 
