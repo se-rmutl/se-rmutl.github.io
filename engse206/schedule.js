@@ -296,6 +296,10 @@
       const m = M[u];
       if (!m || (data && !matOpen(data, u))) return;
       ["notes", "slides", "lab"].forEach((k) => { const h = safeLink(String(m[k] || "").replace(/^\.\//, "")); if (h) out.push({ unit: u, kind: k, href: h }); });
+      (m.links || []).forEach((l) => {
+        const h = safeLink(String(l.href || "").replace(/^\.\//, ""));
+        if (h && /^(read|lab|home|guide)$/.test(l.g)) out.push({ unit: u, kind: "link", g: l.g, label: l.label || {}, href: h });
+      });
     });
     return out;
   }
