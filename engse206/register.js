@@ -1,7 +1,7 @@
 /*
  * ENGSE206 · หน้าลงทะเบียนทีม (register.html) · ปรับจาก engse207/register.html
  * เนื้อหาจาก data.js (register) · สถานะเปิดรับจากช่อง "รับลงทะเบียนทีมใหม่" (regOpen) ในชีต ผ่านเว็บแอป
- * ลิงก์แบบลงทะเบียนทีมไม่แสดงบนหน้านี้ เพราะฟอร์มมีรายชื่อนักศึกษาให้เลือก (ส่งทางอีเมลมหาวิทยาลัยแทน)
+ * ลิงก์แบบลงทะเบียนทีมไม่แสดงบนหน้านี้ เพราะฟอร์มมีรายชื่อนักศึกษาให้เลือก (ส่งในกลุ่มของชั้นเรียนแทน)
  */
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
@@ -27,12 +27,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const tpl = D.course.template || {}, url = "https://github.com/" + tpl.repo;
     $("tpl-state").innerHTML = '<p class="btn-row">' + (tpl.ready
       ? '<a class="btn main" href="' + esc(url) + '/generate" target="_blank" rel="noopener">' + esc(T("สร้าง repo จากแม่แบบ", "Create a repository from the template")) + ' →</a><a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T("ดูแม่แบบ ", "View template ")) + esc(tpl.repo) + "</a>"
-      : '<span class="btn main" aria-disabled="true">' + esc(T("แม่แบบ repo ทีมเปิดก่อนครั้งที่ 2", "The template opens before class 2")) + "</span>") + "</p>";
+      : '<span class="btn main" aria-disabled="true">' + esc(T("แม่แบบ repo ทีมเปิดราว 22 ธ.ค.", "The template opens around 22 Dec")) + "</span>") + "</p>";
 
     const info = X.secInfo(sec) || {};
-    const state = regOpen === true ? T("เปิดรับแล้ว", "Open now") : regOpen === false ? T("ยังไม่เปิดรับ", "Not open yet") : T("เปิดรับในครั้งที่ 2", "Opens in class 2");
+    const state = regOpen === true ? T("เปิดรับแล้ว", "Open now") : regOpen === false ? T("ไม่รับทีมใหม่ตอนนี้", "Not taking new teams now") : T("เปิดรับ 16–23 ธ.ค.", "Open 16–23 Dec");
     $("form-state").innerHTML = "<h3>" + esc(T("แบบลงทะเบียนทีม ", "Team form · ") + (info.label || "")) + " · " + esc(state) + "</h3><p>" + esc(T(R.form.where)) + "</p>" +
-      "<p>" + esc(T("ตัวแทนทีมกรอกคนเดียว ทำขั้นที่ 3 ให้เสร็จก่อน เพราะต้องใช้ลิงก์ repo · ใช้เวลาประมาณ 10 นาที", "One representative fills it in after step 3, because the repository link is needed. It takes about 10 minutes.")) + "</p>";
+      "<p>" + esc(T("ตัวแทนทีมกรอกคนเดียว ใช้เวลาประมาณ 5 นาที ยังไม่ต้องมี repo · แก้สมาชิกได้ถึง พ. 23 ธ.ค. ด้วยลิงก์ “แก้ไขคำตอบ”", "One representative fills it in. It takes about 5 minutes and no repository is needed yet. Members can be changed until Wed 23 Dec with the “edit response” link.")) + "</p>";
   }
 
   render();

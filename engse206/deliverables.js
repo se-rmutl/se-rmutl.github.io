@@ -16,7 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const kindChip = (it) => '<span class="chip ' + it.kindInfo.cls + '">' + esc(X.kindLabel(it)) + "</span>";
   const weightChip = (it) => (it.weight ? '<span class="chip w">' + it.weight + " " + esc(T("คะแนน", "pts")) + "</span>" : "");
   /** ส่วนที่เป็น path แสดงเป็น code */
-  const where = (s) => esc(s).replace(/((?:docs|individual|templates)\/[^\s,]*|README\.md|tag [\w.\-]+)/g, "<code>$1</code>");
+  /* `โค้ด` ในข้อความแสดงเป็น <code> · นอก backtick ทำ path README และ tag เป็นโค้ดให้เอง */
+  const where = (s) => esc(s).split(/`([^`]+)`/).map((p, i) => i % 2 ? "<code>" + p + "</code>"
+    : p.replace(/((?:docs|individual|templates)\/[^\s,]*|README\.md|tag [\w.\-]+)/g, "<code>$1</code>")).join("");
   const LINK_LABEL = { "register.html": { th: "หน้าลงทะเบียนทีม", en: "Team sign-up page" }, "register.html#repo": { th: "ขั้นตอนสร้าง repo ทีม", en: "How to create the repository" } };
 
   function linkHtml(it) {
@@ -152,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("") + "</ol></article>";
     }).join("");
     const st = (M && M.settings) || {};
-    $("rules-list").innerHTML = (D.rules || []).map((r) => "<li>" + esc(T(r).replace("{start}", st.start || "08:00").replace("{end}", st.end || "13:00").replace(/\{cpTime\}/g, st.cpTime || "23:59")).replace(/(individual\/|\bmain\b)/g, "<code>$1</code>") + "</li>").join("");
+    $("rules-list").innerHTML = (D.rules || []).map((r) => "<li>" + esc(T(r).replace("{start}", st.start || "08:00").replace("{end}", st.end || "13:00").replace(/\{cpTime\}/g, st.cpTime || "23:59")).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/(individual\/|\bmain\b)(?![^<]*<\/code>)/g, "<code>$1</code>") + "</li>").join("");
   }
 
   function openHash(scroll) {
