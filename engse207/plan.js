@@ -78,7 +78,7 @@ window.ENGSE207.plan = {
         { label: "คู่มือคำสั่ง Docker", href: "notes/docker-guide.html", g: "guide" }
       ] },
     T04: { no: "ครั้งที่ 4", week: 4, title: "Layered และ Modular Monolith", clo: [1, 2, 4],
-      topics: ["เปรียบเทียบ Client–Server, Layered และ Modular Monolith", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
+      topics: ["cohesion และ coupling เป็นเกณฑ์เลือกแบบ: แผนที่ความรู้ และผลกระทบของการเปลี่ยน", "เปรียบเทียบ Client–Server, Layered และ Modular Monolith", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
       lab: "ดูผู้สอน refactor หนึ่ง flow แล้วแยก route/service/repository ใน flow ใกล้เคียง ตรวจว่าพฤติกรรมเดิมยังผ่าน เทียบ diff และผลของการเปลี่ยน business rule",
       self: "อ่านโครงสร้างก่อน–หลัง 1 ชม. · ปรับ flow พร้อม regression check 3 ชม. · สรุปข้อแลกเปลี่ยน 1 ชม.",
       evidence: "รุ่นแบ่งโมดูลและผลตรวจใน ARCH-04 · เหตุผลหนึ่งย่อหน้าสำหรับ ARCH-03",

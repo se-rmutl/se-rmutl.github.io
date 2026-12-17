@@ -196,7 +196,7 @@
   });
   items.L02.links = [{ label: "ใบงาน T02 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t02-worksheet.html#h" }, TPL_LINK("lab-note.md")];
   items.L03.links = [{ label: "ใบงาน T03 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t03-worksheet.html#h" }, TPL_LINK("lab-note.md")];
-  items.L04.links = [{ label: "ใบงาน T04 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t04-worksheet.html#f" }, { label: "เอกสารครั้งที่ 4 ข้อ 5.3", href: "notes/t04.html#s5-3" }];
+  items.L04.links = [{ label: "ใบงาน T04 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t04-worksheet.html#f" }, { label: "เอกสารครั้งที่ 4 ข้อ 6.3", href: "notes/t04.html#s6-3" }];
   /* ใบงาน T02–T04 มีปุ่มสร้างบันทึกแล็บให้แล้ว · ภาคนี้ L02 ส่งก่อน T04 · L03 และ L04 ส่งก่อน T05 */
   items.L02.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T02 แล้ววางใน docs/labs/t02.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
   items.L03.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T03 แล้ววางใน docs/labs/t03.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
