@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGSE207 ครั้งที่ 4 เอกสารประกอบการเรียน · Layered และ Modular Monolith</title>
+<meta name="description" content="เอกสารประกอบการเรียน ENGSE207 ครั้งที่ 4: จากตัวเลข QS-1 ของ v1 สู่การแยกชั้น สถาปัตยกรรมแบบชั้น route service repository ทิศทางการพึ่งพา layer กับ tier Modular Monolith การปรับโครงสร้างทีละส่วน การตรวจถดถอย และการวัดซ้ำ">
+<link rel="canonical" href="https://se-rmutl.github.io/engse207/notes/t04.html">
+<link rel="icon" href="../../assets/se-logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<script src="../plan.js?v=5" defer></script>
+<style>
+:root{--night:#101b2e;--navy:#13294b;--blue:#2459a6;--blue-soft:#e5edfa;--teal:#0f7f70;--teal-soft:#def3ef;--violet:#6a45c4;--violet-soft:#efe9fb;
+--or:#c95f1f;--or-soft:#fcece1;--gold:#9a6400;--gold-soft:#fbf1dc;--ok:#1f6b33;--ok-soft:#e3f1e6;--bad:#b3261e;--bad-soft:#fdecea;
+--ink:#16233a;--muted:#5a6880;--rule:#d7e0ec;--tint:#f3f6fb;--paper:#fff;--p1:#2f6fe4;--p2:#7a4fd6;--p3:#0f8f7d;--p4:#d0662b;
+--head:"IBM Plex Sans Thai","Sarabun",system-ui,sans-serif;--body:"Sarabun","IBM Plex Sans Thai",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eef2f7;color:var(--ink);font:400 18px/1.75 var(--body);-webkit-text-size-adjust:100%}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,li.rv:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--rule);backdrop-filter:blur(6px);font-family:var(--head);font-size:.9rem}
+.bar a.back{color:var(--navy);font-weight:600;text-decoration:none}
+.bar .sp{flex:1}
+.bar button,.bar a.pdf{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);font:600 .86rem var(--head);cursor:pointer;text-decoration:none}
+.bar button.pri{background:var(--navy);color:#fff}
+.doc{max-width:880px;margin:24px auto 64px;padding:44px 56px;background:#fff;border:1px solid var(--rule);border-radius:18px}
+.kick{margin:0;color:var(--or);font:700 .82rem var(--head);letter-spacing:.08em}
+h1{margin:6px 0 4px;font:700 2.05rem/1.3 var(--head);color:var(--navy);letter-spacing:-.01em}
+.meta{margin:0 0 18px;color:var(--muted);font:500 .9rem var(--head)}
+h2{margin:46px 0 10px;padding-top:8px;font:700 1.55rem/1.35 var(--head);color:var(--navy);border-top:3px solid var(--navy);scroll-margin-top:70px}
+h2 .no{color:var(--or);margin-right:8px}
+h3{margin:30px 0 6px;font:700 1.18rem/1.45 var(--head);color:var(--navy);scroll-margin-top:70px}
+h4{margin:18px 0 4px;font:700 1rem var(--head);color:var(--ink)}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:24px}
+li{margin:3px 0}
+code{font:500 .84em var(--mono);background:var(--tint);border:1px solid #e3e9f2;border-radius:5px;padding:0 5px;overflow-wrap:anywhere}
+b,strong{font-weight:700;color:var(--navy)}
+.en{color:var(--muted);font-size:.92em}
+.box{margin:16px 0;padding:14px 18px;border-radius:12px;border:1px solid var(--rule);background:var(--tint)}
+.box>:last-child{margin-bottom:0}
+.box .lb{display:block;margin-bottom:4px;font:700 .8rem var(--head);letter-spacing:.04em}
+.ex{background:var(--blue-soft);border-color:#c8d7f0}.ex .lb{color:var(--blue)}
+.key{background:var(--or-soft);border-color:#f0c9b1}.key .lb{color:var(--or)}
+.warn{background:var(--gold-soft);border-color:#ebd29c}.warn .lb{color:var(--gold)}
+.proj{background:var(--teal-soft);border-color:#b5ddd5}.proj .lb{color:var(--teal)}
+.mock{background:#fff;border:1.5px dashed #b9c6d8}.mock .lb{color:var(--violet)}
+table.tb{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:.92rem;line-height:1.55}
+.tb th,.tb td{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+.tb th{background:var(--tint);font:700 .84rem var(--head);color:var(--navy)}
+.tb td.k{font-weight:700;color:var(--navy);white-space:nowrap}
+.tb td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb tr.ph td{background:#f7f9fc;font:700 .84rem var(--head);color:var(--navy)}
+.tb tr.ex td{background:var(--bad-soft)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:0 8px;border-radius:999px;font:600 .76rem/1.7 var(--head);white-space:nowrap}
+.pl-in{background:var(--blue-soft);color:var(--blue)}.pl-home{background:var(--or-soft);color:var(--or)}.pl-team{background:var(--teal-soft);color:var(--teal)}.pl-ind{background:var(--violet-soft);color:var(--violet)}
+figure{margin:20px 0;padding:0}
+figure>svg{display:block;width:100%;max-width:100%;height:auto;margin:0 auto}
+figcaption{margin-top:6px;color:var(--muted);font:500 .84rem var(--head);text-align:center}
+/* เลขรูปและตาราง */
+figcaption b,.tcap b{color:var(--ink);font-weight:700}
+.tcap{margin:20px 0 0;color:var(--muted);font:500 .84rem/1.6 var(--head)}
+.tcap+.tw table.tb{margin-top:6px}
+a.cite{text-decoration:none;white-space:nowrap}
+ol.refs{list-style:none;padding-left:0}
+ol.refs li{position:relative;padding-left:2.6em}
+ol.refs li>.rn{position:absolute;left:0;font-weight:600}
+ul.more li{margin:6px 0;font-size:.92rem}
+@media print{.tcap{break-after:avoid}a.cite{color:var(--ink)}}
+.outcomes{counter-reset:o;list-style:none;padding:0}
+.outcomes li{counter-increment:o;position:relative;padding:6px 0 6px 40px}
+.outcomes li::before{content:counter(o);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 .85rem var(--head)}
+.toc{margin:14px 0 6px;padding:12px 18px;border:1px dashed #b9c6d8;border-radius:12px;font-family:var(--head);font-size:.9rem}
+.toc ol{margin:4px 0 0;padding-left:20px}.toc a{text-decoration:none}
+.media{margin:16px 0 4px;display:grid;gap:8px}
+.media .g{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:baseline;font-family:var(--head);font-size:.9rem}
+.media .g b{color:var(--or);font-size:.82rem}
+.media .g span{display:flex;flex-wrap:wrap;gap:2px 14px}.media .g span a{white-space:nowrap}
+.qa{margin:16px 0;padding:14px 18px;border:2px solid var(--navy);border-radius:14px}
+.qa .lb{display:block;margin-bottom:6px;color:var(--navy);font:700 .86rem var(--head)}
+.qa ol{margin:0;padding-left:22px}
+.qa li{margin:8px 0}
+.qa .ans{display:block;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--ok-soft);color:#174d27;font-size:.95em}
+.qa li.rv{cursor:pointer}
+.qa .rq{display:inline-block;margin-left:6px;padding:0 8px;border:1px dashed #9fb3c8;border-radius:999px;color:var(--muted);font:600 .78rem var(--head)}
+@media screen{.qa li.rv:not(.open) .ans{display:none}.qa li.rv.open .rq{display:none}}
+pre.code{margin:6px 0 14px;padding:12px 14px;border-radius:10px;background:var(--night);color:#eef2f8;font:500 .8rem/1.6 var(--mono);overflow-x:auto;white-space:pre}
+pre.code .c{color:#9fb0c8}
+.file{display:flex;gap:10px;align-items:baseline;margin:14px 0 0;font:600 .84rem var(--head)}
+.file code{background:none;border:0;padding:0;color:var(--navy);font-weight:600}
+.file span{color:var(--muted);font-weight:500}
+.gl td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.refs li{margin:6px 0;font-size:.92rem}
+.foot{margin-top:40px;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font:500 .82rem var(--head)}
+@media (max-width:720px){.tb.wide{min-width:620px;font-size:.86rem}body{font-size:17px}.doc{margin:0;padding:24px 18px;border-radius:0;border:0}h1{font-size:1.6rem}h2{font-size:1.3rem}.media .g{grid-template-columns:1fr;gap:2px}.bar .t{display:none}}
+@page{size:A4;margin:16mm 15mm 18mm}
+@media print{body{background:#fff;font-size:11.5pt;line-height:1.6}.bar{display:none}.doc{margin:0;padding:0;border:0;max-width:none}
+h2{break-after:avoid;margin-top:26px}h3,h4{break-after:avoid}.box,figure,tr,.qa li{break-inside:avoid}pre.code{break-inside:avoid;white-space:pre-wrap}.qa .rq{display:none}
+a{color:var(--ink);text-decoration:none}.toc{break-inside:avoid}.media a{color:var(--blue)}}
+/* แผนภาพ: ตั้ง font/size/fill ที่ .fig แล้วให้คลาสย่อยปรับ */
+.fig{font-family:var(--body);font-size:15px;fill:var(--ink)}
+.fig .t-b{font-family:var(--head);font-weight:600;font-size:16px}
+.fig .t-c{font-family:var(--head);font-weight:600;font-size:14px}
+.fig .t-h{font-family:var(--head);font-weight:700;font-size:19px;fill:var(--navy)}
+.fig .t-s{font-family:var(--head);font-size:13px;fill:var(--muted)}
+.fig .t-x{font-family:var(--head);font-size:12px;fill:var(--muted)}
+.fig .t-m{font-family:var(--mono);font-size:12px;fill:var(--navy)}
+.fig .t-w{fill:#fff;font-family:var(--head);font-weight:600;font-size:15px}
+.fig .t-ws{fill:#d6e0ef;font-family:var(--head);font-size:13px}
+.fig .t-o{font-family:var(--head);font-weight:700;font-size:13px;fill:var(--or)}
+.fig .t-r{font-family:var(--head);font-weight:700;font-size:13px;fill:var(--bad)}
+.fig .n{fill:#fff;stroke:var(--rule);stroke-width:1.5}
+.fig .nb{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.8}
+.fig .nt{fill:var(--teal-soft);stroke:var(--teal);stroke-width:1.8}
+.fig .nv{fill:var(--violet-soft);stroke:var(--violet);stroke-width:1.8}
+.fig .no{fill:var(--or-soft);stroke:var(--or);stroke-width:1.6}
+.fig .nn{fill:var(--navy);stroke:none}
+.fig .nk{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.8}
+.fig .zone{fill:#f7f9fc;stroke:#a9b8cc;stroke-width:1.5;stroke-dasharray:7 6}
+.fig .e{stroke:var(--navy);stroke-width:2;fill:none}
+.fig .em{stroke:var(--muted);stroke-width:1.8;fill:none}
+.fig .eb{stroke:var(--blue);stroke-width:2.2;fill:none}
+.fig .et{stroke:var(--teal);stroke-width:2.2;fill:none}
+.fig .eo{stroke:var(--or);stroke-width:2.2;fill:none}
+.fig .er{stroke:var(--bad);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:7 6}
+.fig .life{stroke:#b9c6d8;stroke-width:1.5;stroke-dasharray:4 5}
+.fig .axis{stroke:#c9d4e3;stroke-width:3}
+/* ฉบับ 1.7 · แนวตำรา (แบบเดียวกับ T01 ฉบับ 1.4) */
+.toc ol{list-style:none;padding-left:0}.toc>ol>li{margin:7px 0}.toc .tk{color:var(--or);font-weight:700}
+.toc .sub{display:block;padding-left:5.4em;font-size:.86rem;line-height:1.65}.toc .sub a{color:var(--muted)}
+.tn{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--tint);border:1px solid var(--rule);color:var(--muted);font:600 .74rem/1.7 var(--head);white-space:nowrap}
+.lead{margin:8px 0 20px;padding:2px 0 2px 16px;border-left:4px solid var(--or);color:#2a3850}
+.def{margin:18px 0;padding:14px 18px;border:1px solid #c8d7f0;border-left:5px solid var(--blue);border-radius:10px;background:#f7faff}
+.def .lb{display:block;margin-bottom:4px;font:700 .8rem var(--head);color:var(--blue);letter-spacing:.04em}.def p{margin:0}
+h3[id$="-q"]{margin-top:34px;padding-top:10px;border-top:1px dashed var(--rule)}
+.fig .t-g{font-family:var(--head);font-weight:700;font-size:13px;fill:var(--ok)}
+.fig .nr{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.6}
+.fig .ngold{fill:var(--gold-soft);stroke:var(--gold);stroke-width:1.6}
+.fig .ndash{fill:#fff;stroke:#9fb0c8;stroke-width:1.4;stroke-dasharray:4 4}
+.fig .eg{stroke:var(--ok);stroke-width:2.2;fill:none}
+@media (max-width:720px){.toc .sub{padding-left:1em}}
+@media print{.def{break-inside:avoid}h2{break-before:page}h2#intro{break-before:auto}.toc{break-inside:auto}.toc .sub{font-size:.8rem;line-height:1.5}}
+#tab-2-1+.tw td.k{white-space:normal}
+@media print{p.file,.tcap{break-after:avoid}}
+code,pre,pre.code,.fig .t-m,.fig text{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.tcap{break-after:avoid}
+#tab-3-2+.tw tr:first-child{break-after:avoid}
+@media print{.tw{overflow:visible}.tb tr:first-child{break-after:avoid}.qa .lb{break-after:avoid}.qa li{break-inside:avoid}.foot{break-before:avoid}}
+</style>
+</head>
+<body data-session="T04">
+<div class="bar"><a class="back" href="../index.html#t04">← ENGSE207</a><span class="t">ครั้งที่ 4 · เอกสารประกอบการเรียน</span><span class="sp"></span><a class="pdf" href="pdf/ENGSE207-notes-04.pdf">PDF</a><button class="pri" id="print" type="button">พิมพ์ / บันทึกเป็น PDF</button></div>
+<main class="doc">
+<p class="kick">ENGSE207 · ครั้งที่ 4 · เอกสารประกอบการเรียน</p>
+<h1>Layered และ Modular Monolith</h1>
+<p class="meta">อ่านประมาณ 80 นาที · CLO1, CLO2, CLO4 · <b>อ่านก่อนเข้าเรียน</b> · ฉบับ 1.1 (17 ธ.ค. 2569)</p>
+<div class="media" id="media"></div>
+<nav class="toc" aria-label="สารบัญ"><b>สารบัญ</b><ol>
+<li><a href="#intro">บทนำ ครั้งนี้อยู่ตรงไหนของภาค</a></li>
+<li><a href="#p1"><span class="tk">เรื่องที่ 1</span> จากตัวเลขของ v1 สู่การแยกชั้น</a><span class="sub"><a href="#s1-1">1.1 สามเรื่องปนอยู่ใน route เดียว</a><br><a href="#s1-2">1.2 แต่ละเรื่องเปลี่ยนด้วยเหตุผลต่างกัน</a><br><a href="#s1-3">1.3 ทางเลือกก่อนเปลี่ยนรุ่น</a></span></li>
+<li><a href="#p2"><span class="tk">เรื่องที่ 2</span> Layered: ชั้นและทิศทางการพึ่งพา</a><span class="sub"><a href="#s2-1">2.1 สถาปัตยกรรมแบบชั้น</a><br><a href="#s2-2">2.2 หน้าที่ของแต่ละชั้น</a><br><a href="#s2-3">2.3 ทิศทางการพึ่งพา</a><br><a href="#s2-4">2.4 ช่องที่ชั้นคุยกัน และการแปลงข้อผิดพลาด</a><br><a href="#s2-5">2.5 ตามคำขอ “สร้างงาน” ผ่านสามชั้น</a></span></li>
+<li><a href="#p3"><span class="tk">เรื่องที่ 3</span> layer กับ tier และ Modular Monolith</a><span class="sub"><a href="#s3-1">3.1 layer คือขอบเขตในโค้ด tier คือการแยกการติดตั้ง</a><br><a href="#s3-2">3.2 Modular Monolith: แบ่งตามความสามารถของระบบ</a><br><a href="#s3-3">3.3 เทียบสามแบบ</a><br><a href="#s3-4">3.4 บัตรประจำรุ่นของ v2</a></span></li>
+<li><a href="#p4"><span class="tk">เรื่องที่ 4</span> ย้ายโครงสร้างอย่างปลอดภัย และวัดซ้ำ</a><span class="sub"><a href="#s4-1">4.1 การปรับโครงสร้างคือเปลี่ยนที่อยู่ ไม่เปลี่ยนพฤติกรรม</a><br><a href="#s4-2">4.2 การตรวจถดถอยด้วยชุดตรวจเดิม</a><br><a href="#s4-3">4.3 ย้ายหนึ่ง route ทีละขั้น</a><br><a href="#s4-4">4.4 วัดซ้ำ และสิ่งที่ต้องแลก</a><br><a href="#s4-5">4.5 เขียนเหตุผลของ v2 หนึ่งย่อหน้า</a></span></li>
+<li><a href="#p5"><span class="tk">เรื่องที่ 5</span> งานก่อนคาบ ในคาบ และหลังเรียน</a><span class="sub"><a href="#s5-1">5.1 ก่อนคาบ</a><br><a href="#s5-2">5.2 ในคาบ T04</a><br><a href="#s5-3">5.3 หลังเรียน</a></span></li>
+<li><a href="#sum">สรุป สิ่งที่ได้จากครั้งที่ 4</a></li>
+</ol></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="a-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#13294b"/></marker>
+<marker id="a-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6880"/></marker>
+<marker id="a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2459a6"/></marker>
+<marker id="a-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f7f70"/></marker>
+<marker id="a-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c95f1f"/></marker>
+<marker id="a-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+</defs></svg>
+<h2 id="intro"><span class="no">บทนำ</span>ครั้งนี้อยู่ตรงไหนของภาค</h2>
+<p>ครั้งที่ 2 นับได้ว่าเมื่อกฎชื่องานเปลี่ยน v1 ต้องแก้โค้ดสองที่ เพราะกฎนี้เขียนซ้ำไว้ทั้งตอนสร้างงานและตอนแก้ชื่องาน ครั้งที่ 3 นำตัวเลขนี้มาเขียนเป็น QS-1 ใน ARCH-01 ซึ่งถามว่าเมื่อหัวหน้าทีมขอเปลี่ยนกฎของงาน ทีมต้องแก้โค้ดกี่ที่ และตั้งเกณฑ์ เช่น แก้ที่เดียว ตัวเลขนี้อยู่ในบัตร v1 ช่องที่ 7 และเป็นหลักฐานที่ผลักให้ย้ายรุ่น ตามขั้นที่สองของการย้ายรุ่นใน<a href="t01.html#fig-1-7">รูปที่ 1.7</a> ของครั้งที่ 1</p>
+<p>ครั้งที่ 4 ทำขั้นที่เหลือของการย้ายรุ่นสำหรับปัญหานี้ คือเทียบทางเลือก นำรุ่นใหม่ไปใช้แล้ววัดซ้ำ และยอมรับต้นทุนของรุ่นใหม่ รุ่นใหม่ของครั้งนี้คือ v2 ซึ่งจัดโค้ดภายในเป็นชั้น (Layered) และแบ่งเป็นโมดูล (Modular Monolith) แต่ยังรันเป็นโปรแกรมเดียวเหมือน v1 คำถามของครั้งนี้จึงมีสองข้อ ข้อแรกคือการแบ่งโค้ดแบบนี้แก้ปัญหาของ QS-1 ได้จริงหรือไม่ ข้อที่สองคือการแบ่งนี้ไม่ได้แก้อะไร</p>
+<p>เอกสารนี้เรียงเรื่องตามลำดับที่ทีมเปลี่ยนรุ่น เริ่มจากอ่านปัญหาของ v1 และเทียบทางเลือก จากนั้นเรียนรู้ชั้นและกติกาของชั้น แยกให้ออกว่าการแบ่งชั้นต่างจากการแยกการติดตั้งอย่างไร แล้วจบที่วิธีย้ายโค้ดโดยพฤติกรรมไม่เปลี่ยน และการวัดซ้ำ เรื่องที่ 2 และ 4 ตรงกับส่วน B ถึง D ของแล็บ ทุกเรื่องจบด้วยสรุปและคำถามท้ายเรื่อง ให้ตอบเองก่อนเปิดดูแนวคำตอบ</p>
+<h3>สิ่งที่ใช้ต่อจากครั้งก่อน</h3>
+<p>ตารางที่ 4.1 บอกว่าความรู้ที่ใช้ในครั้งนี้อยู่ที่ใดในเอกสารสามครั้งก่อน เรื่องใดยังไม่แน่ใจ ให้กลับไปอ่านหัวข้อนั้นก่อน</p>
+<p class="tcap" id="tab-4-1"><b>ตารางที่ 4.1</b> สิ่งที่ได้จากครั้งก่อนและนำมาใช้ในครั้งนี้</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-1">
+<tr><th>สิ่งที่ได้แล้ว</th><th>อยู่ที่</th><th>ครั้งนี้ใช้ต่อ</th></tr>
+<tr><td class="k">cohesion และ coupling</td><td>ครั้งที่ 1 <a href="t01.html#s4-2">ข้อ 4.2</a> ถึง <a href="t01.html#s4-4">4.4</a></td><td>เหตุผลของการแบ่งชั้นในเรื่องที่ 1 และกติกาข้ามโมดูลในเรื่องที่ 3</td></tr>
+<tr><td class="k">route, service และ repository ในคำขอสร้างงาน</td><td>ครั้งที่ 1 <a href="t01.html#s6-2">ข้อ 6.2</a></td><td>อ่านเต็ม ๆ ในเรื่องที่ 2</td></tr>
+<tr><td class="k">ขั้นตอนการย้ายรุ่นห้าขั้น และบัตรประจำรุ่น</td><td>ครั้งที่ 1 <a href="t01.html#s5-2">ข้อ 5.2</a> และ <a href="t01.html#s5-4">ข้อ 5.4</a></td><td>ครั้งนี้ทำขั้นที่สามถึงห้า และเขียนบัตร v2</td></tr>
+<tr><td class="k">แยกเรื่องที่เปลี่ยนด้วยเหตุผลต่างกัน</td><td>ครั้งที่ 2 <a href="t02.html#s1-2">ข้อ 1.2</a></td><td>อ่านสามเรื่องที่ปนกันใน route ของ v1</td></tr>
+<tr><td class="k">จุดอ่อนของ v1 และ route ที่ทำสามเรื่องในที่เดียว</td><td>ครั้งที่ 2 <a href="t02.html#s2-4">ข้อ 2.4</a> และ <a href="t02.html#s3-5">ข้อ 3.5</a></td><td>จุดตั้งต้นของเรื่องที่ 1</td></tr>
+<tr><td class="k">QS-1 ใน ARCH-01 และตัวเลขฐาน</td><td>ครั้งที่ 3 <a href="t03.html#s5-3">ข้อ 5.3</a></td><td>เกณฑ์ที่ใช้วัดซ้ำในเรื่องที่ 4</td></tr>
+<tr><td class="k">ตัวเลขแต่ละตัวโยงกับคุณสมบัติของโครงสร้าง</td><td>ครั้งที่ 3 <a href="t03.html#tab-3-16">ตารางที่ 3.16</a></td><td>ทำนายว่าตัวเลขใดเปลี่ยนใน v2 ในเรื่องที่ 3</td></tr>
+<tr><td class="k">ตรวจซ้ำด้วยกรณีที่ต่างจากเดิม</td><td>ครั้งที่ 3 <a href="t03.html#s4-5">ข้อ 4.5</a></td><td>การตรวจถดถอยในเรื่องที่ 4</td></tr>
+</table></div>
+<h3>หลังอ่านแล้วคุณจะทำได้</h3>
+<ol class="outcomes">
+<li>อธิบายได้ว่าทำไมกฎข้อเดียวใน v1 ต้องแก้หลายที่ เสนอทางเลือกอย่างน้อยสองทาง และเทียบด้วย QS-1 กับต้นทุน <span class="tn">เรื่องที่ 1 · CLO1 CLO2</span></li>
+<li>บอกหน้าที่ของชั้น route, service และ repository ตรวจทิศทางการพึ่งพาจากโค้ด และตามคำขอหนึ่งเส้นผ่านทั้งสามชั้น <span class="tn">เรื่องที่ 2 · CLO4</span></li>
+<li>แยกการแบ่งชั้นในโค้ดออกจากการแยกการติดตั้ง บอกได้ว่าตัวเลขใดจากครั้งที่ 3 จะเปลี่ยนหรือไม่เปลี่ยนใน v2 และเทียบ Monolith, Layered กับ Client–Server ได้ <span class="tn">เรื่องที่ 3 · CLO1 CLO2</span></li>
+<li>ย้ายโค้ดทีละส่วนโดยพฤติกรรมไม่เปลี่ยน ยืนยันด้วยชุดตรวจ วัด QS-1 ซ้ำด้วยวิธีเดิม และเขียนเหตุผลของ v2 หนึ่งย่อหน้า <span class="tn">เรื่องที่ 4 · CLO2 CLO4</span></li>
+</ol>
+<h2 id="p1"><span class="no">เรื่องที่ 1</span>จากตัวเลขของ v1 สู่การแยกชั้น</h2>
+<p class="lead">ครั้งที่ 3 จบด้วยตัวเลขที่บอกว่า v1 ยังไม่ผ่านเกณฑ์ของ QS-1 เรื่องนี้ย้อนไปดูว่าตัวเลขนั้นเกิดจากโครงสร้างส่วนใด และก่อนจะเปลี่ยนอะไร ทีมมีทางเลือกใดบ้าง คำถามนำของเรื่องนี้คือ ทำไมกฎข้อเดียวต้องแก้สองที่ และทางเลือกใดแก้ปัญหานี้ได้คุ้มที่สุด</p>
+<h3 id="s1-1">1.1 สามเรื่องปนอยู่ใน route เดียว</h3>
+<p>ครั้งที่ 2 อ่าน route สร้างงานของ v1 แล้วพบว่าในฟังก์ชันเดียวมีงานสามเรื่อง เรื่องแรกคือการรับคำขอ ได้แก่ อ่านค่าจาก <code>req.body</code> แล้วตอบด้วย status code เรื่องที่สองคือกฎของงาน เช่น ชื่องานต้องไม่ว่างและยาว 3 ถึง 120 ตัวอักษร เรื่องที่สามคือการเก็บข้อมูล ได้แก่ คำสั่ง SQL ที่เพิ่มแถวลงตาราง <code>tasks</code> route แก้ชื่องานก็มีสามเรื่องเหมือนกัน และกฎชื่องานถูกเขียนไว้ในทั้งสอง route</p>
+<p>รูปที่ 4.1 ระบายสีสามเรื่องนี้ลงบนสอง route ของ v1 สิ่งที่เห็นคือกฎชื่องานไม่มีที่อยู่ของตัวเอง มันอาศัยอยู่ในทุก route ที่ต้องใช้ เมื่อกฎเปลี่ยน ผู้แก้ต้องรู้เองว่ากฎข้อนี้ถูกเขียนไว้ที่ใดบ้าง ถ้าลืมไปหนึ่งที่ ระบบจะยอมรับชื่องานที่ผิดกฎผ่านทางที่ลืม ซึ่งเป็นปัญหาแบบที่ตรวจด้วยกรณีเดิมไม่เจอ ตามที่เห็นในครั้งที่ 3</p>
+<figure id="fig-4-1">
+<svg class="fig" viewBox="0 0 760 268" role="img" aria-label="สอง route ของ v1 ใน server.js คือ POST /api/tasks และ PATCH /api/tasks/:id แต่ละ route มีสามแถบ คือรับคำขอ กฎชื่องาน และ SQL แถบกฎชื่องานของทั้งสอง route ถูกชี้ว่าเป็นกฎเดียวกันที่เขียนซ้ำ">
+<text x="20" y="24" class="t-h">server.js ของ v1</text>
+<rect x="20" y="40" width="330" height="200" rx="10" class="n"/>
+<text x="36" y="66" class="t-m">app.post("/api/tasks", …)</text>
+<rect x="36" y="80" width="298" height="40" rx="6" class="nb"/><text x="50" y="105" class="t-c">รับคำขอ: อ่าน req.body</text>
+<rect x="36" y="128" width="298" height="40" rx="6" class="no"/><text x="50" y="153" class="t-c">กฎ: ชื่อยาว 3–120 ตัวอักษร</text>
+<rect x="36" y="176" width="298" height="40" rx="6" class="nt"/><text x="50" y="201" class="t-c">ข้อมูล: INSERT INTO tasks</text>
+<rect x="410" y="40" width="330" height="200" rx="10" class="n"/>
+<text x="426" y="66" class="t-m">app.patch("/api/tasks/:id", …)</text>
+<rect x="426" y="80" width="298" height="40" rx="6" class="nb"/><text x="440" y="105" class="t-c">รับคำขอ: อ่าน req.params, req.body</text>
+<rect x="426" y="128" width="298" height="40" rx="6" class="no"/><text x="440" y="153" class="t-c">กฎ: ชื่อยาว 3–120 ตัวอักษร</text>
+<rect x="426" y="176" width="298" height="40" rx="6" class="nt"/><text x="440" y="201" class="t-c">ข้อมูล: UPDATE tasks</text>
+<path d="M336 148 H422" class="er dash"/>
+<text x="380" y="262" text-anchor="middle" class="t-r">กฎข้อเดียวกันเขียนสองที่ เปลี่ยนกฎต้องแก้ทั้งสองที่</text>
+<path d="M380 252 V152" class="er" marker-end="url(#a-r)"/>
+</svg>
+<figcaption><b>รูปที่ 4.1</b> สอง route ของ v1 แต่ละ route ทำสามเรื่องในฟังก์ชันเดียว กฎชื่องานจึงต้องเขียนซ้ำในทุก route ที่ใช้กฎนั้น</figcaption>
+</figure>
+<h3 id="s1-2">1.2 แต่ละเรื่องเปลี่ยนด้วยเหตุผลต่างกัน</h3>
+<p>ครั้งที่ 2 ข้อ 1.2 วางหลักการแยกเรื่องที่ต้องดูแล (separation of concerns หรือ SoC) ไว้ว่า สิ่งที่เปลี่ยนด้วยเหตุผลต่างกันควรอยู่ต่างที่กัน เมื่อนำหลักนี้มาอ่าน v1 จะเห็นว่าสามเรื่องใน route เปลี่ยนเพราะคนละเหตุ กฎของงานเปลี่ยนเมื่อวิธีทำงานของทีมเปลี่ยน รูปแบบของคำขอเปลี่ยนเมื่อหน้าจอหรือผู้เรียกใช้ API เปลี่ยน ส่วนคำสั่ง SQL เปลี่ยนเมื่อโครงตารางหรือฐานข้อมูลเปลี่ยน</p>
+<p>ตารางที่ 4.2 ไล่การเปลี่ยนแปลงสามแบบกับ v1 ทุกแบบต้องเปิดไฟล์เดียวกัน คือ <code>server.js</code> และต้องอ่านโค้ดของอีกสองเรื่องที่ไม่เกี่ยวด้วย ในภาษาของครั้งที่ 1 แต่ละ route ของ v1 มี cohesion ต่ำ เพราะของในกล่องเดียวกันเกี่ยวกับคนละเรื่อง และกฎของงานกระจายอยู่หลายกล่อง ซึ่งทำให้การเปลี่ยนกฎหนึ่งข้อแตะหลายที่</p>
+<p class="tcap" id="tab-4-2"><b>ตารางที่ 4.2</b> การเปลี่ยนแปลงสามแบบ และส่วนที่ต้องแตะใน v1</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-2">
+<tr><th>การเปลี่ยนแปลง</th><th>เหตุของการเปลี่ยน</th><th>ส่วนที่ต้องแตะใน v1</th></tr>
+<tr><td class="k">กฎชื่องานเปลี่ยนจาก 3–120 เป็นค่าอื่น</td><td>วิธีทำงานของทีมเปลี่ยน</td><td>ทุก route ที่รับชื่องาน ใน <code>server.js</code></td></tr>
+<tr><td class="k">เพิ่มช่องวันครบกำหนดในคำขอสร้างงาน</td><td>หน้าจอหรือผู้เรียก API ต้องการข้อมูลใหม่</td><td>route สร้างงาน ทั้งส่วนรับคำขอ กฎ และ SQL</td></tr>
+<tr><td class="k">ย้ายข้อมูลไปตารางใหม่หรือฐานข้อมูลอื่น</td><td>โครงข้อมูลหรือเทคโนโลยีเปลี่ยน</td><td>คำสั่ง SQL ที่กระจายอยู่ในทุก route</td></tr>
+</table></div>
+<h3 id="s1-3">1.3 ทางเลือกก่อนเปลี่ยนรุ่น</h3>
+<p>ขั้นที่สามของการย้ายรุ่นกำหนดให้เทียบทางเลือกอย่างน้อยสองทาง และหนึ่งในนั้นต้องเป็นทางที่ไม่เปลี่ยนโครงสร้าง เพราะการเปลี่ยนโครงสร้างมีต้นทุนเสมอ สำหรับปัญหาของ QS-1 มีทางเลือกที่สมเหตุสมผลอย่างน้อยสามทาง</p>
+<p>ทางแรกคือคง v1 ไว้ แล้วให้ทุกคนรู้ว่ากฎชื่องานอยู่สองที่ ทางนี้ไม่มีต้นทุนวันนี้ แต่ความรู้ว่ากฎอยู่ที่ไหนเก็บไว้ในหัวคน เมื่อมีกฎเพิ่มหรือมีคนใหม่เข้าทีม จำนวนที่ต้องจำก็เพิ่มตาม ทางที่สองคือดึงกฎชื่องานออกมาเป็นฟังก์ชันเดียวใน <code>server.js</code> แล้วให้สอง route เรียกฟังก์ชันนั้น ทางนี้แก้ QS-1 ของกฎข้อนี้ได้ด้วยต้นทุนต่ำ แต่ไม่ได้บอกว่ากฎข้อต่อไปควรอยู่ที่ไหน และ SQL ยังปนอยู่ในทุก route ทางที่สามคือจัดโค้ดทั้งหมดเป็นชั้น ให้กฎของงานทุกข้อมีที่อยู่ในชั้นเดียว และ SQL ทุกคำสั่งมีที่อยู่ในอีกชั้นหนึ่ง</p>
+<p>ตารางที่ 4.3 เทียบสามทางด้วยเกณฑ์เดียวกัน ทางที่สามมีต้นทุนสูงสุดในวันนี้ แต่เป็นทางเดียวที่ให้ที่อยู่กับกฎข้อต่อ ๆ ไป เพราะ brief ของ Task Board ต้องการให้แก้กฎของงานได้โดยไม่ต้องรื้อทั้งระบบ และแล็บของครั้งที่ 6 จะเปลี่ยนกฎการมอบหมายงานอีกข้อหนึ่ง รายวิชานี้จึงเลือกทางที่สามเป็น v2 การเลือกนี้มีเหตุผลจากตัวเลขของ QS-1 และจากกฎที่รู้ว่าจะมาถึง ไม่ได้มาจากความรู้สึกว่าแบบชั้นดีกว่า ทีมจะเขียนเหตุผลนี้เป็นหนึ่งย่อหน้าตามข้อ 4.5 และใช้เป็นฐานของบันทึกการตัดสินใจเชิงสถาปัตยกรรม (Architecture Decision Record หรือ ADR) ใน ARCH-03 ซึ่งเรียนเต็มในครั้งที่ 6</p>
+<p class="tcap" id="tab-4-3"><b>ตารางที่ 4.3</b> ทางเลือกสามทางสำหรับปัญหาของ QS-1</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-3">
+<tr><th>เกณฑ์</th><th>คง v1</th><th>ดึงกฎเป็นฟังก์ชันเดียว</th><th>จัดโค้ดเป็นชั้น (v2)</th></tr>
+<tr><td class="k">จุดที่ต้องแก้เมื่อเปลี่ยนกฎชื่องาน</td><td>สองที่ (วัดได้ในครั้งที่ 2)</td><td>คาดว่าที่เดียว</td><td>คาดว่าที่เดียว (ทีมวัดในแล็บส่วน E)</td></tr>
+<tr><td class="k">กฎข้อใหม่ในอนาคตอยู่ที่ไหน</td><td>แล้วแต่ผู้เขียน</td><td>แล้วแต่ผู้เขียน</td><td>ชั้น service เสมอ</td></tr>
+<tr><td class="k">SQL อยู่ที่ไหน</td><td>ทุก route</td><td>ทุก route</td><td>ชั้น repository</td></tr>
+<tr><td class="k">ต้นทุนวันนี้</td><td>ไม่มี</td><td>ต่ำ</td><td>สูงกว่า ต้องย้ายโค้ดและตรวจว่าพฤติกรรมไม่เปลี่ยน</td></tr>
+<tr><td class="k">สิ่งที่ไม่ได้แก้</td><td>ทุกอย่าง</td><td>การปนกันของ SQL และการรับคำขอ</td><td>ยังเป็นโปรแกรมเดียว (เรื่องที่ 3)</td></tr>
+</table></div>
+<h3 id="s1-q">สรุปเรื่องที่ 1 และคำถามท้ายเรื่อง</h3>
+<p>ตัวเลขของ QS-1 อ่านย้อนกลับได้ถึงโครงสร้างของ v1 คือแต่ละ route ทำสามเรื่องในที่เดียว และกฎของงานไม่มีที่อยู่ของตัวเอง ทั้งสามเรื่องเปลี่ยนด้วยเหตุผลต่างกัน การเปลี่ยนแบบใดก็ตามจึงต้องเปิดไฟล์เดียวกันและอ่านโค้ดที่ไม่เกี่ยว</p>
+<p>ก่อนเปลี่ยนรุ่น ทีมเทียบทางเลือกอย่างน้อยสองทาง รวมทางที่ไม่เปลี่ยนอะไร ทางที่ถูกเลือกเป็น v2 คือจัดโค้ดเป็นชั้น เพราะให้ที่อยู่กับกฎทุกข้อในอนาคต แลกกับต้นทุนการย้ายโค้ดในวันนี้ เรื่องถัดไปอธิบายว่าชั้นเหล่านั้นคืออะไร</p>
+<div class="qa"><span class="lb">คำถามท้ายเรื่อง (ตอบเองก่อน แล้วคลิกดูแนวคำตอบ)</span><ol>
+<li class="rv">ถ้า Task Board จะไม่มีกฎใหม่อีกเลยตลอดอายุของระบบ ทางเลือกใดในตารางที่ 4.3 คุ้มที่สุด<span class="rq">แนวคำตอบ</span><span class="ans">การดึงกฎชื่องานเป็นฟังก์ชันเดียว เพราะแก้ QS-1 ได้ด้วยต้นทุนต่ำ เหตุผลของการจัดโค้ดเป็นชั้นมาจากกฎที่จะเพิ่มขึ้น ถ้าเหตุนั้นไม่มี ต้นทุนของการย้ายทั้งระบบก็ไม่คุ้ม คำตอบนี้แสดงว่าการเลือกแบบขึ้นกับ drivers ไม่ใช่ขึ้นกับว่าแบบใดดีกว่าโดยทั่วไป</span></li>
+<li class="rv">เพื่อนบอกว่า “แยกชั้นแล้วระบบจะเร็วขึ้น” ข้อความนี้ตรงกับเกณฑ์ใดในตารางที่ 4.3 หรือไม่<span class="rq">แนวคำตอบ</span><span class="ans">ไม่ตรง ทางเลือกทั้งสามเทียบกันด้วยจำนวนที่ต้องแก้และที่อยู่ของกฎ ซึ่งเป็นเรื่อง modifiability การแยกชั้นในโปรแกรมเดียวไม่ได้เปลี่ยนวิธีที่คำขอใช้ CPU หรือการติดตั้ง จึงไม่มีเหตุให้เร็วขึ้น เรื่องนี้อธิบายต่อในเรื่องที่ 3</span></li>
+<li class="rv">ในแอปสั่งอาหารของครั้งที่ 1 ค่าส่งถูกคิดซ้ำในสามหน้า ถ้าใช้หลักของตารางที่ 4.2 ค่าส่งเป็นเรื่องชนิดใด และควรอยู่ที่ไหน<span class="rq">แนวคำตอบ</span><span class="ans">ค่าส่งเป็นกฎของธุรกิจ เปลี่ยนเมื่อร้านเปลี่ยนนโยบาย ไม่ได้เปลี่ยนเพราะหน้าจอหรือฐานข้อมูล จึงควรอยู่ในที่เดียวที่รับผิดชอบเรื่องกฎ ตรงกับกล่องคิดราคาในรูปที่ 1.5 (ข) ของครั้งที่ 1 และตรงกับชั้น service ในเรื่องที่ 2</span></li>
+</ol></div>
+<h2 id="p2"><span class="no">เรื่องที่ 2</span>Layered: ชั้นและทิศทางการพึ่งพา</h2>
+<p class="lead">เรื่องที่ 1 เลือกจัดโค้ดเป็นชั้น เรื่องนี้อธิบายว่าชั้นคืออะไร แต่ละชั้นรู้เรื่องอะไร และกติกาใดทำให้ชั้นยังแยกจากกันได้เมื่อโค้ดโตขึ้น คำถามนำของเรื่องนี้คือ แต่ละชั้นรู้เรื่องอะไร และเรียกใครได้บ้าง</p>
+<h3 id="s2-1">2.1 สถาปัตยกรรมแบบชั้น</h3>
+<div class="def"><span class="lb">นิยาม</span><p><b>สถาปัตยกรรมแบบชั้น (layered architecture)</b> คือการจัดโค้ดเป็นชั้นตามหน้าที่ แต่ละชั้นรับผิดชอบเรื่องเดียว และเรียกได้เฉพาะชั้นที่อยู่ถัดลงไป</p></div>
+<p>ข้อยกเว้นเดียวที่ v2 ยอมคือการเรียกในชั้นเดียวกันข้ามโมดูล คือ service ของโมดูลหนึ่งเรียก service ของอีกโมดูลได้ ตามกติกาของ Modular Monolith ในข้อ 3.2 แบบชั้นเป็นแบบที่ใช้กันมากที่สุดแบบหนึ่ง เพราะตรงกับวิธีที่ทีมแบ่งงานตามความถนัด และเริ่มได้จากโปรแกรมเดิมโดยไม่ต้องเปลี่ยนการติดตั้ง <a class="cite" href="#ref-4-1">[1]</a> ระบบเว็บทั่วไปมักแบ่งเป็นสามชั้น คือชั้นที่คุยกับผู้เรียก ชั้นกฎของธุรกิจ และชั้นข้อมูล Fowler เรียกการแบ่งนี้ว่า presentation, domain และ data <a class="cite" href="#ref-4-2">[2]</a> ใน Task Board v2 ทั้งสามชั้นใช้ชื่อตามโฟลเดอร์ของโค้ด คือ <code>routes</code> <code>services</code> และ <code>repositories</code></p>
+<p>รูปที่ 4.2 แสดงชั้นของ v2 จากบนลงล่าง หน้าเว็บในโฟลเดอร์ <code>public</code> ยังเหมือน v1 เว้นแต่ป้ายรุ่นที่มุมขวาบน และยังส่งคำขอ HTTP แบบเดิม สิ่งที่เปลี่ยนอยู่ข้างใต้ คือคำขอที่เคยไปจบในฟังก์ชันเดียวของ <code>server.js</code> ตอนนี้วิ่งผ่านสามชั้น ส่วน <code>server.js</code> เหลือหน้าที่หลักคือประกอบระบบ ได้แก่ ตั้งค่า Express เสิร์ฟหน้าเว็บ เขียน log และผูก route ของแต่ละโมดูลเข้าด้วยกัน ข้อยกเว้นที่ตั้งใจไว้คือ <code>/api/health</code> ซึ่งยังถามฐานข้อมูลตรงจาก <code>server.js</code> เพราะเป็นการตรวจของทั้งระบบ ไม่ใช่งานของโมดูลใด</p>
+<figure id="fig-4-2">
+<svg class="fig" viewBox="0 0 760 330" role="img" aria-label="ชั้นของ Task Board v2 จากบนลงล่าง: หน้าเว็บ public ส่งคำขอ HTTP ไปที่ชั้น routes ซึ่งเรียกชั้น services ซึ่งเรียกชั้น repositories ซึ่งส่ง SQL ไป PostgreSQL ลูกศรชี้ลงทางเดียว ด้านขวาบอกว่าแต่ละชั้นรู้จักอะไร server.js อยู่ด้านซ้ายทำหน้าที่ประกอบระบบ">
+<rect x="140" y="14" width="320" height="44" rx="8" class="n"/><text x="300" y="34" text-anchor="middle" class="t-c">หน้าเว็บ (public/app.js)</text><text x="300" y="50" text-anchor="middle" class="t-x">เหมือน v1</text>
+<rect x="140" y="84" width="320" height="48" rx="8" class="nb"/><text x="300" y="106" text-anchor="middle" class="t-c">routes</text><text x="300" y="123" text-anchor="middle" class="t-m">tasks.routes.js · members.routes.js</text>
+<rect x="140" y="158" width="320" height="48" rx="8" class="no"/><text x="300" y="180" text-anchor="middle" class="t-c">services</text><text x="300" y="197" text-anchor="middle" class="t-m">task.service.js · member.service.js</text>
+<rect x="140" y="232" width="320" height="48" rx="8" class="nt"/><text x="300" y="254" text-anchor="middle" class="t-c">repositories</text><text x="300" y="271" text-anchor="middle" class="t-m">task.repository.js · member.repository.js</text>
+<rect x="210" y="300" width="180" height="26" rx="6" class="nn"/><text x="300" y="318" text-anchor="middle" class="t-w">PostgreSQL</text>
+<path d="M300 60 V80" class="e" marker-end="url(#a-n)"/><path d="M300 134 V154" class="e" marker-end="url(#a-n)"/><path d="M300 208 V228" class="e" marker-end="url(#a-n)"/><path d="M300 282 V296" class="e" marker-end="url(#a-n)"/>
+<text x="310" y="75" class="t-x">HTTP + JSON</text>
+<text x="480" y="104" class="t-b">รู้จัก req, res, status code</text><text x="480" y="122" class="t-x">ไม่มีกฎ ไม่มี SQL</text>
+<text x="480" y="178" class="t-b">รู้จักกฎของงาน</text><text x="480" y="196" class="t-x">ไม่รู้จัก HTTP ไม่มี SQL</text>
+<text x="480" y="252" class="t-b">รู้จัก SQL และตาราง</text><text x="480" y="270" class="t-x">ไม่มีกฎ ไม่รู้จัก HTTP</text>
+<rect x="10" y="84" width="118" height="196" rx="8" class="ndash"/><text x="69" y="170" text-anchor="middle" class="t-c">server.js</text><text x="69" y="190" text-anchor="middle" class="t-x">ประกอบระบบ</text><text x="69" y="206" text-anchor="middle" class="t-x">ผูก routes</text>
+</svg>
+<figcaption><b>รูปที่ 4.2</b> ชั้นของ Task Board v2 คำขอวิ่งลงทางเดียว แต่ละชั้นรู้จักเรื่องเดียว ส่วน <code>server.js</code> เหลือหน้าที่ประกอบระบบ</figcaption>
+</figure>
+<h3 id="s2-2">2.2 หน้าที่ของแต่ละชั้น</h3>
+<p>ชั้น route คือประตูของระบบ มันรู้จักทุกอย่างที่เป็นเรื่องของ HTTP ได้แก่ URL ค่าใน <code>req.params</code> และ <code>req.body</code> และ status code ที่ต้องตอบ แต่มันไม่ตัดสินว่าข้อมูลถูกกฎหรือไม่ มันส่งข้อมูลต่อให้ service แล้วแปลผลที่ได้กลับมาเป็นคำตอบ HTTP</p>
+<p>ชั้น service เป็นที่อยู่ของกฎของงานทุกข้อ เช่น ชื่องานต้องยาวเท่าใด งานแบบใดเริ่มทำได้ งานแบบใดลบไม่ได้ service ไม่รู้ว่าข้อมูลมาจากคำขอ HTTP หรือมาจากที่อื่น และไม่รู้ว่าข้อมูลเก็บในตารางแบบใด เมื่อต้องอ่านหรือเขียนข้อมูล service เรียก repository เมื่อข้อมูลผิดกฎ service โยนข้อผิดพลาดที่บอกชนิดของปัญหา</p>
+<p>ชั้น repository เป็นที่อยู่ของคำสั่ง SQL ทุกคำสั่ง มันรู้จักชื่อตารางและคอลัมน์ รับค่าที่ผ่านกฎแล้ว และคืนข้อมูลเป็น object ธรรมดา repository ไม่ตัดสินว่าข้อมูลถูกกฎหรือไม่ ถ้าวันหนึ่งทีมย้ายข้อมูลไปฐานข้อมูลอื่น ส่วนที่ต้องเขียนใหม่เกือบทั้งหมดจะอยู่ในชั้นนี้ ซึ่งเป็นการทดลองของครั้งที่ 9</p>
+<p>ตารางที่ 4.4 สรุปกติกาของสามชั้น ช่องสุดท้ายบอกสิ่งที่ห้ามทำ ซึ่งเป็นช่องที่ใช้ตรวจโค้ดจริงได้ เพราะการละเมิดกติกาเห็นได้จากโค้ด เช่น มีคำว่า <code>SELECT</code> อยู่ในไฟล์ของ route หรือมี <code>res.status</code> อยู่ในไฟล์ของ service</p>
+<p class="tcap" id="tab-4-4"><b>ตารางที่ 4.4</b> กติกาของสามชั้นใน Task Board v2</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-4">
+<tr><th>ชั้น</th><th>รู้จัก</th><th>เรียกได้</th><th>ห้าม</th></tr>
+<tr><td class="k">routes</td><td>req, res, URL และ status code</td><td>service ของโมดูลตัวเอง</td><td>มีกฎของงาน มี SQL เรียก repository ตรง</td></tr>
+<tr><td class="k">services</td><td>กฎของงาน และชนิดของข้อผิดพลาด</td><td>repository ของโมดูลตัวเอง และ service ของโมดูลอื่น</td><td>รู้จัก req หรือ res ตอบ status code มี SQL</td></tr>
+<tr><td class="k">repositories</td><td>SQL ชื่อตารางและคอลัมน์</td><td>ตัวเชื่อมฐานข้อมูล <code>db.js</code></td><td>มีกฎของงาน เรียก service</td></tr>
+</table></div>
+<h3 id="s2-3">2.3 ทิศทางการพึ่งพา</h3>
+<div class="def"><span class="lb">นิยาม</span><p><b>ทิศทางการพึ่งพา (dependency direction)</b> คือทิศที่ส่วนหนึ่งของโค้ดต้องรู้จักอีกส่วนหนึ่งจึงทำงานได้ ถ้าไฟล์ A <code>require</code> ไฟล์ B แปลว่า A พึ่งพา B</p></div>
+<p>กติกาหลักของแบบชั้นคือการพึ่งพาชี้ลงทางเดียว route พึ่งพา service และ service พึ่งพา repository แต่ไม่มีทางกลับ repository ไม่รู้ว่ามี service อยู่ และ service ไม่รู้ว่ามี route อยู่ ผลของกติกานี้คือชั้นล่างใช้ซ้ำได้ เช่น ในครั้งที่ 5 API ของ v3 จะเรียก service ชุดเดิมได้ทันที เพราะ service ไม่ได้ผูกกับหน้าเว็บหรือกับ Express</p>
+<p>การละเมิดมีสองแบบ แบบแรกคือการข้ามชั้น เช่น route เรียก repository ตรงเพื่อความสะดวก กฎที่ควรถูกตรวจใน service ก็ถูกข้ามไปเงียบ ๆ แบบที่สองคือการย้อนขึ้น เช่น repository เรียก service เมื่อเกิดขึ้น สองชั้นจะพึ่งพากันไปมา และแยกออกจากกันไม่ได้อีก บางระบบยอมให้ข้ามชั้นได้ในบางกรณี ซึ่งเรียกว่าชั้นแบบเปิด <a class="cite" href="#ref-4-1">[1]</a> แต่ Task Board ใช้ชั้นแบบปิดทุกชั้น เพื่อให้กติกาตรวจได้ง่าย</p>
+<p>การตรวจทิศทางการพึ่งพาไม่ต้องเดา เพราะดูได้จากบรรทัด <code>require</code> ที่หัวของทุกไฟล์ นอกจาก <code>express</code> ซึ่งเป็น library ไฟล์ในโฟลเดอร์ <code>routes</code> ควรมี <code>require</code> ชี้ไปที่ <code>services</code> และ <code>errors</code> เท่านั้น ไฟล์ใน <code>repositories</code> ควรชี้ไปที่ <code>db</code> เท่านั้น ถ้าพบบรรทัดที่ชี้ผิดทิศ แปลว่ามีการข้ามชั้นหรือย้อนชั้นเกิดขึ้น</p>
+<pre class="code"><span class="c"># Term 1 · ในโฟลเดอร์ของ v2 · ดูว่าแต่ละชั้น require อะไร</span>
+grep -n "require(" app/src/routes/*.js app/src/services/*.js app/src/repositories/*.js</pre>
+<h3 id="s2-4">2.4 ช่องที่ชั้นคุยกัน และการแปลงข้อผิดพลาด</h3>
+<p>เมื่อชั้นหนึ่งเรียกอีกชั้นหนึ่ง สิ่งที่ผู้เรียกต้องรู้มีเพียงช่องที่ใช้คุยกัน ได้แก่ ชื่อฟังก์ชัน ค่าที่ส่งเข้า ค่าที่ได้กลับ และข้อผิดพลาดที่อาจถูกโยนออกมา ช่องนี้เรียกว่า interface ของชั้น ส่วนวิธีทำงานข้างในเป็นเรื่องของชั้นนั้นเอง ตรงกับหลัก coupling ในครั้งที่ 1 ข้อ 4.3 ที่ว่ากล่องหนึ่งไม่ควรต้องรู้ข้างในของกล่องอื่น</p>
+<p>ข้อผิดพลาดเป็นส่วนที่ต้องคิดให้ดี เพราะ service ไม่รู้จัก HTTP จึงตอบ 400 เองไม่ได้ v2 แก้ด้วยการให้ service โยนข้อผิดพลาดตามชนิดของปัญหา แล้วให้ route เป็นผู้แปลงเป็น status code ตามตารางที่ 4.5 ถ้า service รู้จัก status code เมื่อใด มันจะใช้กับผู้เรียกที่ไม่ใช่ HTTP ไม่ได้อีก</p>
+<p class="tcap" id="tab-4-5"><b>ตารางที่ 4.5</b> ข้อผิดพลาดที่ service โยน และ status code ที่ route ตอบ</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-5">
+<tr><th>ข้อผิดพลาด</th><th>ความหมาย</th><th>route ตอบ</th></tr>
+<tr><td class="k"><code>ValidationError</code></td><td>ข้อมูลผิดกฎของงาน เช่น ชื่องานสั้นเกินไป</td><td>400 พร้อมข้อความของ error</td></tr>
+<tr><td class="k"><code>NotFoundError</code></td><td>ไม่พบสิ่งที่ขอ เช่น ไม่มีงาน id นี้</td><td>404 พร้อมข้อความของ error</td></tr>
+<tr><td class="k">ข้อผิดพลาดอื่นทั้งหมด</td><td>ระบบขัดข้อง เช่น ฐานข้อมูลหยุด หรือ SQL ผิด</td><td>500 “เกิดข้อผิดพลาดในระบบ” และเขียนรายละเอียดลง log</td></tr>
+</table></div>
+<h3 id="s2-5">2.5 ตามคำขอ “สร้างงาน” ผ่านสามชั้น</h3>
+<p>ครั้งที่ 1 ข้อ 6.2 ตามคำขอสร้างงานผ่านไฟล์ชื่อ <code>tasks.routes.js</code> <code>task.service.js</code> และ <code>task.repository.js</code> ซึ่งในตอนนั้นเป็นโค้ดตัวอย่าง ใน v2 ไฟล์เหล่านี้มีอยู่จริงแล้ว รูปที่ 4.3 ไล่คำขอเดียวกันผ่าน v2 ทีละชั้น ทั้งทางที่สำเร็จและทางที่ผิดกฎ</p>
+<p>ทางที่สำเร็จเริ่มจาก route อ่าน <code>req.body</code> แล้วเรียก <code>taskService.createTask</code> service เรียก <code>checkTitle</code> ซึ่งเป็นที่เดียวในระบบที่ตรวจกฎชื่องาน แล้วเรียก <code>taskRepository.insert</code> repository ส่งคำสั่ง <code>INSERT</code> พร้อมพารามิเตอร์ไปที่ฐานข้อมูล ได้แถวใหม่กลับมา แล้วผลไหลกลับขึ้นไปจน route ตอบ 201 ทางที่ผิดกฎแยกออกที่ <code>checkTitle</code> ซึ่งโยน <code>ValidationError</code> คำขอนี้จึงไม่ไปถึง repository และ route ตอบ 400</p>
+<p>ถ้าเทียบกับ v1 หน้าเว็บได้ status code และข้อมูลเหมือนเดิม สิ่งที่ต่างคือที่อยู่ของโค้ด การที่พฤติกรรมไม่เปลี่ยนเป็นเงื่อนไขสำคัญของการย้ายรุ่นครั้งนี้ ซึ่งเรื่องที่ 4 จะตรวจด้วยเครื่องมือ และจะเห็นว่าเครื่องมือก็ตรวจได้เฉพาะสิ่งที่เขียนไว้ เช่น ข้อความ error ของชื่องานที่ว่างใน v2 ต่างจาก v1 แต่ชุดตรวจไม่ได้ตรวจข้อความ</p>
+<figure id="fig-4-3">
+<svg class="fig" viewBox="0 0 760 300" role="img" aria-label="แผนภาพลำดับของคำขอสร้างงานใน v2 เส้นชีวิตห้าเส้น คือหน้าเว็บ tasks.routes task.service task.repository และ PostgreSQL ทางสำเร็จได้ 201 ทางผิดกฎ checkTitle โยน ValidationError แล้ว route ตอบ 400">
+<g class="t-c" text-anchor="middle"><text x="70" y="22">หน้าเว็บ</text><text x="215" y="22">tasks.routes</text><text x="375" y="22">task.service</text><text x="535" y="22">task.repository</text><text x="690" y="22">PostgreSQL</text></g>
+<path d="M70 32 V292" class="life"/><path d="M215 32 V292" class="life"/><path d="M375 32 V292" class="life"/><path d="M535 32 V292" class="life"/><path d="M690 32 V292" class="life"/>
+<path d="M70 56 H211" class="e" marker-end="url(#a-n)"/><text x="140" y="50" text-anchor="middle" class="t-m">POST /api/tasks</text>
+<path d="M215 86 H371" class="e" marker-end="url(#a-n)"/><text x="295" y="80" text-anchor="middle" class="t-m">createTask(body)</text>
+<rect x="383" y="96" width="108" height="26" rx="5" class="no"/><text x="437" y="114" text-anchor="middle" class="t-m">checkTitle()</text>
+<path d="M375 144 H531" class="e" marker-end="url(#a-n)"/><text x="455" y="138" text-anchor="middle" class="t-m">insert(task)</text>
+<path d="M535 168 H686" class="e" marker-end="url(#a-n)"/><text x="610" y="162" text-anchor="middle" class="t-m">INSERT … RETURNING</text>
+<path d="M690 188 H539" class="em dash" marker-end="url(#a-m)"/><text x="612" y="204" text-anchor="middle" class="t-x">แถวใหม่</text>
+<path d="M535 212 H379" class="em dash" marker-end="url(#a-m)"/><path d="M375 228 H219" class="em dash" marker-end="url(#a-m)"/>
+<path d="M215 246 H74" class="eg dash" marker-end="url(#a-t)"/><text x="142" y="240" text-anchor="middle" class="t-g">201 + งานใหม่</text>
+<path d="M395 124 C395 262 300 270 219 270" class="er dash" marker-end="url(#a-r)"/><text x="388" y="254" class="t-r">ValidationError</text>
+<path d="M215 286 H74" class="er dash" marker-end="url(#a-r)"/><text x="142" y="282" text-anchor="middle" class="t-r">400</text>
+</svg>
+<figcaption><b>รูปที่ 4.3</b> คำขอสร้างงานใน v2 ทางสำเร็จผ่านทั้งสามชั้นแล้วได้ 201 ทางผิดกฎหยุดที่ <code>checkTitle</code> ใน service และไม่ไปถึง repository</figcaption>
+</figure>
+<h3 id="s2-q">สรุปเรื่องที่ 2 และคำถามท้ายเรื่อง</h3>
+<p>แบบชั้นจัดโค้ดตามหน้าที่ ชั้น route รู้จัก HTTP ชั้น service รู้จักกฎของงาน และชั้น repository รู้จัก SQL การพึ่งพาชี้ลงทางเดียว ซึ่งตรวจได้จากบรรทัด <code>require</code> ชั้นคุยกันผ่าน interface คือชื่อฟังก์ชัน ค่าเข้า ค่าออก และข้อผิดพลาด service โยนข้อผิดพลาดตามชนิด แล้ว route แปลงเป็น status code</p>
+<p>เมื่อตามคำขอสร้างงานผ่าน v2 จะเห็นว่ากฎชื่องานอยู่ที่ <code>checkTitle</code> เพียงที่เดียว และผลที่หน้าเว็บเห็นเหมือน v1 ทุกอย่าง เรื่องถัดไปถามว่าการแบ่งชั้นนี้เปลี่ยนอะไรนอกจากที่อยู่ของโค้ดหรือไม่</p>
+<div class="qa"><span class="lb">คำถามท้ายเรื่อง (ตอบเองก่อน แล้วคลิกดูแนวคำตอบ)</span><ol>
+<li class="rv">ในไฟล์ <code>tasks.routes.js</code> มีคนเขียน <code>if (req.body.title.length &gt; 120) return res.status(400)…</code> ก่อนเรียก service โค้ดนี้ผิดกติกาข้อใด และจะเกิดอะไรขึ้นเมื่อกฎเปลี่ยน<span class="rq">แนวคำตอบ</span><span class="ans">route มีกฎของงาน ซึ่งเป็นหน้าที่ของ service เมื่อกฎเปลี่ยน ทีมต้องแก้ทั้งใน route และใน <code>checkTitle</code> กลับไปเป็นสองที่เหมือน v1 และถ้าแก้ไม่ครบ สองที่จะตอบไม่ตรงกัน</span></li>
+<li class="rv">ทำไม <code>task.service.js</code> จึงโยน <code>ValidationError</code> แทนการตอบ 400 เอง<span class="rq">แนวคำตอบ</span><span class="ans">เพราะ service ไม่รู้จัก HTTP ถ้ามันตอบ status code เอง มันจะผูกกับ Express และผู้เรียกที่ไม่ใช่ HTTP เช่น ชุดทดสอบ หรือสคริปต์นำเข้างาน จะใช้ service นี้ไม่ได้ การโยนข้อผิดพลาดตามชนิดแล้วให้ route แปลง ทำให้ service ใช้ซ้ำได้</span></li>
+<li class="rv">ผลของ <code>grep -n "require(" app/src/repositories/*.js</code> มีบรรทัดหนึ่งชี้ไปที่ <code>../services/task.service</code> แปลว่าอะไร<span class="rq">แนวคำตอบ</span><span class="ans">repository พึ่งพา service ซึ่งเป็นการย้อนขึ้น สองชั้นจะพึ่งพากันไปมา ต้องย้ายส่วนที่ repository ต้องการจาก service ลงไปไว้ในชั้นที่ถูกต้อง หรือให้ service เป็นผู้เรียก repository แทน</span></li>
+</ol></div>
+<h2 id="p3"><span class="no">เรื่องที่ 3</span>layer กับ tier และ Modular Monolith</h2>
+<p class="lead">เรื่องที่ 2 แบ่ง v2 เป็นสามชั้น คำถามที่ตามมาคือ เมื่อโค้ดถูกแบ่งแล้ว ระบบแยกจากกันหรือยัง เรื่องนี้แยกคำสองคำที่มักใช้ปนกัน คือ layer กับ tier แล้วอธิบายการแบ่งอีกแนวหนึ่งที่ทำให้ v2 เป็น Modular Monolith คำถามนำของเรื่องนี้คือ แบ่งโค้ดเป็นชั้นแล้ว อะไรเปลี่ยน และอะไรยังเหมือนเดิม</p>
+<h3 id="s3-1">3.1 layer คือขอบเขตในโค้ด tier คือการแยกการติดตั้ง</h3>
+<div class="def"><span class="lb">นิยาม</span><p><b>layer</b> คือขอบเขตหน้าที่ในโค้ด เห็นได้จากโฟลเดอร์และบรรทัด <code>require</code> ส่วน <b>tier</b> คือส่วนของระบบที่ติดตั้งและรันแยกกัน เช่น คนละ process คนละ container หรือคนละเครื่อง และคุยกันผ่านเครือข่าย</p></div>
+<p>v2 มีสาม layer แต่โค้ดทั้งหมดยังรันใน process เดียวกันภายใน container <code>app</code> เมื่อ route เรียก service สิ่งที่เกิดขึ้นคือการเรียกฟังก์ชันในหน่วยความจำเดียวกัน ไม่ได้ส่งอะไรผ่านเครือข่าย เมื่อมองจาก Docker v2 จึงมีสองชิ้นเหมือน v1 ทุกอย่าง คือ <code>app</code> กับ <code>db</code> ตามที่เห็นในรูปที่ 4.4 ฝั่งซ้าย</p>
+<p>ครั้งที่ 5 จะแยก v2 ออกเป็น v3 ซึ่งมีหน้าเว็บ API และฐานข้อมูลเป็นสาม container ตามรูปที่ 4.4 ฝั่งขวา ตอนนั้นหน้าเว็บกับ API จะเป็นคนละ tier คุยกันผ่านเครือข่าย ติดตั้งแยกกัน และหยุดแยกกันได้ ซึ่งเป็นสิ่งที่ v2 ยังทำไม่ได้ ข้อสังเกตที่สำคัญคือ API ของ v3 ข้างในยังแบ่งเป็นสาม layer เหมือน v2 การแบ่ง layer กับการแยก tier จึงเป็นการตัดสินใจคนละเรื่อง ที่ใช้ร่วมกันได้</p>
+<figure id="fig-4-4">
+<svg class="fig" viewBox="0 0 760 270" role="img" aria-label="ซ้าย v2: container app หนึ่งตัวมีสาม layer อยู่ข้างใน คือ routes services repositories และ container db อีกตัว เป็นสองชิ้นเหมือน v1 ขวา v3: container web api และ db สามตัว api ข้างในยังมีสาม layer หน้าเว็บกับ API คุยผ่านเครือข่าย">
+<text x="180" y="22" text-anchor="middle" class="t-h">v2 · ครั้งที่ 4</text>
+<rect x="30" y="36" width="300" height="160" rx="10" class="zone"/><text x="46" y="58" class="t-c">container app · process เดียว</text>
+<rect x="60" y="70" width="240" height="30" rx="6" class="nb"/><text x="180" y="90" text-anchor="middle" class="t-c">routes</text>
+<rect x="60" y="108" width="240" height="30" rx="6" class="no"/><text x="180" y="128" text-anchor="middle" class="t-c">services</text>
+<rect x="60" y="146" width="240" height="30" rx="6" class="nt"/><text x="180" y="166" text-anchor="middle" class="t-c">repositories</text>
+<rect x="110" y="218" width="140" height="34" rx="8" class="nn"/><text x="180" y="240" text-anchor="middle" class="t-w">db</text>
+<path d="M180 198 V214" class="e" marker-end="url(#a-n)"/>
+<text x="350" y="130" class="t-s">3 layer</text><text x="350" y="148" class="t-s">2 ชิ้นที่รัน</text>
+<text x="580" y="22" text-anchor="middle" class="t-h">v3 · ครั้งที่ 5</text>
+<rect x="450" y="36" width="110" height="60" rx="10" class="nv"/><text x="505" y="62" text-anchor="middle" class="t-c">web</text><text x="505" y="80" text-anchor="middle" class="t-x">container</text>
+<rect x="600" y="36" width="140" height="160" rx="10" class="zone"/><text x="670" y="58" text-anchor="middle" class="t-c">api</text>
+<rect x="614" y="70" width="112" height="30" rx="6" class="nb"/><text x="670" y="90" text-anchor="middle" class="t-x">routes</text>
+<rect x="614" y="108" width="112" height="30" rx="6" class="no"/><text x="670" y="128" text-anchor="middle" class="t-x">services</text>
+<rect x="614" y="146" width="112" height="30" rx="6" class="nt"/><text x="670" y="166" text-anchor="middle" class="t-x">repositories</text>
+<rect x="600" y="218" width="140" height="34" rx="8" class="nn"/><text x="670" y="240" text-anchor="middle" class="t-w">db</text>
+<path d="M562 66 H596" class="eb" marker-end="url(#a-b)"/><text x="579" y="114" text-anchor="middle" class="t-x">HTTP</text><text x="579" y="130" text-anchor="middle" class="t-x">ผ่าน</text><text x="579" y="146" text-anchor="middle" class="t-x">เครือข่าย</text>
+<path d="M670 198 V214" class="e" marker-end="url(#a-n)"/>
+<text x="460" y="234" class="t-s">3 ชิ้นที่รัน</text>
+</svg>
+<figcaption><b>รูปที่ 4.4</b> v2 แบ่งโค้ดเป็นสาม layer แต่ยังเป็นสองชิ้นที่รันเหมือน v1 ส่วน v3 แยกหน้าเว็บกับ API เป็นคนละ tier และ API ข้างในยังแบ่ง layer แบบเดิม</figcaption>
+</figure>
+<p>ความต่างนี้บอกล่วงหน้าได้ว่าตัวเลขใดจากครั้งที่ 3 จะเปลี่ยนใน v2 ตาม<a href="t03.html#tab-3-16">ตารางที่ 3.16</a> ตัวเลขแต่ละตัวโยงกับคุณสมบัติของโครงสร้างคนละข้อ จำนวนที่ต้องแก้เมื่อกฎเปลี่ยนโยงกับที่อยู่ของกฎ ซึ่ง v2 เปลี่ยน ส่วนการ deploy ใหม่ที่ทำให้ทุกหน้าหยุด และงานหนักที่ใช้ CPU ของ process เดียวกับทุกคำขอ โยงกับการที่ทุกอย่างรันเป็นหน่วยเดียว ซึ่ง v2 ไม่ได้เปลี่ยน ตารางที่ 4.6 สรุปความต่างของสองคำนี้</p>
+<p class="tcap" id="tab-4-6"><b>ตารางที่ 4.6</b> layer กับ tier ต่างกันอย่างไร</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-6">
+<tr><th></th><th>layer</th><th>tier</th></tr>
+<tr><td class="k">แยกอะไร</td><td>หน้าที่ในโค้ด</td><td>การติดตั้งและการรัน</td></tr>
+<tr><td class="k">ดูได้จาก</td><td>โฟลเดอร์ และบรรทัด <code>require</code></td><td>จำนวน container หรือ process ใน <code>docker compose ps</code></td></tr>
+<tr><td class="k">ชั้นคุยกันอย่างไร</td><td>เรียกฟังก์ชันใน process เดียวกัน</td><td>ส่งคำขอผ่านเครือข่าย</td></tr>
+<tr><td class="k">ช่วยเรื่องใด</td><td>แก้ในที่เดียว อ่านง่าย ทดสอบทีละชั้นได้</td><td>ติดตั้ง ขยาย และหยุดแยกกันได้</td></tr>
+<tr><td class="k">ใน Task Board</td><td>สาม layer ตั้งแต่ v2</td><td>v1 และ v2 มีสอง tier คือ app กับ db · v3 แยกหน้าเว็บเป็น tier ที่สาม</td></tr>
+</table></div>
+<h3 id="s3-2">3.2 Modular Monolith: แบ่งตามความสามารถของระบบ</h3>
+<p>การแบ่งเป็นชั้นคือการตัดแนวนอนตามชนิดของงาน แต่ระบบยังตัดได้อีกแนวหนึ่ง คือตัดแนวตั้งตามความสามารถของระบบ เช่น เรื่องงาน และเรื่องสมาชิก แต่ละเรื่องมีกฎและข้อมูลของตัวเอง เมื่อตัดทั้งสองแนว โค้ดจะเป็นตาราง แต่ละช่องคือไฟล์หนึ่งไฟล์ ตามที่เห็นในรูปที่ 4.5 Fowler แนะว่าระบบที่โตขึ้นควรแบ่งเป็นโมดูลตามเรื่องก่อน แล้วจึงแบ่งชั้นภายในแต่ละโมดูล <a class="cite" href="#ref-4-2">[2]</a></p>
+<div class="def"><span class="lb">นิยาม</span><p><b>Modular Monolith</b> คือระบบที่ติดตั้งและรันเป็นหน่วยเดียว แต่โค้ดข้างในแบ่งเป็นโมดูลตามความสามารถของระบบ แต่ละโมดูลมีขอบเขตชัด และคุยกับโมดูลอื่นผ่านช่องที่กำหนดเท่านั้น</p></div>
+<p>ใน v2 โมดูลแยกกันด้วยชื่อไฟล์ ไฟล์ที่ขึ้นต้นด้วย <code>task</code> เป็นของโมดูลงาน ไฟล์ที่ขึ้นต้นด้วย <code>member</code> เป็นของโมดูลสมาชิก กติกาข้ามโมดูลคือ โมดูลหนึ่งใช้กฎหรือแก้ข้อมูลของอีกโมดูลได้ผ่าน service ของโมดูลนั้นเท่านั้น สมมติว่าวันหนึ่งมีกฎว่าผู้รับผิดชอบงานต้องเป็นสมาชิกที่ยังอยู่ในทีม <code>task.service</code> ต้องถาม <code>member.service</code> ไม่ใช่เปิด <code>member.repository</code> หรือเขียน SQL ตัดสินเรื่องสมาชิกเอง</p>
+<p>เหตุผลของกติกานี้คือหลัก coupling ถ้าโมดูลงานอ่านตารางของโมดูลสมาชิกตรง ๆ โมดูลงานต้องรู้โครงตารางของอีกโมดูล เมื่อทีมสมาชิกเปลี่ยนตาราง โมดูลงานก็พังไปด้วย การคุยผ่าน service ทำให้แต่ละโมดูลเปลี่ยนข้างในของตัวเองได้ และยังทำให้วันหนึ่งแยกโมดูลออกไปเป็นบริการของตัวเองได้ ซึ่งเป็นคำถามของครั้งที่ 10 <a class="cite" href="#ref-4-3">[3]</a></p>
+<p>v2 มีข้อยกเว้นที่เลือกไว้แล้วหนึ่งจุด คือ <code>task.repository</code> อ่านชื่อผู้รับผิดชอบด้วยการ JOIN ตาราง <code>members</code> ในคำสั่งเดียว เพื่อให้รายการงานโหลดได้ในคำขอเดียว ข้อยกเว้นนี้อ่านอย่างเดียว ไม่แก้ข้อมูลและไม่ตัดสินกฎของโมดูลสมาชิก แต่ยังเป็น coupling ที่ทีมต้องรู้ไว้ และเป็นตัวอย่างของการตัดสินใจที่ควรบันทึกเหตุผล ตามคำถามข้อสุดท้ายท้ายเรื่องนี้</p>
+<figure id="fig-4-5">
+<svg class="fig" viewBox="0 0 760 262" role="img" aria-label="ตารางของ v2 แถวคือ layer routes services repositories คอลัมน์คือโมดูล task และ member แต่ละช่องคือไฟล์ คอลัมน์ขวาคือ legacy.routes.js ที่ยังไม่แบ่ง ลูกศรสีเขียวจาก task.service ไป member.service แปลว่าเรียกได้ ลูกศรสีแดงจาก task.service ไป member.repository ถูกขีดฆ่า แปลว่าห้าม">
+<g class="t-c" text-anchor="middle"><text x="250" y="22">โมดูล task</text><text x="450" y="22">โมดูล member</text><text x="650" y="22">ยังไม่ย้าย</text></g>
+<g class="t-c"><text x="16" y="62">routes</text><text x="16" y="132">services</text><text x="16" y="202">repositories</text></g>
+<rect x="160" y="38" width="180" height="40" rx="6" class="nb"/><text x="250" y="63" text-anchor="middle" class="t-m">tasks.routes.js</text>
+<rect x="360" y="38" width="180" height="40" rx="6" class="nb"/><text x="450" y="63" text-anchor="middle" class="t-m">members.routes.js</text>
+<rect x="560" y="38" width="180" height="180" rx="8" class="ndash"/><text x="650" y="112" text-anchor="middle" class="t-m">legacy.routes.js</text><text x="650" y="136" text-anchor="middle" class="t-x">สถานะ · ลบ · สรุป</text><text x="650" y="156" text-anchor="middle" class="t-x">ยังปนสามเรื่อง</text>
+<rect x="160" y="108" width="180" height="40" rx="6" class="no"/><text x="250" y="133" text-anchor="middle" class="t-m">task.service.js</text>
+<rect x="360" y="108" width="180" height="40" rx="6" class="no"/><text x="450" y="133" text-anchor="middle" class="t-m">member.service.js</text>
+<rect x="160" y="178" width="180" height="40" rx="6" class="nt"/><text x="250" y="203" text-anchor="middle" class="t-m">task.repository.js</text>
+<rect x="360" y="178" width="180" height="40" rx="6" class="nt"/><text x="450" y="203" text-anchor="middle" class="t-m">member.repository.js</text>
+<path d="M342 120 H356" class="eg" marker-end="url(#a-t)"/>
+<path d="M300 150 C330 176 340 186 356 194" class="er dash" marker-end="url(#a-r)"/><text x="318" y="170" class="t-r">✕</text>
+<text x="160" y="246" class="t-g">เรียกได้: service ของโมดูลอื่น</text><text x="450" y="246" class="t-r">ห้าม: repository ของโมดูลอื่น</text>
+</svg>
+<figcaption><b>รูปที่ 4.5</b> v2 ตัดสองแนว แนวนอนเป็น layer แนวตั้งเป็นโมดูล ข้ามโมดูลได้ทาง service เท่านั้น ส่วนที่ยังไม่ย้ายอยู่ในไฟล์ <code>legacy.routes.js</code></figcaption>
+</figure>
+<h3 id="s3-3">3.3 เทียบสามแบบ</h3>
+<p>แผนของรายวิชาวางให้ครั้งนี้เทียบสามแบบที่นักศึกษาพบในสามครั้งติดกัน แบบแรกคือ Monolith ของ v1 ซึ่งข้างในเป็น Client–Server อยู่แล้ว เพราะเบราว์เซอร์ส่งคำขอไปที่เซิร์ฟเวอร์ ตามครั้งที่ 2 ข้อ 3.1 แบบที่สองคือ Layered และ Modular Monolith ของ v2 แบบที่สามคือ Client–Server แบบแยก tier ของ v3 ในครั้งที่ 5 ตารางที่ 4.7 เทียบทั้งสามด้วยคำถามชุดเดียวกัน</p>
+<p class="tcap" id="tab-4-7"><b>ตารางที่ 4.7</b> Monolith, Layered และ Client–Server ใน Task Board</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-7">
+<tr><th></th><th>v1 Monolith</th><th>v2 Layered และ Modular Monolith</th><th>v3 Client–Server แยก tier</th></tr>
+<tr><td class="k">ชิ้นที่รัน</td><td>app, db</td><td>app, db</td><td>web, api, db</td></tr>
+<tr><td class="k">กฎของงานอยู่ที่</td><td>กระจายใน route</td><td>ชั้น service ที่เดียว</td><td>ชั้น service ของ api</td></tr>
+<tr><td class="k">เปลี่ยนกฎหนึ่งข้อ</td><td>แก้สองที่ (วัดได้)</td><td>คาดว่าที่เดียว</td><td>คาดว่าที่เดียว</td></tr>
+<tr><td class="k">deploy ใหม่</td><td>ทุกหน้าหยุด</td><td>ทุกหน้าหยุด</td><td>หน้าเว็บยังเปิดได้ แต่ใช้งานไม่ได้ระหว่าง api หยุด</td></tr>
+<tr><td class="k">งานหนัก</td><td>กระทบทุกคำขอ</td><td>กระทบทุกคำขอ</td><td>ยังกระทบทุกคำขอของ api (เรื่องของครั้งที่ 10–11)</td></tr>
+<tr><td class="k">ต้นทุนที่เพิ่ม</td><td>ไม่มี เริ่มง่าย</td><td>ไฟล์มากขึ้น ต้องรักษากติกาของชั้น</td><td>ชิ้นมากขึ้น ต้องดูแลการเชื่อมต่อและ CORS</td></tr>
+</table></div>
+<h3 id="s3-4">3.4 บัตรประจำรุ่นของ v2</h3>
+<p>บัตรประจำรุ่นในครั้งที่ 1 ข้อ 5.4 ใช้กับทุกรุ่น ตารางที่ 4.8 เติมช่องที่ตอบได้จากรูปและหลักการ ช่องที่หกและเจ็ดต้องตอบด้วยหลักฐาน ทีมจะเติมเองจากแล็บของครั้งนี้ ช่องที่หกของ v2 ไม่จำเป็นต้องมีปัญหาที่ใหญ่พอจะย้ายทันที ถ้าหลักฐานยังไม่พอ ให้เขียนว่ายังไม่พอ</p>
+<p class="tcap" id="tab-4-8"><b>ตารางที่ 4.8</b> บัตรประจำรุ่นของ v2 Layered และ Modular Monolith</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-8">
+<tr><th>ช่อง</th><th>v2</th></tr>
+<tr><td class="k">1 โครงสร้าง</td><td>สองชิ้นที่รัน คือ app และ db ข้างใน app มีสาม layer และแบ่งโมดูลตามความสามารถ</td></tr>
+<tr><td class="k">2 ลักษณะ</td><td>แบ่งโค้ดเป็นชั้นที่พึ่งพาลงทางเดียว และโมดูลที่คุยกันผ่าน service แต่ยังติดตั้งเป็นหน่วยเดียว</td></tr>
+<tr><td class="k">3 จุดแข็ง</td><td>กฎแต่ละข้อมีที่อยู่เดียว อ่านและทดสอบทีละชั้นได้ ยังติดตั้งง่ายเหมือน v1</td></tr>
+<tr><td class="k">4 จุดอ่อน</td><td>ทุกหน้ายังหยุดพร้อมกันเมื่อ deploy และงานหนักยังกระทบทุกคำขอ ไฟล์มากขึ้นและต้องมีวินัยรักษากติกา</td></tr>
+<tr><td class="k">5 cohesion และ coupling</td><td>cohesion ของแต่ละไฟล์สูงขึ้น coupling ระหว่างโมดูลต่ำลงถ้ารักษากติกาข้ามโมดูล</td></tr>
+<tr><td class="k">6 สิ่งที่ผลักไปรุ่นถัดไป</td><td>ทีมเติมจากหลักฐานในแล็บ</td></tr>
+<tr><td class="k">7 ตัววัด</td><td>ทีมเติม: QS-1 ที่วัดซ้ำ และผลของ <code>tools/check/run.sh</code></td></tr>
+</table></div>
+<h3 id="s3-q">สรุปเรื่องที่ 3 และคำถามท้ายเรื่อง</h3>
+<p>layer คือขอบเขตหน้าที่ในโค้ด tier คือการแยกการติดตั้งและการรัน v2 มีสาม layer แต่ยังเป็นสองชิ้นที่รันเหมือน v1 ตัวเลขที่โยงกับที่อยู่ของกฎจึงเปลี่ยน ส่วนตัวเลขที่โยงกับการรันเป็นหน่วยเดียวไม่เปลี่ยน v2 ยังแบ่งโค้ดตามความสามารถของระบบเป็นโมดูล และให้โมดูลคุยกันผ่าน service เท่านั้น จึงเป็น Modular Monolith</p>
+<p>การเทียบสามแบบแสดงว่าแต่ละรุ่นแก้ปัญหาคนละเรื่อง และแต่ละรุ่นมีต้นทุนของตัวเอง เรื่องถัดไปอธิบายวิธีย้ายจาก v1 ไป v2 โดยพฤติกรรมไม่เปลี่ยน และวิธีวัดว่าได้ผลตามที่คาดจริง</p>
+<div class="qa"><span class="lb">คำถามท้ายเรื่อง (ตอบเองก่อน แล้วคลิกดูแนวคำตอบ)</span><ol>
+<li class="rv">ทีมหนึ่งย้ายโค้ดเป็นสามชั้นแล้ว เขียนในบันทึกว่า “ระบบแยกเป็นสามส่วนแล้ว ถ้าฐานข้อมูลหยุด หน้าเว็บยังใช้ได้” ข้อความนี้ถูกหรือไม่<span class="rq">แนวคำตอบ</span><span class="ans">ไม่ถูก สามชั้นเป็น layer ใน process เดียว ไม่ได้แยกการรัน เมื่อฐานข้อมูลหยุด คำขอที่ต้องใช้ข้อมูลยังล้มเหมือน v1 หน้าเว็บที่เป็นไฟล์นิ่งยังโหลดได้เพราะเสิร์ฟจาก app ตัวเดิม ซึ่งเป็นแบบเดียวกับ v1</span></li>
+<li class="rv">ตามตารางที่ 3.16 ของครั้งที่ 3 ตัวเลขใดคาดว่าจะเปลี่ยนใน v2 และตัวเลขใดคาดว่าจะไม่เปลี่ยน<span class="rq">แนวคำตอบ</span><span class="ans">จำนวนที่ต้องแก้เมื่อกฎของงานเปลี่ยนคาดว่าจะลดลง เพราะกฎย้ายไปอยู่ที่ service ส่วนผลของ deploy ใหม่และงานหนักคาดว่าจะไม่เปลี่ยน เพราะ v2 ยังรันเป็น process เดียวและติดตั้งเป็นหน่วยเดียว ทั้งสองข้อต้องยืนยันด้วยการวัดซ้ำ</span></li>
+<li class="rv">ถ้าโมดูลงานต้องแสดงชื่อผู้รับผิดชอบพร้อมงาน การให้ <code>task.repository</code> JOIN ตาราง <code>members</code> ผิดกติกาข้ามโมดูลหรือไม่<span class="rq">แนวคำตอบ</span><span class="ans">เป็นจุดที่ต้องตัดสินใจ การ JOIN ทำให้โมดูลงานรู้โครงตารางของสมาชิก ซึ่งเพิ่ม coupling แต่ได้ข้อมูลในคำขอเดียว v2 ยอมให้การอ่านรายการงานพร้อมชื่อผู้รับผิดชอบ JOIN ได้ เพราะเป็นการอ่านอย่างเดียวและคุ้มกว่าการเรียกหลายครั้ง สิ่งที่ห้ามคือการให้โมดูลงานเขียนหรือตัดสินกฎของข้อมูลสมาชิก การตัดสินใจแบบนี้ควรเขียนเหตุผลไว้ ซึ่งเป็นงานของ ADR ในครั้งที่ 6</span></li>
+</ol></div>
+<h2 id="p4"><span class="no">เรื่องที่ 4</span>ย้ายโครงสร้างอย่างปลอดภัย และวัดซ้ำ</h2>
+<p class="lead">การย้ายจาก v1 ไป v2 ไม่ควรทำให้ผู้ใช้เห็นอะไรเปลี่ยน แต่ทีมจะรู้ได้อย่างไรว่าย้ายแล้วพฤติกรรมยังเหมือนเดิม และรุ่นใหม่ให้ผลตามที่คาดจริง เรื่องนี้ตอบด้วยสามเครื่องมือ คือการปรับโครงสร้างทีละน้อย ชุดตรวจที่รันซ้ำได้ และการวัดซ้ำด้วยวิธีเดิม คำถามนำของเรื่องนี้คือ รู้ได้อย่างไรว่าย้ายแล้วไม่พัง และได้อะไรจริง</p>
+<h3 id="s4-1">4.1 การปรับโครงสร้างคือเปลี่ยนที่อยู่ ไม่เปลี่ยนพฤติกรรม</h3>
+<div class="def"><span class="lb">นิยาม</span><p><b>การปรับโครงสร้าง (refactoring)</b> คือการเปลี่ยนโครงสร้างภายในของโค้ดโดยไม่เปลี่ยนพฤติกรรมที่มองเห็นจากภายนอก</p></div>
+<p>Fowler อธิบายว่าการปรับโครงสร้างที่ดีทำเป็นก้าวเล็ก ๆ และหลังทุกก้าวระบบต้องยังทำงานได้ <a class="cite" href="#ref-4-4">[4]</a> สำหรับ Task Board พฤติกรรมที่มองเห็นจากภายนอกคือ status code และ JSON ที่ API ตอบ เมื่อส่งคำขอเดิมไปที่ v1 และ v2 ต้องได้ผลเดียวกัน ส่วนที่อยู่ของโค้ดข้างในจะเปลี่ยนแค่ไหนก็ได้</p>
+<p>v2 จึงไม่ได้ย้ายทุก route ในครั้งเดียว route ที่ยังไม่ย้ายถูกคัดลอกจาก v1 ไปไว้ในไฟล์ <code>legacy.routes.js</code> ตามเดิมทุกบรรทัด และผูกเข้ากับระบบเหมือนเดิม ระบบจึงทำงานครบตั้งแต่วันแรก แล้วทีมค่อยย้ายทีละ route จนไฟล์นี้ว่างและลบทิ้งได้ วิธีค่อย ๆ ย้ายส่วนใหม่เข้าแทนส่วนเก่าขณะที่ระบบยังใช้งานได้ เป็นแนวคิดเดียวกับที่ Fowler เรียกว่า Strangler Fig ในขนาดเล็ก Fowler ใช้แนวคิดนี้กับการค่อย ๆ แทนระบบทั้งระบบ ส่วนครั้งนี้ใช้กับการแทน route ทีละตัวในโปรแกรมเดียว <a class="cite" href="#ref-4-5">[5]</a></p>
+<h3 id="s4-2">4.2 การตรวจถดถอยด้วยชุดตรวจเดิม</h3>
+<div class="def"><span class="lb">นิยาม</span><p><b>การตรวจถดถอย (regression check)</b> คือการรันชุดตรวจชุดเดิมหลังเปลี่ยนโค้ด เพื่อยืนยันว่าสิ่งที่เคยทำงานยังทำงานเหมือนเดิม</p></div>
+<p>ครั้งที่ 3 ตรวจซ้ำหลังแก้จุดเสียทีละครั้งด้วยกรณีที่เลือกเอง การตรวจถดถอยต่างตรงที่ใช้ชุดตรวจชุดเดียวกันทุกครั้ง จึงเทียบผลก่อนและหลังได้ตรง ๆ v2 มาพร้อมชุดตรวจ <code>tools/check/run.sh</code> ซึ่งส่งคำขอ HTTP จริงไปที่ระบบที่เปิดอยู่ แล้วเทียบ status code และค่าสำคัญใน JSON กับที่ควรเป็น ชุดตรวจนี้ไม่ได้อ่านโค้ด จึงใช้ตรวจ v1 และ v2 ได้เหมือนกัน และไม่สนใจว่าโค้ดอยู่ชั้นไหน ซึ่งตรงกับนิยามของการปรับโครงสร้าง ตารางที่ 4.9 แสดงกลุ่มกรณีที่ตรวจ</p>
+<p>วิธีใช้มีจังหวะเดียว คือรันก่อนเริ่มแล้วจดผลเป็นค่าฐาน ย้ายหนึ่ง route แล้วรันซ้ำ ต้องได้ผลเท่าเดิม ถ้าได้ FAIL ให้อ่านบรรทัดนั้นว่าคำขอใดได้ status อะไร แล้วไล่ต่อด้วยวิธีของครั้งที่ 3 เรื่องที่ 4 ข้อควรระวังคือชุดตรวจครอบคลุมเฉพาะกรณีที่เขียนไว้ ผ่านทุกกรณีแปลว่าพฤติกรรมเท่าที่ตรวจไม่เปลี่ยน ไม่ได้แปลว่าระบบไม่มีปัญหาเลย ตัวอย่างจริงอยู่ใน v2 เอง เมื่อสร้างงานด้วยชื่อว่าง v1 ตอบว่า “ชื่องานต้องยาว 3–120 ตัวอักษร” แต่ v2 ตอบว่า “กรุณาใส่ชื่องาน” ทั้งสองได้ 400 เหมือนกัน ชุดตรวจจึงผ่าน เพราะไม่ได้ตรวจข้อความ</p>
+<p class="tcap" id="tab-4-9"><b>ตารางที่ 4.9</b> กลุ่มกรณีใน <code>tools/check/run.sh</code> ของ v2</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-9">
+<tr><th>กลุ่ม</th><th>จำนวนกรณี</th><th>ตัวอย่างสิ่งที่ตรวจ</th></tr>
+<tr><td class="k">ระบบ</td><td>3</td><td>health ตอบ 200 และรายการงานกับสมาชิกโหลดได้</td></tr>
+<tr><td class="k">สร้างงาน</td><td>6</td><td>ชื่อปกติได้ 201 ชื่อว่างหรือยาวผิดกฎได้ 400</td></tr>
+<tr><td class="k">แก้ชื่องาน</td><td>3</td><td>ชื่อถูกกฎได้ 200 ผิดกฎได้ 400 ไม่มีงานได้ 404</td></tr>
+<tr><td class="k">เปลี่ยนสถานะ</td><td>3</td><td>ผลของกฎเรื่องผู้รับผิดชอบ และงานที่ไม่มีอยู่</td></tr>
+<tr><td class="k">ลบงาน</td><td>3</td><td>ผลของกฎเรื่องงานที่กำลังทำ และงานที่ไม่มีอยู่</td></tr>
+<tr><td class="k">สรุป</td><td>1</td><td>จำนวนงานแต่ละสถานะ</td></tr>
+</table></div>
+<pre class="code"><span class="c"># Term 1 · ในโฟลเดอร์ของ v2 · ระบบต้องเปิดอยู่</span>
+bash tools/check/run.sh                                  <span class="c"># ตรวจ v2 ที่ port 3002</span>
+BASE=http://localhost:3000 bash tools/check/run.sh       <span class="c"># ตรวจ v1 ด้วยชุดเดียวกัน (ต้องเปิด v1 ไว้ก่อน)</span></pre>
+<h3 id="s4-3">4.3 ย้ายหนึ่ง route ทีละขั้น</h3>
+<p>รูปที่ 4.6 แสดงลำดับการย้ายหนึ่ง route ออกจาก <code>legacy.routes.js</code> หลักของลำดับนี้คือเริ่มจากชั้นล่างขึ้นบน เพราะชั้นบนพึ่งพาชั้นล่าง ถ้าเขียนชั้นล่างก่อน ทุกขั้นที่เขียนเสร็จจะมีของที่ต้องใช้พร้อมอยู่แล้ว และลบโค้ดเก่าเป็นขั้นสุดท้าย เพื่อให้ระบบมีทางทำงานอยู่ตลอด ระหว่างที่ route ใหม่กับ route เก่ามี URL เดียวกัน ระบบใช้ route ใหม่ทันที เพราะ <code>server.js</code> ผูก <code>tasksRoutes</code> ไว้ก่อน <code>legacyRoutes</code> และ Express เลือก route แรกที่ตรง</p>
+<figure id="fig-4-6">
+<svg class="fig" viewBox="0 0 760 170" role="img" aria-label="ลำดับการย้ายหนึ่ง route หกขั้น: รันชุดตรวจเป็นค่าฐาน ย้าย SQL ไป repository ย้ายกฎไป service เขียน route ใหม่ ลบ route เก่าจาก legacy รันชุดตรวจซ้ำต้องได้ผลเท่าเดิมแล้ว commit">
+<path d="M40 66 H724" class="axis"/>
+<g text-anchor="middle">
+<circle cx="70" cy="66" r="9" class="nk"/><text x="70" y="38" class="t-c">ตรวจค่าฐาน</text><text x="70" y="96" class="t-m">run.sh</text>
+<circle cx="200" cy="66" r="9" class="nt"/><text x="200" y="38" class="t-c">SQL</text><text x="200" y="96" class="t-x">repository</text>
+<circle cx="330" cy="66" r="9" class="no"/><text x="330" y="38" class="t-c">กฎ</text><text x="330" y="96" class="t-x">service</text>
+<circle cx="460" cy="66" r="9" class="nb"/><text x="460" y="38" class="t-c">รับคำขอ</text><text x="460" y="96" class="t-x">route ใหม่</text>
+<circle cx="590" cy="66" r="9" class="nr"/><text x="590" y="38" class="t-c">ลบของเก่า</text><text x="590" y="96" class="t-x">legacy.routes.js</text>
+<circle cx="710" cy="66" r="9" class="nk"/><text x="710" y="38" class="t-c">ตรวจซ้ำ</text><text x="710" y="96" class="t-x">ผลเท่าเดิม</text>
+</g>
+<text x="380" y="140" text-anchor="middle" class="t-s">ได้ผลไม่เท่าเดิม: แก้ก่อน ไม่ไป route ถัดไป · ได้เท่าเดิม: commit แล้วจึงเริ่ม route ถัดไป</text>
+</svg>
+<figcaption><b>รูปที่ 4.6</b> ลำดับการย้ายหนึ่ง route เขียนชั้นล่างขึ้นบน ลบโค้ดเก่าเป็นขั้นสุดท้าย และตรวจด้วยชุดเดิมทั้งก่อนและหลัง</figcaption>
+</figure>
+<p>ตัวอย่างที่ผู้สอนสาธิตในห้องคือการย้าย route แก้ชื่องาน ใน v1 route นี้ตรวจกฎชื่องานเองซ้ำกับ route สร้างงาน หลังย้าย route ใหม่เหลือแค่เรียก service แล้วแปลงข้อผิดพลาด ส่วน service เรียก <code>checkTitle</code> ตัวเดียวกับที่ใช้ตอนสร้างงาน กฎชื่องานจึงเหลือที่อยู่เดียว โค้ดด้านล่างเป็นส่วนของ service หลังย้าย</p>
+<pre class="code"><span class="c">// app/src/services/task.service.js · หลังย้าย "แก้ชื่องาน"</span>
+async function renameTask(id, input) {
+  const title = checkTitle(input.title);          <span class="c">// กฎเดียวกับตอนสร้าง เรียกฟังก์ชันเดิม ไม่เขียนซ้ำ</span>
+  const task = await taskRepository.updateTitle(id, title);
+  if (!task) {
+    throw new NotFoundError("ไม่พบงานนี้");
+  }
+  return task;
+}</pre>
+<h3 id="s4-4">4.4 วัดซ้ำ และสิ่งที่ต้องแลก</h3>
+<p>ขั้นที่สี่ของการย้ายรุ่นกำหนดให้วัดซ้ำด้วยวิธีเดิม สำหรับ QS-1 วิธีเดิมคือสมมติว่าหัวหน้าทีมขอเปลี่ยนกฎชื่องาน แล้วนับว่าต้องแก้โค้ดกี่ที่จึงจะครบ การนับต้องใช้คำขอเดียวกับที่ใช้วัด v1 จึงเทียบกันได้ จากนั้นยืนยันว่าแก้ครบจริงด้วยชุดตรวจ ซึ่งรับค่ากฎใหม่ได้ เช่น <code>TITLE_MIN=5 TITLE_MAX=80 bash tools/check/run.sh</code> ถ้าแก้ไม่ครบ กรณีที่ผ่านทางที่ลืมจะได้ FAIL</p>
+<p>การวัดซ้ำต้องทำกับตัวเลขที่คาดว่าจะไม่เปลี่ยนด้วย เพราะเป็นการยืนยันความเข้าใจเรื่อง layer กับ tier ถ้าวัดผลของงานหนักซ้ำบน v2 แล้วยังกระทบคำขออื่นเหมือนเดิม นั่นคือหลักฐานว่าปัญหานี้ไม่ได้อยู่ที่ที่อยู่ของโค้ด และต้องแก้ด้วยการตัดสินใจอีกแบบในรุ่นต่อไป ในแล็บครั้งนี้การวัดงานหนักซ้ำเป็นข้อเสริม ทำเมื่อย้าย route และวัด QS-1 เสร็จแล้ว</p>
+<p>ขั้นที่ห้าคือการยอมรับต้นทุนของรุ่นใหม่ ตารางที่ 4.10 สรุปสิ่งที่ v2 ได้และสิ่งที่แลก ต้นทุนเหล่านี้ไม่ได้แปลว่า v2 แย่ แต่ต้องเขียนไว้ให้ชัด เพราะวันหนึ่งต้นทุนข้อใดข้อหนึ่งอาจกลายเป็นเหตุของรุ่นถัดไป</p>
+<p class="tcap" id="tab-4-10"><b>ตารางที่ 4.10</b> สิ่งที่ v2 ได้และสิ่งที่แลก</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-10">
+<tr><th>ได้</th><th>แลก</th></tr>
+<tr><td class="k">กฎแต่ละข้อมีที่อยู่เดียว จึงคาดว่าเปลี่ยนกฎแก้ที่เดียว</td><td>ไฟล์มากขึ้น คำขอหนึ่งต้องไล่ผ่านหลายไฟล์</td></tr>
+<tr><td class="k">เปลี่ยนฐานข้อมูลกระทบเฉพาะชั้น repository</td><td>ทุกคนต้องรักษากติกาของชั้น ถ้ามีคนข้ามชั้น ข้อดีจะหายไปเงียบ ๆ</td></tr>
+<tr><td class="k">ชั้น service ใช้ซ้ำได้กับผู้เรียกแบบอื่น เช่น ชุดทดสอบ และ API ของ v3</td><td>ต้องมีชุดตรวจ เพราะการย้ายโค้ดเสี่ยงต่อการเปลี่ยนพฤติกรรมโดยไม่ตั้งใจ</td></tr>
+<tr><td class="k">ติดตั้งง่ายเหมือน v1</td><td>deploy ใหม่และงานหนักยังกระทบทุกหน้าเหมือน v1</td></tr>
+</table></div>
+<h3 id="s4-5">4.5 เขียนเหตุผลของ v2 หนึ่งย่อหน้า</h3>
+<p>ผลของครั้งนี้ต้องเขียนเป็นเหตุผลที่คนอื่นอ่านแล้วตรวจได้ ย่อหน้าที่ดีมีห้าส่วนเรียงกัน คือ ปัญหาที่วัดได้ ทางเลือกที่เทียบ ทางที่เลือกและเหตุผล สิ่งที่แลก และตัวเลขหลังวัดซ้ำ ย่อหน้านี้จะเป็นวัตถุดิบของ ADR-001 ในครั้งที่ 6 ซึ่งมีรูปแบบเต็มตามครั้งที่ 1 ภาคผนวก ก.2</p>
+<p>ตัวอย่างด้านล่างใช้แอปสั่งอาหารจากครั้งที่ 1 เพื่อแสดงรูปของย่อหน้า ไม่ใช่คำตอบของ Task Board “ร้านขอเปลี่ยนค่าส่งเป็นส่งฟรีเมื่อซื้อครบ 300 บาท ทีมนับแล้วต้องแก้สามหน้าเพราะทุกหน้าคิดค่าส่งเอง ทีมเทียบสองทาง คือแก้ทั้งสามหน้าต่อไป หรือย้ายการคิดราคาไปไว้ในชั้นกฎของธุรกิจที่เดียว ทีมเลือกทางที่สอง เพราะร้านแจ้งว่าจะมีโปรโมชันใหม่ทุกเดือน ทางนี้แลกกับไฟล์ที่เพิ่มขึ้นและต้องตรวจว่าราคาทุกหน้ายังเท่าเดิม หลังย้าย ชุดตรวจราคา 12 กรณีผ่านเท่าเดิม และเปลี่ยนเงื่อนไขส่งฟรีได้โดยแก้ที่เดียว”</p>
+<h3 id="s4-q">สรุปเรื่องที่ 4 และคำถามท้ายเรื่อง</h3>
+<p>การปรับโครงสร้างเปลี่ยนที่อยู่ของโค้ดโดยไม่เปลี่ยนพฤติกรรม ทีมย้ายทีละ route โดยเขียนชั้นล่างขึ้นบนและลบโค้ดเก่าเป็นขั้นสุดท้าย ชุดตรวจถดถอยรันก่อนและหลังทุกการย้าย และต้องได้ผลเท่าเดิม</p>
+<p>หลังย้าย ทีมวัด QS-1 ซ้ำด้วยวิธีเดิม และวัดตัวเลขที่คาดว่าจะไม่เปลี่ยนด้วย เพื่อยืนยันว่าเข้าใจถูกว่า v2 แก้อะไร สุดท้ายทีมเขียนเหตุผลห้าส่วนเป็นหนึ่งย่อหน้า ซึ่งจะกลายเป็น ADR-001 ในครั้งที่ 6</p>
+<div class="qa"><span class="lb">คำถามท้ายเรื่อง (ตอบเองก่อน แล้วคลิกดูแนวคำตอบ)</span><ol>
+<li class="rv">ทีมหนึ่งย้าย route เสร็จ ชุดตรวจได้ PASS 18/19 แต่หน้าเว็บดูปกติ จึง commit ไปก่อน ปัญหาของการทำแบบนี้คืออะไร<span class="rq">แนวคำตอบ</span><span class="ans">พฤติกรรมเปลี่ยนไปหนึ่งกรณี ซึ่งผิดนิยามของการปรับโครงสร้าง หน้าเว็บดูปกติเพราะไม่ได้ลองกรณีนั้น ถ้าย้าย route ถัดไปต่อ จะแยกไม่ออกว่า FAIL มาจากการย้ายครั้งใด ต้องหาสาเหตุและแก้ให้กลับเป็นค่าฐานก่อน commit</span></li>
+<li class="rv">ทำไมขั้นตอนในรูปที่ 4.6 จึงลบ route เก่าเป็นขั้นท้าย ไม่ลบก่อนเขียนของใหม่<span class="rq">แนวคำตอบ</span><span class="ans">เพื่อให้ระบบมีทางทำงานอยู่ตลอดระหว่างย้าย และถ้าของใหม่ยังไม่เสร็จ ยังเทียบกับโค้ดเก่าได้ ถ้าลบก่อน ระบบจะขาด route นั้นไปช่วงหนึ่ง และชุดตรวจจะ FAIL โดยไม่บอกว่าของใหม่ผิดตรงไหน</span></li>
+<li class="rv">ชุดตรวจผ่าน 19/19 ทั้งก่อนและหลังย้าย สรุปได้หรือไม่ว่า v2 ไม่มีบั๊ก<span class="rq">แนวคำตอบ</span><span class="ans">สรุปไม่ได้ สรุปได้แค่ว่าพฤติกรรมของ 19 กรณีที่ตรวจไม่เปลี่ยน ข้อความของชื่อว่างที่ต่างจาก v1 ในข้อ 4.2 คือตัวอย่างที่ชุดตรวจไม่เห็น กรณีที่ไม่ได้เขียนไว้อาจเปลี่ยนได้ ตามหลักตรวจซ้ำด้วยกรณีที่ต่างจากเดิมในครั้งที่ 3 ถ้าพบกรณีสำคัญที่ขาด ให้เพิ่มเข้าชุดตรวจ</span></li>
+</ol></div>
+<h2 id="p5"><span class="no">เรื่องที่ 5</span>งานก่อนคาบ ในคาบ และหลังเรียน</h2>
+<p class="lead">เรื่องนี้สรุปสิ่งที่ต้องทำก่อนเข้าห้อง สิ่งที่ทำในคาบ และงานหลังเรียนของครั้งที่ 4 รายละเอียดทีละขั้นอยู่ในใบงาน T04 และสไลด์ปฏิบัติ</p>
+<h3 id="s5-1">5.1 ก่อนคาบ</h3>
+<p>อ่านเอกสารนี้ทั้งฉบับ และตอบคำถามท้ายเรื่องด้วยตัวเอง ตรวจว่าบันทึกแล็บ T02 อยู่ใน <code>main</code> ของ repo ทีมแล้ว และเปิดหน้าสิ่งที่ต้องส่งดูว่าบันทึกแล็บ T03 กับ ARCH-01 รุ่นแรกยังขาดอะไร ในห้องจะใช้เวลาห้านาทีแรกของแล็บแบ่งคนรับงานที่ค้าง</p>
+<h3 id="s5-2">5.2 ในคาบ T04</h3>
+<p>คาบเรียนแบ่งเป็นการบรรยาย 2 ชั่วโมง และการปฏิบัติ 3 ชั่วโมงบน iMac ของห้องแล็บ ลำดับกิจกรรมและผลที่ได้อยู่ในตารางที่ 4.11 ส่วน B ใช้ความรู้จากเรื่องที่ 2 ส่วน C และ D ใช้เรื่องที่ 4 และส่วน E ใช้เรื่องที่ 3 กับเรื่องที่ 4</p>
+<p class="tcap" id="tab-4-11"><b>ตารางที่ 4.11</b> กิจกรรมในคาบ T04 และผลที่ได้</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-11">
+<tr><th>ใช้เวลา</th><th>ทำอะไร</th><th>ผลที่ได้</th></tr>
+<tr><td class="k">2 ชั่วโมง</td><td>บรรยาย: สรุปทฤษฎีจากเอกสารนี้ พร้อมคำถามบนสไลด์</td><td>—</td></tr>
+<tr><td class="k">20 นาที</td><td><b>A</b> แบ่งงานค้างของ T03 โคลน repo ทีมบน iMac รับโค้ด v2 เป็นโฟลเดอร์ <code>v2-layered/</code> เปิดระบบ และรันชุดตรวจเป็นค่าฐาน</td><td>ค่าฐานของชุดตรวจ</td></tr>
+<tr><td class="k">25 นาที</td><td><b>B</b> อ่าน v2 ตามคำขอสร้างงานผ่านสามชั้น และตรวจทิศทางการพึ่งพา</td><td>คำตอบ B1–B4</td></tr>
+<tr><td class="k">20 นาที</td><td><b>C</b> ผู้สอนสาธิตการย้าย route แก้ชื่องาน</td><td>—</td></tr>
+<tr><td class="k">55 นาที</td><td><b>D</b> ทีมย้าย route เปลี่ยนสถานะ และลบงาน ออกจาก <code>legacy.routes.js</code> ทีละ route พร้อมตรวจถดถอย (ย้าย route สรุปเป็นข้อเสริม)</td><td>route ที่ย้ายแล้ว และผลตรวจก่อนและหลัง</td></tr>
+<tr><td class="k">20 นาที</td><td><b>E</b> วัด QS-1 ซ้ำ (วัดงานหนักซ้ำบน v2 เป็นข้อเสริม)</td><td>ตัวเลขเทียบกับ v1</td></tr>
+<tr><td class="k">25 นาที</td><td><b>F</b> สร้างบันทึกแล็บ เขียนเหตุผลของ v2 หนึ่งย่อหน้า commit ติด tag <code>t04</code> แล้วปิดระบบ ล้างคำตอบ ลบโฟลเดอร์ และออกจาก GitHub บน iMac</td><td><code>docs/labs/t04.md</code></td></tr>
+<tr><td class="k">15 นาที</td><td>ทบทวนท้ายแล็บกับผู้สอน</td><td>—</td></tr>
+</table></div>
+<p>ขั้นต่ำที่ต้องได้ในห้อง ถ้าเวลาไม่พอ คือมีโฟลเดอร์ <code>v2-layered/</code> ใน repo ทีมที่รันได้ ย้ายได้อย่างน้อยหนึ่ง route โดยชุดตรวจได้ผลเท่าค่าฐาน วัด QS-1 ซ้ำแล้ว และบันทึกแล็บถูก commit บน <code>main</code> ก่อนออกจากห้อง ส่วนที่เหลือทำต่อที่บ้านได้</p>
+<h3 id="s5-3">5.3 หลังเรียน</h3>
+<p class="tcap" id="tab-4-12"><b>ตารางที่ 4.12</b> งานหลังเรียนของครั้งที่ 4 และงานของครั้งที่ 3 ที่ส่งพร้อมกัน</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-12">
+<tr><th>รหัส</th><th>งาน</th><th>ส่งที่</th><th>กำหนดส่ง</th></tr>
+<tr><td class="k">L04</td><td><span class="pill pl-team">กลุ่ม</span> บันทึกแล็บ T04: ค่าฐานและผลตรวจหลังย้าย route ที่ย้ายแล้ว QS-1 ที่วัดซ้ำ และเหตุผลของ v2 หนึ่งย่อหน้า</td><td><code>docs/labs/t04.md</code></td><td>ก่อนเริ่มคาบ T05 (วันของแต่ละ SEC ดูที่หน้า <a href="../deliverables.html">สิ่งที่ต้องส่ง</a>)</td></tr>
+<tr><td class="k">L03 D03</td><td><span class="pill pl-team">กลุ่ม</span> บันทึกแล็บ T03 และ ARCH-01 รุ่นแรก ซึ่งกำหนดส่งวันเดียวกัน</td><td><code>docs/labs/t03.md</code> และ <code>docs/arch-01-context.md</code></td><td>ก่อนเริ่มคาบ T05</td></tr>
+<tr><td class="k">A9L</td><td><span class="pill pl-ind">เดี่ยว</span> เพิ่มแถว T04 ในบันทึกรายคน</td><td><code>individual/A9-log-&lt;รหัส&gt;.md</code></td><td>ทุกครั้งสอน</td></tr>
+</table></div>
+<p>โค้ด v2 ที่รันได้ในโฟลเดอร์ <code>v2-layered/</code> และผลตรวจก่อนและหลังย้าย เป็นหลักฐานของ ARCH-04 ระบบที่รันได้ ส่วนเหตุผลหนึ่งย่อหน้าเป็นวัตถุดิบของ ADR-001 ใน ARCH-03 บันทึกแล็บ T04 ออกแบบให้เสร็จในห้อง งานหลังเรียนของ L04 จึงเหลือเพียงข้อที่ไม่ทันและข้อเสริม ARCH-01 ที่ส่งในรอบนี้เป็นรุ่นแรก ส่วนที่ 6 ต้องมี QS-1 และ QS-2 ครบหกส่วน ส่วนที่ 1 ถึง 5 เขียนสั้นได้ และส่วนที่ 7 มีอย่างน้อยสองข้อ ทีมปรับต่อได้จนถึงจุดตรวจ A5a ในครั้งที่ 7</p>
+<p>ศึกษาเองประมาณ 5 ชั่วโมง แบ่งเป็นอ่านโครงสร้างก่อนและหลังของ v1 กับ v2 หนึ่งชั่วโมง ย้าย route ที่เหลือพร้อมตรวจถดถอยสามชั่วโมง และสรุปสิ่งที่ได้กับสิ่งที่แลกหนึ่งชั่วโมง ถ้าโค้ดใน <code>v2-layered/</code> พังจนกู้ไม่ได้ ให้ใช้คำสั่งกู้คืนในใบงาน แล้วจดในบันทึกแล็บว่ากู้คืน</p>
+<h2 id="sum"><span class="no">สรุป</span>สิ่งที่ได้จากครั้งที่ 4</h2>
+<p>ครั้งที่ 4 เริ่มจากตัวเลขของ QS-1 ที่บอกว่ากฎข้อเดียวใน v1 ต้องแก้สองที่ ตัวเลขนี้อ่านย้อนกลับไปได้ถึงโครงสร้าง คือแต่ละ route ทำสามเรื่องในที่เดียว และกฎของงานไม่มีที่อยู่ของตัวเอง ทีมเทียบทางเลือกสามทาง และเลือกจัดโค้ดเป็นชั้น เพราะให้ที่อยู่กับกฎทุกข้อที่จะมาถึง แลกกับต้นทุนการย้ายโค้ด</p>
+<p>v2 แบ่งโค้ดเป็นชั้น route, service และ repository ที่พึ่งพาลงทางเดียว และแบ่งเป็นโมดูลที่คุยกันผ่าน service จึงเป็น Modular Monolith แต่ยังรันเป็น process เดียว การแบ่ง layer จึงแก้ปัญหาที่อยู่ของกฎ ไม่ได้แก้ปัญหาที่มาจากการรันเป็นหน่วยเดียว ซึ่งต้องแยก tier ในครั้งที่ 5</p>
+<p>การย้ายรุ่นทำแบบปรับโครงสร้างทีละ route ยืนยันด้วยชุดตรวจถดถอยที่ต้องได้ผลเท่าเดิม แล้ววัด QS-1 ซ้ำด้วยวิธีเดิม ผลทั้งหมดเขียนเป็นเหตุผลหนึ่งย่อหน้า ซึ่งจะกลายเป็น ADR-001 ในครั้งที่ 6 ครั้งที่ 5 จะใช้โครงชั้นเดียวกันนี้เป็น API ของ v3 และแยกหน้าเว็บออกเป็นอีก tier หนึ่ง</p>
+<div class="qa"><span class="lb">คำถามทบทวนทั้งครั้ง (ตอบเองก่อน แล้วคลิกดูแนวคำตอบ)</span><ol>
+<li class="rv">หัวหน้าทีมขอกฎใหม่ว่า “งานที่เสร็จแล้วห้ามแก้ชื่อ” ใน v2 กฎนี้ควรเขียนที่ไฟล์ใด และต้องรันอะไรหลังเขียน<span class="rq">แนวคำตอบ</span><span class="ans">เขียนใน <code>task.service.js</code> เพราะเป็นกฎของงาน service อาจต้องขอสถานะของงานจาก repository ก่อนตัดสิน และโยน <code>ValidationError</code> เมื่อผิดกฎ route ไม่ต้องแก้ หลังเขียนให้รันชุดตรวจว่ากรณีเดิมยังผ่าน และเพิ่มกรณีใหม่ของกฎนี้เข้าชุดตรวจ</span></li>
+<li class="rv">ทำไม v2 ยังนับเป็น Monolith ทั้งที่แบ่งโค้ดแล้ว<span class="rq">แนวคำตอบ</span><span class="ans">เพราะ Monolith หมายถึงการติดตั้งและรันเป็นหน่วยเดียว v2 ยังมี app ตัวเดียวที่รันทุกโมดูลใน process เดียวกัน การแบ่งในโค้ดทำให้เป็น Modular Monolith แต่ไม่ได้แยกการติดตั้ง</span></li>
+<li class="rv">ถ้าไม่มีชุดตรวจ ทีมจะรู้ได้อย่างไรว่าการย้าย route ไม่เปลี่ยนพฤติกรรม และวิธีนั้นมีข้อเสียอะไร<span class="rq">แนวคำตอบ</span><span class="ans">ต้องลองทุกกรณีด้วยมือผ่านหน้าเว็บหรือ curl ทั้งก่อนและหลังย้าย ข้อเสียคือช้า ทำซ้ำไม่เหมือนเดิม และลืมกรณีได้ง่าย ชุดตรวจทำให้การตรวจเร็วและเหมือนเดิมทุกครั้ง จึงตรวจได้หลังทุกการย้าย</span></li>
+</ol></div>
+<h3 id="gloss">ศัพท์สำคัญ</h3>
+<p class="tcap" id="tab-4-13"><b>ตารางที่ 4.13</b> ศัพท์สำคัญของครั้งที่ 4</p>
+<div class="tw"><table class="tb" aria-labelledby="tab-4-13">
+<tr><th>คำ</th><th>ความหมายในรายวิชานี้</th></tr>
+<tr><td class="k">layered architecture</td><td>การจัดโค้ดเป็นชั้นตามหน้าที่ แต่ละชั้นเรียกได้เฉพาะชั้นที่อยู่ถัดลงไป</td></tr>
+<tr><td class="k">route, service, repository</td><td>สามชั้นของ Task Board ตั้งแต่ v2 รับคำขอ HTTP ตรวจกฎของงาน และเก็บข้อมูลด้วย SQL ตามลำดับ</td></tr>
+<tr><td class="k">dependency direction</td><td>ทิศที่โค้ดส่วนหนึ่งต้องรู้จักอีกส่วน ดูได้จาก <code>require</code> ในแบบชั้นชี้ลงทางเดียว</td></tr>
+<tr><td class="k">interface ของชั้น</td><td>ช่องที่ชั้นใช้คุยกัน คือชื่อฟังก์ชัน ค่าเข้า ค่าออก และข้อผิดพลาด</td></tr>
+<tr><td class="k">layer</td><td>ขอบเขตหน้าที่ในโค้ด</td></tr>
+<tr><td class="k">tier</td><td>ส่วนของระบบที่ติดตั้งและรันแยกกัน คุยกันผ่านเครือข่าย</td></tr>
+<tr><td class="k">Modular Monolith</td><td>ระบบที่รันเป็นหน่วยเดียว แต่โค้ดแบ่งเป็นโมดูลตามความสามารถ และคุยกันผ่านช่องที่กำหนด</td></tr>
+<tr><td class="k">refactoring</td><td>การเปลี่ยนโครงสร้างภายในโดยไม่เปลี่ยนพฤติกรรมที่มองเห็นจากภายนอก</td></tr>
+<tr><td class="k">regression check</td><td>การรันชุดตรวจเดิมหลังเปลี่ยนโค้ด เพื่อยืนยันว่าสิ่งที่เคยทำงานยังทำงาน</td></tr>
+<tr><td class="k">legacy.routes.js</td><td>ไฟล์ใน v2 ที่เก็บ route ที่ยังไม่ย้าย ลบได้เมื่อย้ายครบ</td></tr>
+</table></div>
+<h3 id="refs-4">เอกสารอ้างอิง</h3>
+<ol class="refs">
+<li id="ref-4-1"><span class="rn">[1]</span>Richards, M., &amp; Ford, N. (2020). <i>Fundamentals of Software Architecture</i>. O’Reilly Media. บทที่ 10 Layered Architecture Style</li>
+<li id="ref-4-2"><span class="rn">[2]</span>Fowler, M. (2015). <i>PresentationDomainDataLayering</i>. https://martinfowler.com/bliki/PresentationDomainDataLayering.html</li>
+<li id="ref-4-3"><span class="rn">[3]</span>Brown, S. (2018). <i>Modular Monoliths</i> [การบรรยาย]. GOTO Berlin 2018. https://gotopia.tech/sessions/515/modular-monoliths</li>
+<li id="ref-4-4"><span class="rn">[4]</span>Fowler, M. (2018). <i>Refactoring: Improving the Design of Existing Code</i> (2nd ed.). Addison-Wesley.</li>
+<li id="ref-4-5"><span class="rn">[5]</span>Fowler, M. (2024, 22 สิงหาคม). <i>Strangler Fig</i> (ฉบับแรก 2004 ชื่อ Strangler Application). https://martinfowler.com/bliki/StranglerFigApplication.html</li>
+</ol>
+<p class="foot">ENGSE207 สถาปัตยกรรมซอฟต์แวร์ · ภาค 2/2569 · เอกสารประกอบการเรียนครั้งที่ 4 ฉบับ 1.0 · 17 ธ.ค. 2569 · อาจารย์ธนิต เกตุแก้ว หลักสูตรวิศวกรรมซอฟต์แวร์ มทร.ล้านนา</p>
+
+</main>
+<script>
+(function(){'use strict';
+var all=[].slice.call(document.querySelectorAll('.qa li.rv'));
+all.forEach(function(li){li.setAttribute('tabindex','0');li.setAttribute('role','button');li.setAttribute('aria-expanded','false');
+ function t(){var o=!li.classList.contains('open');li.classList.toggle('open',o);li.setAttribute('aria-expanded',o?'true':'false');}
+ li.addEventListener('click',function(e){if(e.target.closest('a'))return;t();});
+ li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});});
+window.addEventListener('beforeprint',function(){all.forEach(function(li){li.classList.add('open');});});
+var b=document.getElementById('print');if(b)b.addEventListener('click',function(){window.print();});
+function media(){var P=window.ENGSE207&&window.ENGSE207.plan,sid=document.body.getAttribute('data-session'),box=document.getElementById('media');
+ if(!P||!box||!P.sessions||!P.sessions[sid])return;
+ var L=P.sessions[sid].links||[],G=[['read','อ่านและทบทวน'],['lab','ปฏิบัติในห้อง'],['home','งานหลังเรียน'],['guide','คู่มือ']];
+ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ var fix=function(h){return /^(https?:|\/|#)/.test(h)?h:'../'+h;};
+ box.innerHTML=G.map(function(g){var xs=L.filter(function(l){return (l.g||'read')===g[0]&&!/^notes\/t\d+\.html/.test(l.href);});
+  if(g[0]==='home')xs=xs.concat([{label:'สิ่งที่ต้องส่งและกำหนดส่ง',href:'deliverables.html'}]);
+  return xs.length?'<div class="g"><b>'+g[1]+'</b><span>'+xs.map(function(l){return '<a href="'+esc(fix(l.href))+'">'+esc(l.label)+'</a>';}).join('')+'</span></div>':'';}).join('');}
+if(window.ENGSE207&&window.ENGSE207.plan)media();else document.addEventListener('DOMContentLoaded',media);
+})();
+</script>
+</body>
+</html>
+

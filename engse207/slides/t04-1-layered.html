@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGSE207 ครั้งที่ 4 · สไลด์ 1 Layered และ Modular Monolith</title>
+<meta name="description" content="ENGSE207 ครั้งที่ 4 สไลด์ 1: จากตัวเลข QS-1 ของ v1 สู่การแยกชั้น สถาปัตยกรรมแบบชั้น ทิศทางการพึ่งพา layer กับ tier Modular Monolith การปรับโครงสร้างทีละส่วน การตรวจถดถอย และการวัดซ้ำ">
+<link rel="icon" href="../../assets/se-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ENGSE207 · โครงสไลด์บรรยายแบบเล่าเป็นลำดับ (ใช้ร่วมกับครั้งที่ 3) (ฉบับ 2 · 10 ธ.ค. 2569 · แทนฉบับ 36 หน้า)
+   หน้าตาเดิมของวิชา: แถบบนแบบ editor · พื้นตารางพิมพ์เขียว · แถบสถานะสีฟ้า · theme และขนาดตัวอักษรจำร่วมกับสไลด์อื่น (engse207-skin · engse207-scale)
+   กติกาการเล่า: หน้าละไม่เกิน 3 จังหวะ (จุดที่แถบสถานะ) · ภาพเคลื่อนตามจังหวะ · ป้าย "ลองกด" = โต้ตอบได้โดยไม่เปลี่ยนหน้า
+   ปุ่ม: คลิก/→/เว้นวรรค ถัดไป · ← ย้อน · R เล่นซ้ำ · A ภาพเต็มหน้า · O สารบัญ · T theme · + − 0 ขนาดตัวอักษร · F เต็มจอ */
+:root{
+  --bg:#ffffff; --surface:#f6f8fa; --surface-2:#eaeef2; --line:#d0d7de;
+  --text:#1f2328; --muted:#59636e; --accent:#0969da; --a2:#8250df; --a3:#1b7c83;
+  --ok:#1a7f37; --warn:#9a6700; --hot:#bc4c00; --danger:#cf222e; --on-accent:#ffffff;
+  --font-display:"Bai Jamjuree","IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  --font-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"IBM Plex Sans Thai","Noto Sans Thai",monospace;
+}
+[data-skin="tokyo"]{--bg:#1a1b26;--surface:#1f2335;--surface-2:#292e42;--line:#3b4261;--text:#c0caf5;--muted:#a3acd4;--accent:#7aa2f7;--a2:#bb9af7;--a3:#7dcfff;--ok:#9ece6a;--warn:#e0af68;--hot:#ff9e64;--danger:#f7768e;--on-accent:#16161e;color-scheme:dark}
+[data-skin="nord"]{--bg:#2e3440;--surface:#353c4a;--surface-2:#3f4758;--line:#4c566a;--text:#eceff4;--muted:#c8d0dd;--accent:#88c0d0;--a2:#b48ead;--a3:#81a1c1;--ok:#a3be8c;--warn:#ebcb8b;--hot:#d08770;--danger:#e0808a;--on-accent:#242933;color-scheme:dark}
+[data-skin="dracula"]{--bg:#282a36;--surface:#2f3241;--surface-2:#3a3d4f;--line:#4b4f66;--text:#f8f8f2;--muted:#c3c8e0;--accent:#bd93f9;--a2:#ff79c6;--a3:#8be9fd;--ok:#50fa7b;--warn:#f1fa8c;--hot:#ffb86c;--danger:#ff6e6e;--on-accent:#1e1f29;color-scheme:dark}
+[data-skin="mocha"]{--bg:#1e1e2e;--surface:#262637;--surface-2:#313244;--line:#45475a;--text:#cdd6f4;--muted:#b0b7d3;--accent:#89b4fa;--a2:#cba6f7;--a3:#94e2d5;--ok:#a6e3a1;--warn:#f9e2af;--hot:#fab387;--danger:#f38ba8;--on-accent:#11111b;color-scheme:dark}
+[data-skin="github"]{--bg:#ffffff;--surface:#f6f8fa;--surface-2:#eaeef2;--line:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#0969da;--a2:#8250df;--a3:#1b7c83;--ok:#1a7f37;--warn:#9a6700;--hot:#bc4c00;--danger:#cf222e;--on-accent:#ffffff;color-scheme:light}
+[data-skin="latte"]{--bg:#eff1f5;--surface:#e6e9ef;--surface-2:#dce0e8;--line:#bcc0cc;--text:#4c4f69;--muted:#5c5f77;--accent:#1e66f5;--a2:#8839ef;--a3:#137c82;--ok:#2f7d20;--warn:#a5650a;--hot:#c94c05;--danger:#d20f39;--on-accent:#ffffff;color-scheme:light}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{font-size:calc(clamp(14px, 0.55vw + 9px, 20px) * var(--scale,1))}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+
+/* ---------- แถบบน (เหมือนสไลด์จริง) */
+.topbar{display:flex;align-items:center;gap:12px;padding:7px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px;min-height:48px;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-weight:600;white-space:nowrap;font-size:14px}
+.brand svg{width:22px;height:22px;color:var(--accent)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.crumb{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;padding-left:12px;border-left:1px solid var(--line)}
+.crumb b{color:var(--text);font-weight:500}
+.fontgroup{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:32px}
+.fontgroup .btn{border:0;border-radius:0;height:30px;padding:0 9px;font-family:var(--font-mono);font-weight:600}
+.fontgroup .reset{min-width:54px;justify-content:center;font-size:12px;color:var(--muted);font-weight:400;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.tools{display:flex;align-items:center;gap:6px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:var(--font-body);font-size:13px;height:32px;padding:0 10px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;line-height:1}
+.btn:hover{border-color:var(--accent)}
+.btn svg{width:16px;height:16px}
+@media (max-width:860px){.crumb,.brand small,.btn .lbl,.fontgroup{display:none}}
+
+/* ---------- เวที */
+.stage{position:relative;overflow:hidden;min-height:0;
+  background-image:linear-gradient(color-mix(in srgb,var(--line) 28%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 28%,transparent) 1px,transparent 1px);
+  background-size:36px 36px;background-position:-1px -1px}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(14px,2.4vh,36px) clamp(16px,4vw,64px) clamp(12px,2vh,28px);display:none}
+.slide.is-active{display:block;animation:slidein .32s cubic-bezier(.2,.7,.2,1)}
+.slide.back.is-active{animation-name:slidein-back}
+@keyframes slidein{from{opacity:.001;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slidein-back{from{opacity:.001;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.slide-inner{max-width:78rem;margin:0 auto;display:flex;flex-direction:column;gap:.8rem;min-height:100%}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.22}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;color:var(--pc,var(--accent));margin:0 0 .3rem;display:flex;gap:.6rem;align-items:center}
+.eyebrow::before{content:"";width:1.6rem;height:2px;background:currentColor;display:inline-block}
+h2.title{font-size:calc(1.4rem + 0.8vw);font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;position:relative}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);margin:0 auto}
+.callout{border:1px solid color-mix(in srgb,var(--pc,var(--accent)) 45%,var(--line));background:color-mix(in srgb,var(--pc,var(--accent)) 9%,var(--surface));border-radius:12px;padding:.6rem 1rem;font-size:.95rem}
+.callout b{color:var(--text)}
+.ask{--pc:var(--warn);display:flex;gap:.7rem;align-items:center}
+.ask .who{font:600 .74rem var(--font-mono);color:var(--warn);white-space:nowrap}
+.ask q{font-family:var(--font-display);font-weight:600;font-size:1.15rem;quotes:"“" "”"}
+
+/* ---------- ขั้น: ของที่มี data-s="n" ขึ้นเมื่อถึงขั้น n */
+[data-s]{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+[data-s].on{opacity:1;transform:none;pointer-events:auto}
+
+/* ---------- ป้าย "ลองกด" สำหรับของที่โต้ตอบได้ (ไม่เลื่อนหน้า) */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;font-size:.85rem}
+.try{font:600 .66rem var(--font-mono);letter-spacing:.04em;color:var(--a2);border:1px dashed var(--a2);border-radius:6px;padding:.1rem .4rem}
+.pbtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .85rem var(--font-body);min-height:34px;padding:.2rem .8rem;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pbtn.primary:hover{color:var(--on-accent);filter:brightness(1.08)}
+.pbtn[aria-pressed="true"]{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-color:var(--ok);color:var(--ok);font-weight:600}
+.pbtn[aria-pressed="false"]{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--line))}
+.field{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.85rem}
+.field input{font:500 .95rem var(--font-mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.3rem .55rem;width:14rem}
+
+/* ---------- SVG */
+svg{font-family:var(--font-body)}
+svg text{fill:var(--text)}
+svg .mono{font-family:var(--font-mono)}
+svg .disp{font-family:var(--font-display);font-weight:700}
+svg .b{font-weight:600}
+.fs13{font-size:13px}.fs15{font-size:15px}.fs17{font-size:17px}.fs19{font-size:19px}.fs22{font-size:22px}.fs26{font-size:26px}
+.f-bg{fill:var(--bg)}.f-s1{fill:var(--surface)}.f-s2{fill:var(--surface-2)}.f-muted{fill:var(--muted)}.f-none{fill:none}
+.f-acc{fill:var(--accent)}.f-a2{fill:var(--a2)}.f-a3{fill:var(--a3)}.f-ok{fill:var(--ok)}.f-warn{fill:var(--warn)}.f-hot{fill:var(--hot)}.f-danger{fill:var(--danger)}.f-on{fill:var(--on-accent)}
+.t-acc{fill:color-mix(in srgb,var(--accent) 14%,var(--bg))}.t-a2{fill:color-mix(in srgb,var(--a2) 14%,var(--bg))}.t-a3{fill:color-mix(in srgb,var(--a3) 14%,var(--bg))}
+.t-ok{fill:color-mix(in srgb,var(--ok) 14%,var(--bg))}.t-warn{fill:color-mix(in srgb,var(--warn) 14%,var(--bg))}.t-hot{fill:color-mix(in srgb,var(--hot) 14%,var(--bg))}.t-danger{fill:color-mix(in srgb,var(--danger) 12%,var(--bg))}
+.s-line{stroke:var(--line)}.s-text{stroke:var(--text)}.s-muted{stroke:var(--muted)}.s-acc{stroke:var(--accent)}.s-a2{stroke:var(--a2)}.s-a3{stroke:var(--a3)}.s-ok{stroke:var(--ok)}.s-warn{stroke:var(--warn)}.s-hot{stroke:var(--hot)}.s-danger{stroke:var(--danger)}
+.dash{stroke-dasharray:7 6}
+/* สถานะที่สคริปต์สลับ */
+.hid{opacity:0;transition:opacity .3s ease}
+.hid.vis{opacity:1}
+.box{transition:fill .3s,stroke .3s,stroke-width .3s}
+.hot > .box,.box.hot{stroke:var(--hot);stroke-width:3;fill:color-mix(in srgb,var(--hot) 16%,var(--bg))}
+.okk > .box,.box.okk{stroke:var(--ok);stroke-width:3;fill:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.bad > .box,.box.bad{stroke:var(--danger);stroke-width:3;fill:color-mix(in srgb,var(--danger) 13%,var(--bg))}
+.dimg{opacity:.18;transition:opacity .4s}
+.pulse{animation:pulse .6s ease 2}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.shake{animation:shake .45s ease}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+g.pulse,g.shake{transform-box:fill-box;transform-origin:center}
+.tok{pointer-events:none}
+
+/* ---------- แถบสถานะ (เหมือนสไลด์จริง) + จุดขั้น */
+.statusbar{display:flex;align-items:center;gap:12px;background:var(--surface);border-top:1px solid var(--line);font:12px var(--font-mono);color:var(--muted);min-height:34px;padding:0 10px 0 0}
+.sb-main{background:var(--accent);color:var(--on-accent);align-self:stretch;display:flex;align-items:center;padding:0 12px;font-weight:600;white-space:nowrap}
+.sb-sec{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-body)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);display:block}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.sb-btn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:4px 7px;border-radius:6px}
+.sb-btn:hover{background:var(--surface-2);color:var(--text)}
+.progress{position:absolute;left:0;bottom:34px;height:2px;background:var(--accent);transition:width .3s}
+
+/* ---------- สารบัญ */
+.toc{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:50}
+.toc.on{display:block}
+.toc ol{position:absolute;top:56px;left:12px;width:min(420px,92vw);max-height:75vh;overflow:auto;margin:0;padding:8px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.toc button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--text);font:14px var(--font-body);padding:8px;border-radius:8px;cursor:pointer}
+.toc button span{font-family:var(--font-mono);color:var(--muted);min-width:1.6rem}
+.toc button:hover,.toc button.cur{background:var(--surface-2)}
+
+/* ---------- หน้าปก */
+.cover{justify-content:center;gap:1.4rem}
+.cover .display{font-size:calc(2rem + 1.6vw);font-weight:700}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+.howto .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;font-size:.9rem}
+.howto .card b{display:block;font-family:var(--font-display);font-size:1.05rem;margin-bottom:.25rem}
+.map{display:flex;flex-wrap:wrap;gap:.5rem}
+.map button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:.3rem .8rem;font:500 .85rem var(--font-body);cursor:pointer}
+.map button:hover{border-color:var(--accent)}
+.map button small{font-family:var(--font-mono);color:var(--muted);margin-right:.35rem}
+
+/* ---------- หน้า "ค่าเดียว เปลี่ยนรูป 7 จุด" */
+.rail{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem;padding-top:1.7rem}
+.zone{height:1.5rem;font:600 .72rem var(--font-mono);display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--zc);background:color-mix(in srgb,var(--zc) 12%,transparent)}
+.stn{appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:.8rem .4rem .7rem;cursor:pointer;color:var(--text);font:500 .8rem/1.35 var(--font-body);display:flex;flex-direction:column;align-items:center;gap:.25rem;transition:border-color .3s,box-shadow .3s,opacity .3s;opacity:.55}
+.stn i{font:700 .95rem var(--font-mono);font-style:normal;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--zc);color:var(--zc);background:var(--bg)}
+.stn.seen{opacity:1}
+.stn.cur{opacity:1;border-color:var(--zc);box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 25%,transparent)}
+.stn.cur i{background:var(--zc);color:var(--bg)}
+.vpanel{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;min-height:12rem;align-content:start}
+.vpanel .k{font:600 .74rem var(--font-mono);color:var(--muted)}
+.vpanel .where{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
+.vpanel .code{font:500 .85rem var(--font-mono);color:var(--muted)}
+.vval{grid-column:1/-1;font:600 clamp(1.3rem,2.2vw,2.3rem)/1.5 var(--font-mono);word-break:break-all;margin-top:.5rem}
+.vprev{grid-column:1/-1;font:500 .85rem var(--font-mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.4rem}
+.vprev .sp{color:var(--hot)}
+.vval .sp{color:var(--hot);background:color-mix(in srgb,var(--hot) 16%,transparent);border-radius:4px;display:inline-block;transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .7s}
+.vval .sp.fall{transform:translateY(60px) rotate(25deg);opacity:0}
+.vval .card{display:inline-flex;flex-direction:column;gap:.1rem;font:500 1rem var(--font-body);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:.5rem .8rem;background:var(--surface)}
+.vval .card small{font:600 .7rem var(--font-mono);color:var(--muted)}
+.badge{display:inline-block;font:600 .72rem var(--font-mono);border-radius:6px;padding:.1rem .45rem;margin-left:.5rem;vertical-align:middle}
+.badge.hot{color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+
+/* ---------- หน้า compose */
+.yaml{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem .4rem;font:.8rem/1.75 var(--font-mono);overflow-x:auto;white-space:pre}
+.yaml span{display:block;padding:0 .6rem;border-radius:6px;transition:background .3s,color .3s}
+.yaml .c{color:var(--muted)}
+.yaml span.hl{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.yaml span.was{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.yaml .n{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:.68rem;margin-left:.4rem;opacity:0;transition:opacity .3s}
+.yaml span.hl .n,.yaml span.was .n{opacity:1}
+.g-5-7{display:grid;grid-template-columns:5fr 7fr;gap:1rem;align-items:start}
+@media (max-width:1000px){.g-5-7,.howto{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.slide.is-active{animation:none}[data-s],.hid,.box,.stn,.vval .sp{transition:none}.pulse,.shake{animation:none}}
+@media print{.topbar,.statusbar,.progress,.ctl{display:none}.slide{position:static;display:block;page-break-after:always;overflow:visible}[data-s],.hid{opacity:1;transform:none}}
+/* ---------- ฉบับเต็ม: ส่วนเสริม */
+[data-h].gone{display:none!important}
+.lead{color:var(--muted);font-size:1.02rem;margin-top:.35rem;max-width:80ch}
+.row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font-mono);font-size:.74rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface);white-space:nowrap}
+.chip.hl{color:var(--text);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.cover-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(1rem,3vw,3rem);align-items:center;flex:1}
+.display-en{font-family:var(--font-mono);color:var(--accent);font-size:1.1rem;margin-top:.3rem}
+.tagline{font-family:var(--font-display);font-weight:500;font-size:1.25rem;margin:1rem 0 .9rem;max-width:30ch}
+.tagline b{color:var(--accent)}
+/* การ์ดคำถาม: แตะเพื่อดูแนวคำตอบ (ไม่เลื่อนหน้า) · A เปิดทุกใบ */
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.qgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qc{appearance:none;text-align:left;cursor:pointer;border:1px solid var(--line);border-left:4px solid var(--qc,var(--accent));background:var(--surface);color:var(--text);border-radius:14px;padding:.85rem 1rem;font:inherit;display:flex;flex-direction:column;gap:.45rem;transition:border-color .2s,box-shadow .2s}
+.qc:hover{border-color:var(--qc,var(--accent));box-shadow:0 8px 22px -16px var(--qc,var(--accent))}
+.qc .qn{font:700 .8rem var(--font-mono);color:var(--qc,var(--accent))}
+.qc .q{font-family:var(--font-display);font-weight:600;font-size:1.06rem;line-height:1.4}
+.qc .a{display:none;font-size:.92rem;color:var(--text);border-top:1px dashed var(--line);padding-top:.45rem}
+.qc .a b{color:var(--ok)}
+.qc .hint{font:600 .68rem var(--font-mono);color:var(--muted)}
+.qc.flip .a{display:block;animation:fadein .3s ease}
+.qc.flip .hint{display:none}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.talk{--pc:var(--a2);display:flex;gap:.8rem;align-items:center}
+.talk .min{font:700 1.4rem var(--font-mono);color:var(--a2);white-space:nowrap}
+/* แผงโค้ดที่ไฮไลต์ทีละบรรทัด */
+.code{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.55rem .3rem;font:.78rem/1.7 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text)}
+.code > span{display:block;padding:0 .6rem;border-radius:6px;transition:background .3s,opacity .3s}
+.code .c{color:var(--muted)}
+.code .x{color:var(--hot);font-weight:600}
+.code > span.hl{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.code > span.hl2{background:color-mix(in srgb,var(--hot) 16%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+.code > span.off{opacity:.25;text-decoration:line-through}
+.code .tag{display:inline-block;font:700 .66rem var(--font-mono);color:var(--on-accent);background:var(--accent);border-radius:5px;padding:0 .35rem;margin-left:.4rem;opacity:0;transition:opacity .3s}
+.code > span.hl .tag,.code > span.hl2 .tag,.code > span.was .tag{opacity:1}
+.code > span.hl2 .tag{background:var(--hot)}
+.code .tag.b{background:var(--hot)}
+.ptitle{font:600 .74rem var(--font-mono);color:var(--muted);margin:0 0 .3rem}
+/* เทอร์มินัล */
+.term{background:#0d1117;color:#e6edf3;border-radius:12px;border:1px solid #30363d;padding:.7rem .9rem;font:.8rem/1.65 var(--font-mono);min-height:12rem;overflow:hidden}
+.term .ln{display:block;white-space:pre-wrap;word-break:break-word}
+.term .p{color:#7ee787}
+.term .m{color:#8b949e}
+.term .r{color:#ff7b72;font-weight:600}
+.term .y{color:#e3b341}
+.term .ln.hid{display:none}
+.term .ln.vis{display:block;animation:fadein .25s ease}
+.term .ln.mark{background:rgba(255,123,114,.14);border-radius:4px}
+.thead{display:flex;align-items:center;gap:.4rem;margin:-.2rem 0 .45rem;font:600 .7rem var(--font-mono);color:#8b949e}
+.thead i{width:.6rem;height:.6rem;border-radius:50%;background:#30363d;display:inline-block}
+.notes{display:grid;gap:.45rem;font-size:.9rem}
+.note-i{display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem;align-items:start;opacity:.25;transition:opacity .3s}
+.note-i.on2{opacity:1}
+.note-i i{font:700 .78rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--nc,var(--accent));color:var(--on-accent)}
+.note-i b{font-family:var(--font-display)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-.1rem}
+.cbtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:.28rem .8rem;font:500 .85rem var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:background .2s,border-color .2s}
+.cbtn i{width:.75rem;height:.75rem;border-radius:3px;background:var(--cc);display:inline-block}
+.cbtn:hover{border-color:var(--cc,var(--accent))}
+.cbtn.on{background:color-mix(in srgb,var(--cc,var(--accent)) 16%,var(--bg));border-color:var(--cc,var(--accent));font-weight:600}
+.infoline{font-size:.95rem;min-height:1.6rem}
+.infoline b{font-family:var(--font-display)}
+.next3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.next3 .card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--nc);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem}
+.next3 .when{font:600 .78rem var(--font-mono);color:var(--nc)}
+.next3 h3{font-size:1.25rem}
+.next3 p{font-size:.92rem;color:var(--muted)}
+.next3 .chips{margin-top:auto}
+.sumgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
+.sumgrid .qc{min-height:12rem}
+.sumgrid .qc .q{font-size:1rem}
+@media (max-width:1000px){.cover-grid,.grid2,.grid3,.qgrid,.qgrid.g3,.next3,.sumgrid{grid-template-columns:1fr}}
+@media print{.qc .a{display:block}.qc .hint{display:none}.term .ln.hid{display:block}}
+/* วันนี้ · 5 ส่วน */
+.daybar .seg{border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));background:color-mix(in srgb,var(--sc) 10%,var(--surface));border-top:4px solid var(--sc);border-radius:12px;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.1rem}
+.daybar small{font:600 .72rem var(--font-mono);color:var(--sc)}
+.daybar b{font-family:var(--font-display);font-size:1.02rem}
+.daybar span{font-size:.82rem;color:var(--muted)}
+.parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin-top:.55rem}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;display:grid;grid-template-columns:1.7rem 1fr;gap:.1rem .5rem;align-items:center}
+.part i{grid-row:span 2;font:700 .85rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.part b{font-family:var(--font-display)}
+.part span{font-size:.8rem;color:var(--muted)}
+.pains{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.pains div{display:flex;gap:.6rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;font-size:.95rem}
+.pains i{font-style:normal;width:2rem;height:2rem;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);font-weight:700;flex:none}
+/* แผนที่โค้ด */
+.cm rect{transition:fill .3s,stroke .3s,stroke-width .3s}
+.cm.lit > rect{fill:color-mix(in srgb,var(--mc) 22%,var(--bg));stroke:var(--mc);stroke-width:2.6}
+.cm .tg{font:600 12px var(--font-mono);fill:var(--mc,var(--muted))}
+.lnk{opacity:.35;transition:opacity .3s}
+.lnk.vis{opacity:1}
+/* Monolith 4 ลักษณะ */
+.props{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.4fr;gap:.55rem;align-items:stretch}
+.props > div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--hot);border-radius:12px;padding:.55rem .75rem;display:flex;flex-direction:column;gap:.15rem}
+.props b{font-family:var(--font-display)}
+.props span{font-size:.82rem;color:var(--muted)}
+.methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.methods div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem;display:flex;gap:.6rem;align-items:baseline}
+.methods b{color:var(--accent);font-size:1.05rem}
+.methods span{font-size:.88rem;color:var(--muted)}
+.notes4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.notes4 div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;font-size:.86rem;display:flex;gap:.45rem;align-items:baseline}
+.notes4 i{font-style:normal;color:var(--hot);font-weight:700}
+.notes4 b{font-family:var(--font-mono);font-size:.82rem}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.checks div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .75rem;display:grid;grid-template-columns:1.6rem 1fr;gap:0 .5rem}
+.checks i{grid-row:span 2;font:700 .8rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:var(--on-accent)}
+.checks b{font-family:var(--font-display);font-size:.95rem}
+.checks span{font-size:.8rem;color:var(--muted)}
+.balbox{transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.ipro,.icon{transition:opacity .4s}
+@media (max-width:1000px){.parts,.pains,.props,.methods,.notes4,.checks{grid-template-columns:1fr 1fr}}
+.dimg,.hid.vis.dimg{opacity:.18}
+.sumgrid .qc{min-height:15rem}
+.sumgrid .qc .q{font-size:1.18rem}
+.sumgrid .qc .muted{font-size:.95rem!important}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.qc{min-height:8.5rem;padding:1rem 1.2rem}
+.qc .q{font-size:1.2rem}
+.qc .a{font-size:1rem}
+
+.toc .tsec{font:600 11px var(--font-mono);color:var(--muted);padding:8px 8px 2px;letter-spacing:.04em}
+a.sb-main{text-decoration:none}
+.sb-btn:disabled{opacity:.35;cursor:default}
+
+/* ===== T03 · ส่วนเพิ่มของสไลด์ครั้งที่ 3 ===== */
+/* หน้า 5 ฟังก์ชันกับคุณภาพ */
+.fq{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.98rem}
+.fq th{font:600 .8rem var(--font-mono);color:var(--muted);text-align:center;padding:.55rem .6rem;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.fq th:first-child{text-align:left}
+.fq td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:center}
+.fq tr:last-child td{border-bottom:0}
+.fq td:first-child{text-align:left;display:flex;gap:.6rem;align-items:center}
+.fq .kind{font:700 .68rem var(--font-mono);padding:.1rem .45rem;border-radius:6px;flex:none}
+.fq .kind.f{background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.fq .kind.q{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.fq i{font-style:normal;font-weight:700;font-size:1.35rem;display:inline-block}
+.fq i.ok{color:var(--ok)}.fq i.no{color:var(--danger)}
+/* หน้า 6 4 คุณภาพ */
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.qa4{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--qc);border-radius:14px;padding:.6rem .8rem;display:flex;flex-direction:column;gap:.15rem}
+.qa4 svg{width:100%;height:4.2rem;margin-bottom:.2rem}
+.qa4 b{font-family:var(--font-display);font-size:1.12rem;color:var(--qc)}
+.qa4 .th{font-size:.85rem;color:var(--muted)}
+.qa4 p{font-size:.88rem;margin:.2rem 0}
+.qa4 dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .5rem;margin:0;font-size:.84rem}
+.qa4 dt{font:700 .7rem var(--font-mono);color:var(--qc);padding-top:.15rem}
+.qa4 dd{margin:0;color:var(--muted)}
+.qpulse{transform-box:fill-box;transform-origin:center;animation:qpulse 1.6s ease-in-out infinite}
+.qblink{animation:qblink 1.8s steps(2) infinite}
+.qspin{transform-box:view-box;transform-origin:34px 38px;animation:qspin 2.4s linear infinite}
+.qgrow{transform-box:fill-box;transform-origin:left;animation:qgrow 2.4s ease-in-out infinite}
+.qpop{transform-box:fill-box;transform-origin:center;animation:qpop 2.4s ease-in-out infinite}
+.qpop:nth-of-type(3){animation-delay:.2s}.qpop:nth-of-type(4){animation-delay:.4s}.qpop:nth-of-type(5){animation-delay:.6s}
+@keyframes qpulse{50%{transform:scale(1.35);opacity:.6}}
+@keyframes qblink{50%{opacity:.25}}
+@keyframes qspin{to{transform:rotate(360deg)}}
+@keyframes qgrow{0%{transform:scaleX(.05)}70%,100%{transform:scaleX(1)}}
+@keyframes qpop{0%,20%{transform:scale(0);opacity:0}45%,100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.qpulse,.qblink,.qspin,.qgrow,.qpop{animation:none}}
+/* หน้า 7 trade-off */
+.tbars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.tbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;display:flex;flex-direction:column;gap:.4rem}
+.tbar b{font-family:var(--font-display);font-size:1.05rem}
+.tbar .meter{height:1.1rem;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.tbar .meter i{display:block;height:100%;width:var(--v,50%);background:var(--mc,var(--accent));border-radius:999px;transition:width .8s cubic-bezier(.3,.8,.3,1),background .4s}
+.tbar span{font-size:.85rem;color:var(--muted);min-height:2.6em}
+.tbar .dl{font:700 .8rem var(--font-mono)}
+/* หน้า 10 ประโยคกว้าง → scenario */
+.vgbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.7rem;min-height:15rem}
+.vgfrom{font-family:var(--font-display);font-weight:600;font-size:1.3rem;margin:0;transition:opacity .4s}
+.vgfrom.struck{text-decoration:line-through;text-decoration-color:var(--danger);color:var(--muted);font-size:1.05rem}
+.qparts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem}
+.qp{border:1px solid var(--line);border-top:4px solid var(--pc,var(--muted));border-radius:12px;padding:.45rem .6rem;background:var(--bg);display:flex;flex-direction:column;gap:.2rem;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.qp.vis{opacity:1;transform:none}
+.qp small{font:700 .68rem var(--font-mono);color:var(--pc,var(--muted))}
+.qp span{font-size:.95rem;line-height:1.4}
+.qp.key{--pc:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+/* หน้า 11 ที่มาของตัวเลข */
+.stamps{display:flex;flex-direction:column;gap:.55rem}
+.stp{position:relative;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;padding:.7rem 1rem;display:flex;flex-direction:column;gap:.2rem}
+.stp q{font-family:var(--font-display);font-weight:600;font-size:1.08rem;quotes:"“" "”";padding-right:7rem}
+.stp small{font-size:.84rem;color:var(--muted)}
+.stp .stamp{position:absolute;right:.8rem;top:.6rem;font:700 .85rem var(--font-mono);color:var(--sc);border:2.5px solid var(--sc);border-radius:8px;padding:.15rem .55rem;transform:rotate(-6deg) scale(1.6);opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.stp .stamp.on{transform:rotate(-6deg) scale(1);opacity:1}
+.crit{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.6rem .9rem;display:flex;flex-direction:column;gap:.3rem;font-size:.92rem}
+.crit .ptitle{font:600 .78rem var(--font-mono);color:var(--muted);margin:0}
+.crit div{display:flex;gap:.5rem;align-items:baseline}
+.crit i{font:700 .75rem var(--font-mono);font-style:normal;color:var(--on-accent);background:var(--ok);border-radius:50%;width:1.3rem;height:1.3rem;display:grid;place-items:center;flex:none}
+/* หน้า 14 image layers */
+.code > span.rb{background:color-mix(in srgb,var(--hot) 15%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+.code > span.ca{background:color-mix(in srgb,var(--ok) 12%,transparent);box-shadow:inset 3px 0 0 var(--ok)}
+/* หน้า 18 4 ชั้น */
+.layers4{display:flex;flex-direction:column;gap:.4rem}
+.ly{appearance:none;text-align:left;cursor:pointer;color:var(--text);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:12px;padding:.5rem .8rem;display:grid;grid-template-columns:1.8rem 9rem 1fr;align-items:center;gap:.6rem;font:inherit;transition:background .25s,transform .25s}
+.ly i{font:700 .8rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:var(--on-accent)}
+.ly b{font-family:var(--font-display);font-size:1.02rem}
+.ly span{font-size:.8rem;color:var(--muted)}
+.ly:hover,.ly.on{background:color-mix(in srgb,var(--lc) 13%,var(--surface));transform:translateX(4px)}
+/* หน้า 19 สัญญาณหลอกตา */
+.traps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;flex:1;align-content:center}
+.trap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.trap .seen{padding:1rem .9rem;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start;background:color-mix(in srgb,var(--tc) 8%,var(--surface))}
+.trap .sig{font-size:1.7rem;font-weight:700;color:var(--tc)}
+.trap .seen b{font-family:var(--font-display);font-size:1.08rem}
+.trap .truth{border-top:2px dashed var(--line);padding:.8rem .9rem;font-size:.92rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.trap .truth b{font-family:var(--font-display);color:var(--danger);font-size:1.02rem}
+.trap .truth em{font-style:normal;margin-top:auto;font:600 .82rem var(--font-body);color:var(--ok)}
+.trap .truth em::before{content:"→ "}
+/* หน้า 20 บันทึกไล่ปัญหา */
+.dlog{display:flex;flex-direction:column;gap:.38rem}
+.dr{display:grid;grid-template-columns:6.6rem 1fr;gap:.6rem;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem}
+.dr span{font:700 .74rem var(--font-mono);color:var(--muted)}
+.dr p{margin:0;font-size:.9rem}
+.dr p.mono{font-size:.78rem}
+.dr.k{border-color:var(--danger)}.dr.k span{color:var(--danger)}
+.dr.ok{border-color:var(--ok)}.dr.ok span{color:var(--ok)}
+/* หน้า 25 ARCH-01 */
+.secs7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+.sec7{appearance:none;cursor:pointer;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc,var(--muted));border-radius:10px;padding:.4rem .3rem;display:flex;flex-direction:column;align-items:center;gap:.1rem}
+.sec7 b{font:700 1.05rem var(--font-mono);color:var(--sc,var(--muted))}
+.sec7 span{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.25}
+.sec7.on{background:color-mix(in srgb,var(--sc,var(--accent)) 14%,var(--surface))}
+@media (max-width:1000px){.q4,.tbars,.traps{grid-template-columns:1fr 1fr}.qparts{grid-template-columns:repeat(3,1fr)}.secs7{grid-template-columns:repeat(4,1fr)}}
+.qc .q{overflow-wrap:anywhere}
+.qp span{font-size:1.02rem}
+
+/* ===== 4 เรื่องของครั้งนี้ · หน้าเปิดเรื่อง · ป้ายเรื่องมุมขวาบน (11 ธ.ค. 2569) ===== */
+.slide-inner{position:relative}
+.ttag{position:absolute;top:0;right:0;display:flex;align-items:center;gap:.5rem;font:700 1.05rem/1.5 var(--font-display);color:var(--text);white-space:nowrap}
+.ttag i{font:700 .9rem var(--font-mono);font-style:normal;width:1.55rem;height:1.55rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.ttag.lab i{background:var(--text)}
+.ttag ~ header .eyebrow{padding-right:16rem}
+/* หน้าเปิดเรื่อง */
+.slide.dv .slide-inner{display:flex;flex-direction:column;justify-content:center;min-height:100%;gap:calc(.6rem + 1vh);max-width:1100px}
+.dvk{font:600 calc(1rem + .3vw) var(--font-display);color:var(--muted)}
+.dvk b{font:700 calc(1.3rem + .5vw) var(--font-mono);color:var(--accent)}
+.dvt{font:700 calc(2.2rem + 2.2vw)/1.1 var(--font-display);margin:0;letter-spacing:-.01em}
+.dvq{font:500 calc(1.25rem + .7vw)/1.4 var(--font-display);color:var(--text);margin:0;padding-left:1rem;border-left:4px solid var(--accent)}
+.dvgoal{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;font-size:calc(1rem + .35vw)}
+.dvgoal span{font:600 .85em var(--font-display);color:var(--muted)}
+.dvgoal b{font-family:var(--font-display);font-weight:600}
+.dvgoal i{font:700 .62em var(--font-mono);font-style:normal;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .5rem}
+.dvmap{list-style:none;margin:calc(.5rem + 2vh) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.8fr);gap:.4rem;border-top:1px solid var(--line);padding-top:.9rem}
+.dvmap li{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);min-width:0}
+.dvmap li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvmap li i{flex:none;font:700 .8rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
+.dvmap li.done i{color:var(--muted)}
+.dvmap li.cur{color:var(--text);font-weight:600}
+.dvmap li.cur i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* หน้า 2 · 4 เรื่อง */
+.topics4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
+.topics4 .t4h{grid-column:1/-1;font:700 1.2rem var(--font-display)}
+.t4c{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.35rem}
+.t4c i{font:700 1.1rem var(--font-mono);font-style:normal;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.t4c b{font:700 1.25rem/1.3 var(--font-display)}
+.t4c span{font-size:.92rem;color:var(--muted);line-height:1.4}
+.topics4 .t4lab{grid-column:1/-1;font-size:.92rem;color:var(--muted)}
+.sumgrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qc.gq .q{font:700 1.2rem/1.3 var(--font-display)}
+.qc.gq .q small{display:block;font:400 .9rem/1.4 var(--font-body);color:var(--muted);margin-top:.3rem}
+@media (max-width:1000px){.topics4,.sumgrid.g4{grid-template-columns:1fr 1fr}.dvmap{grid-template-columns:1fr 1fr}.ttag{position:static;margin-bottom:.3rem}}
+
+/* ===== ขนาดตัวอักษรสำหรับฉายสอน (11 ธ.ค. 2569)
+   ผืนสไลด์คงที่: 1280×720 = 20px · 1920×1080 = 30px · ข้อความหลัก ≥ 1.05rem · ข้อความรอง ≥ .85rem ===== */
+html{font-size:calc(clamp(14px, min(1.5625vw, 2.78vh), 40px) * var(--scale,1))}
+.slide-inner{gap:.75rem}
+h2.title{font-size:2rem}
+.eyebrow{font-size:.85rem}
+.callout{font-size:1.05rem}
+.ctl{font-size:.95rem}
+.try{font-size:.75rem}
+.pbtn{font-size:.95rem;min-height:2.1rem}
+.cbtn{font-size:.95rem}
+.infoline{font-size:1.05rem}
+.legend{font-size:.9rem}
+.chip{font-size:.85rem}
+.qc .qn{font-size:.9rem}
+.qc .hint{font-size:.78rem}
+.qc .a{font-size:1.05rem}
+.code{font-size:.9rem}
+.fig svg{max-height:calc(100vh - 15rem)}
+.fs13{font-size:17px}.fs15{font-size:19px}.fs17{font-size:21px}.fs19{font-size:23px}.fs22{font-size:26px}.fs26{font-size:30px}
+/* หน้าเปิดเรื่อง · ใช้ rem อย่างเดียว */
+.dvk{font-size:1.2rem}.dvk b{font-size:1.7rem}
+.dvt{font-size:3.6rem}
+.dvq{font-size:1.65rem}
+.dvgoal{font-size:1.3rem}
+.dvmap li{font-size:1rem}
+/* ส่วนประกอบเฉพาะหน้า · ขนาดสำหรับฉาย */
+.tagline{font-size:1.4rem}
+.daybar small{font-size:.85rem}.daybar b{font-size:1.15rem}.daybar span{font-size:.95rem}
+.t4c b{font-size:1.35rem}.t4c span{font-size:1rem}.topics4 .t4h{font-size:1.3rem}.topics4 .t4lab{font-size:1rem}
+.talk .min{font-size:1.6rem}
+.qc .q{font-size:1.25rem}
+.fq{font-size:1.15rem}.fq th{font-size:.9rem}.fq .kind{font-size:.8rem}.fq i{font-size:1.7rem}.fq td{padding:.6rem .8rem}
+.qa4{padding:.7rem .9rem;gap:.25rem}.qa4 b{font-size:1.35rem}.qa4 .th{font-size:1rem}.qa4 dl{font-size:1rem;gap:.35rem .5rem;margin-top:.3rem}.qa4 dt{font-size:.85rem}
+.tbar b{font-size:1.2rem}.tbar span{font-size:1rem}.tbar .dl{font-size:.95rem}
+.vgfrom{font-size:1.5rem}.vgfrom.struck{font-size:1.15rem}
+.qparts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qp small{font-size:.85rem}.qp span{font-size:1.15rem}
+.qp.ask span{color:var(--muted)}
+.stp q{font-size:1.25rem}.stp small{font-size:.95rem}.stp .stamp{font-size:1rem}
+.crit{font-size:1.1rem;gap:.45rem}.crit .ptitle{font-size:.9rem}.crit i{font-size:.85rem;width:1.5rem;height:1.5rem}
+.ly{grid-template-columns:2rem 8.5rem 1fr}.ly b{font-size:1.15rem}.ly span{font-size:.85rem}.ly i{font-size:.9rem;width:1.8rem;height:1.8rem}
+.trap .sig{font-size:2rem}.trap .seen b{font-size:1.2rem}.trap .truth{font-size:1.05rem}.trap .truth b{font-size:1.15rem}.trap .truth em{font-size:.95rem}
+.dr{grid-template-columns:7.2rem 1fr}.dr span{font-size:.85rem}.dr p{font-size:1.05rem}.dr p.mono{font-size:.92rem}
+.sec7 b{font-size:1.15rem}.sec7 span{font-size:.85rem}
+.sumgrid .qc .q{font-size:1.15rem}
+.qc.gq .q{font-size:1.3rem}.qc.gq .q small{font-size:1rem}
+.next3 .when{font-size:.85rem}.next3 h3{font-size:1.45rem}.next3 p{font-size:1.05rem}
+.dvmap li span{white-space:normal;line-height:1.25}
+.fq td:first-child{display:table-cell}
+.fq .kind{display:inline-block;margin-right:.6rem;vertical-align:.12em}
+.fq td{padding:.45rem .8rem}.fq i{font-size:1.55rem;line-height:1.2}
+.topics4{margin-top:.3rem;gap:.55rem}.t4c{padding:.6rem .8rem;gap:.25rem}
+.qp.ask{border-style:dashed}.qp.ask span{font:700 1.5rem var(--font-mono);color:var(--muted)}
+.qc{padding:.75rem 1.1rem;min-height:0;gap:.3rem}.qc .q{line-height:1.35}.qc .a{padding-top:.35rem}
+.qgrid{gap:.65rem}
+.talk{padding:.45rem 1rem}
+#s13 .fig svg{max-height:calc(100vh - 20rem)}
+#s15 .fig{padding:.4rem .9rem}
+.fig{margin:0}
+.nw{white-space:nowrap}
+.ly{padding:.38rem .8rem}
+#s24 .fig svg{max-height:calc(100vh - 20rem)}
+#s18 .fig svg{max-height:calc(100vh - 17rem)}
+#s13 .fig svg{max-height:calc(100vh - 21.5rem)}
+.slide-inner{max-width:59rem}
+#s14 .fig svg{max-height:calc(100vh - 20rem)}
+/* การ์ดในหน้าที่มีแถบม่วงบอกวิธีแล้ว ไม่ต้องมีคำว่า แตะดูแนวคำตอบ ซ้ำ */
+.talk ~ .qgrid .hint,.talk ~ .sumgrid .hint{display:none}
+/* ===== ปรับขนาดรอบ 2 (11 ธ.ค. 07:00) · ใกล้ขนาดเดิม ใหญ่กว่าเล็กน้อย · ผืนสไลด์ 1280×720 = 17px ===== */
+html{font-size:calc(clamp(14px, min(1.33vw, 2.37vh), 34px) * var(--scale,1))}
+.slide-inner{max-width:69rem}
+.slide.dv .slide-inner{max-width:62rem}
+.fs13{font-size:15px}.fs15{font-size:17px}.fs17{font-size:19px}.fs19{font-size:21px}.fs22{font-size:24px}.fs26{font-size:28px}
+.dvk{font-size:1.1rem}.dvk b{font-size:1.5rem}
+.dvt{font-size:3rem}
+.dvq{font-size:1.4rem}
+.dvgoal{font-size:1.15rem}
+.dvmap li{font-size:.95rem}
+.fq{font-size:1.05rem}
+.qa4 b{font-size:1.25rem}
+.t4c b{font-size:1.25rem}
+.qc.gq .q{font-size:1.2rem}
+.trap .sig{font-size:1.8rem}
+/* ===== ปรับขนาดรอบ 3 (11 ธ.ค. 07:20) · ฐานเดียวกับ T02 ทุกจอ · ข้อความเนื้อหาใหญ่กว่า T02 ราว 5–10% ===== */
+html{font-size:calc(clamp(14px, 0.55vw + 9px, 20px) * var(--scale,1))}
+.slide-inner{max-width:78rem}
+.slide.dv .slide-inner{max-width:70rem}
+h2.title{font-size:calc(1.4rem + 0.8vw)}
+.fig svg{max-height:calc(100vh - 300px)}
+
+/* ===== ชุดปูพื้นจาก T01 (13 ธ.ค. 2569) ===== */
+.rc-ask{font-size:1.15rem}
+.rc-def .callout{font-size:1.05rem}
+/* บัตรประจำรุ่น */
+.vcard{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:.8rem;align-items:stretch}
+.vgrp{gap:.7rem!important;border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-top:4px solid var(--gc);border-radius:14px;background:var(--surface);padding:.7rem .9rem;display:flex;flex-direction:column;gap:.55rem}
+.vgh{margin:0;font:700 .95rem var(--font-display);color:var(--gc,var(--accent));letter-spacing:.02em}
+.vslot{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.7rem;align-items:baseline;padding:.7rem .75rem;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.vslot i{grid-row:span 2;font:700 .9rem var(--font-mono);font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--gc);color:var(--on-accent);align-self:center}
+.vslot b{font:700 1.3rem var(--font-display)}
+.vslot span{color:var(--muted);font-size:1.1rem;line-height:1.45}
+/* บัตร v1 */
+.v1card{border:1px solid color-mix(in srgb,var(--hot) 45%,var(--line));border-top:4px solid var(--hot);border-radius:14px;background:var(--surface);padding:.45rem .8rem;display:flex;flex-direction:column;gap:.24rem}
+.v1card .vgh{color:var(--hot)}
+.vrow{display:grid;grid-template-columns:1.7rem 9.5rem 1fr;column-gap:.55rem;align-items:baseline;padding:.24rem .5rem;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.vrow i{font:700 .82rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:var(--on-accent);align-self:center}
+.vrow b{font:700 1rem var(--font-display)}
+.vrow span{font-size:1rem;line-height:1.35}
+.vrow.ask{border-style:dashed}
+.vrow.ask i{background:var(--muted)}
+.vrow.ask span{font:700 1.05rem var(--font-mono);color:var(--muted)}
+.vrow.ask em{font:500 .95rem var(--font-body);font-style:normal;color:var(--a2);margin-left:.4rem}
+/* ปุ่มรุ่น */
+#vbBtns .cbtn b{font-family:var(--font-mono)}
+#vbJourney .vcol{cursor:pointer}
+#vbJourney .vbox{pointer-events:all}
+#vbJourney .vcol.sel .vbox{stroke-width:3}
+@media (max-width:1000px){.vcard{grid-template-columns:1fr}.vrow{grid-template-columns:1.7rem 1fr}.vrow span{grid-column:2}}
+#s2 .fig svg{max-height:calc(100vh - 25rem)}
+#s3 .fig svg{max-height:calc(100vh - 23rem)}
+#s5 .fig svg{max-height:calc(100vh - 18.5rem)}
+@media (max-height:680px){.vrow{padding:.18rem .5rem}.v1card{gap:.28rem}.vslot{padding:.45rem .7rem}}
+@media (max-width:700px){.vslot span{display:none}.vslot{padding:.4rem .6rem}.vgrp{gap:.4rem!important}}
+
+/* ===== T01-2 สร้างใหม่จากเอกสารครั้งที่ 1 ฉบับ 1.4 · แบบผสม (13 ธ.ค. 2569)
+   A ตำรา: เส้นบางและช่องว่างแทนกล่อง สีเน้นสีเดียว
+   B แผนภาพนำ: คำอธิบายอยู่ในภาพ ชี้ด้วยเส้น
+   C คำถามท้ายเรื่อง: ทีละข้อ ตัวใหญ่ เฉลยในจังหวะถัดไป ===== */
+.dvmap{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fig,.fig.plain{background:none;border:0;border-radius:0;padding:0}
+/* --- นิยาม: เส้นบนล่าง ไม่มีกล่อง --- */
+.defn{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0;font-size:1.25rem;line-height:1.55}
+.defn .dl{display:inline-block;font:700 .8rem var(--font-mono);letter-spacing:.12em;color:var(--accent);margin-right:.8rem;vertical-align:.15em}
+.defn.big{border-top:2px solid var(--text);padding:1rem 0 .9rem}
+.defn.big p{margin:.35rem 0 .45rem;font:500 calc(1.25rem + .45vw)/1.65 var(--font-display)}
+.defn .src{display:block;font-size:.9rem;color:var(--muted)}
+.dp{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:0 100%;background-size:0 3px;transition:background-size .45s ease;padding-bottom:.05em}
+.dp.hl{background-size:100% 3px}
+.dp sup{font:700 .62em var(--font-mono);color:var(--accent);margin-left:.1em;opacity:0;transition:opacity .3s}
+.dp.hl sup{opacity:1}
+/* --- แถวมีเลข --- */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr);align-items:baseline;border-top:1px solid var(--line);padding:.6rem 0}
+.rows>.row:last-child{border-bottom:1px solid var(--line)}
+.row .n{font:700 2.1rem/1 var(--font-display);color:var(--accent)}
+.row .n.m{font:700 1.05rem var(--font-mono)}
+.row b{display:block;font:700 1.35rem/1.35 var(--font-display)}
+.row span{display:block;font-size:1.12rem;line-height:1.5;color:var(--muted);margin-top:.1rem}
+.row .rt{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.row .rt em{font:700 .9rem var(--font-mono);font-style:normal;color:var(--muted);white-space:nowrap}
+.rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:2.4rem}
+.rows.two>.row:nth-last-child(2){border-bottom:1px solid var(--line)}
+/* --- คอลัมน์เส้นตั้ง --- */
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.col{padding:0 1.3rem;border-left:1px solid var(--line);min-width:0}
+.col:first-child{padding-left:0;border-left:0}
+.col .h{display:block;font:700 3rem/1 var(--font-display);color:var(--accent)}
+.col .h.sm{font-size:1.9rem}
+.col .k{display:block;font:700 .82rem var(--font-mono);letter-spacing:.06em;color:var(--muted);margin:.15rem 0}
+.col h3{margin:.25rem 0 .2rem;font:700 1.45rem/1.3 var(--font-display)}
+.col p{margin:.2rem 0;font-size:1.15rem;line-height:1.5}
+.col p.mu{color:var(--muted)}
+.col .gain,.col .loss{display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;border-top:1px solid var(--line);padding:.45rem 0;margin:0}
+.col .gain i,.col .loss i{font:700 .95rem var(--font-display);font-style:normal}
+.col .gain i{color:var(--ok)}.col .loss i{color:var(--danger)}
+/* --- ข้อความสรุปท้ายหน้า --- */
+.take{border-top:2px solid var(--text);padding-top:.6rem;margin:0;font:600 1.3rem/1.5 var(--font-display)}
+.take small{display:block;font:700 .78rem var(--font-mono);letter-spacing:.1em;color:var(--muted);margin-bottom:.15rem}
+.take b{color:var(--accent)}
+.take.two{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem}
+.take.two>div{min-width:0}
+.src{font-size:.95rem;color:var(--muted);margin:0}
+/* --- ตารางเส้นบาง --- */
+table.tb{width:100%;border-collapse:collapse;font-size:1.2rem}
+.tb th,.tb td{text-align:left;vertical-align:top;padding:.5rem .9rem .5rem 0;line-height:1.45}
+.tb thead th{font:700 1.15rem var(--font-display);border-bottom:2px solid var(--text);padding-bottom:.4rem}
+.tb thead th .v{font:700 1.5rem var(--font-display);color:var(--accent);margin-right:.35rem}
+.tb tbody tr{border-bottom:1px solid var(--line)}
+.tb tbody th{font:700 1.2rem var(--font-display);white-space:nowrap;width:1%;padding-right:1.6rem}
+.tb tbody tr[data-s]{transform:none}
+.tb td.e{color:var(--muted);font-style:italic}
+.tb tr.grp th{font:700 .82rem var(--font-mono);letter-spacing:.08em;color:var(--accent);padding:.75rem 0 .2rem;border-bottom:0}
+.tb tr.grp{border-bottom:0}
+/* --- brief เป็นรายการคำ–ความหมาย --- */
+.kv{display:grid;grid-template-columns:9.5rem minmax(0,1fr);margin:0;border-top:2px solid var(--text)}
+.kv dt,.kv dd{margin:0;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:1.2rem;line-height:1.45}
+.kv dt{font:700 1.15rem var(--font-display);color:var(--muted)}
+.kv dd.hot{color:var(--text)}
+.kv .tg{font:700 .95rem var(--font-display);color:var(--accent);margin-left:.8rem;white-space:nowrap;border-bottom:2px solid var(--accent)}
+/* --- วันนี้ --- */
+.today5 .row{grid-template-columns:3.2rem minmax(0,1fr) minmax(0,1.25fr);column-gap:1rem}
+.today5 .row span{margin:0}
+/* --- คำถามท้ายเรื่อง แบบ C --- */
+.qz{flex:1;display:grid}
+.qz>.qi{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.1rem;padding:0 2rem}
+.qz .qno{font:700 .95rem var(--font-mono);letter-spacing:.08em;color:var(--muted)}
+.qz .qs{margin:0;text-wrap:balance;font:700 calc(1.5rem + .9vw)/1.4 var(--font-display);max-width:30ch}
+.qz .qs.long{font-size:calc(1.3rem + .7vw);max-width:36ch}
+.qz .abc{display:flex;gap:1.4rem}
+.qz .abc i{font:700 2.2rem/1 var(--font-display);font-style:normal;width:4.2rem;height:4.2rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:var(--muted);transition:all .35s}
+.qz .qa{max-width:52rem;text-wrap:balance;margin:0;font-size:1.3rem;line-height:1.55;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem}
+.qz .qa b{display:block;font:700 1.6rem/1.35 var(--font-display);color:var(--accent);margin-bottom:.2rem}
+.qz .abc i.right{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qz .qa[data-s]{transform:none}
+/* --- บัตรประจำรุ่น --- */
+.card7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--text)}
+.card7 .g{padding:.5rem 1.2rem .6rem;border-left:1px solid var(--line)}
+.card7 .g:first-child{border-left:0;padding-left:0}
+.card7 .g>p{margin:0 0 .35rem;font:700 .85rem var(--font-mono);letter-spacing:.06em;color:var(--accent)}
+.card7 .g>p span{display:block;font:600 1.1rem var(--font-display);color:var(--text);letter-spacing:0}
+.card7 .s{display:grid;grid-template-columns:1.6rem 1fr;border-top:1px solid var(--line);padding:.45rem 0}
+.card7 .s i{font:700 1.05rem var(--font-mono);font-style:normal;color:var(--muted)}
+.card7 .s b{font:700 1.15rem var(--font-display)}
+.card7 .s span{grid-column:2;font-size:1.02rem;color:var(--muted);line-height:1.4}
+/* --- ปุ่มเลือกรุ่น --- */
+.vpick{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;border-bottom:1px solid var(--line)}
+.vpick button{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 1.15rem var(--font-display);padding:.35rem 0 .45rem;cursor:pointer;margin-bottom:-1px}
+.vpick button:hover{color:var(--text)}
+.vpick button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.vinfo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:2.2rem;align-items:start}
+.vinfo .kv{grid-template-columns:6rem minmax(0,1fr);border-top:0}
+.vinfo h3{margin:0 0 .2rem;font:700 1.7rem var(--font-display)}
+.vinfo h3 small{font:700 1rem var(--font-mono);color:var(--muted);margin-left:.6rem}
+/* --- โค้ดสั้น --- */
+.code{margin:0;font:500 .98rem/1.55 var(--font-mono);background:var(--surface-2);border-radius:8px;padding:.7rem 1rem;overflow:auto;white-space:pre}
+.code .c{color:var(--muted)}
+.code .k{color:var(--accent);font-weight:700}
+.files{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--text)}
+.files div{padding:.5rem .8rem .55rem;border-left:1px solid var(--line);min-width:0}
+.files div:first-child{border-left:0;padding-left:0}
+.files b{display:block;font:700 1rem var(--font-mono);overflow-wrap:anywhere}
+.files span{display:block;font-size:1rem;color:var(--muted)}
+/* --- สรุปท้ายชุด --- */
+.sum p{margin:0;padding:.55rem 0;border-top:1px solid var(--line);font-size:1.25rem;line-height:1.6;display:grid;grid-template-columns:3.4rem minmax(0,1fr)}
+.sum p:last-child{border-bottom:1px solid var(--line)}
+.sum p i{font:700 2rem/1.1 var(--font-display);font-style:normal;color:var(--accent)}
+@media (max-width:1000px){.cols{grid-template-columns:1fr 1fr}.col{padding:0 0 .8rem;border-left:0;border-top:1px solid var(--line)}.rows.two,.take.two,.vinfo,.card7{grid-template-columns:1fr}.dvmap{grid-template-columns:1fr 1fr}.files{grid-template-columns:1fr 1fr}.today5 .row{grid-template-columns:3rem 1fr}.today5 .row span{grid-column:2}}
+@media (max-width:700px){.cols,.files{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dt{border-bottom:0;padding-bottom:0}}
+/* --- ในภาพ SVG --- */
+svg .disp{font-family:var(--font-display)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+.sqg.cur path{stroke:var(--accent)}
+.sqg.cur text{fill:var(--accent);font-weight:700}
+.seqcap .take{min-height:0}
+.tb.eq td{width:44%}
+.col .li{margin:0;padding:.38rem 0;border-top:1px solid var(--line);font-size:1.1rem;line-height:1.45}
+.col h3+.li{margin-top:.3rem}
+.rows.two .row{padding:.45rem 0}
+/* ครั้งที่ 2 สไลด์ 1 · ส่วนเพิ่มของชุดนี้ */
+.codegrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.codegrid .code.il{font-size:.86rem;line-height:1.48}
+.code .mk{color:var(--accent);font-weight:700;font-family:var(--font-display)}
+.code .add{color:var(--ok);font-weight:600}
+.code .del{color:var(--danger);text-decoration:line-through;text-decoration-thickness:1px}
+.col .li b{color:var(--accent);margin-right:.35rem}
+.col .gain code,.col .loss code{font-size:.98rem}
+#concerns .tb tr.mark>*{background:color-mix(in srgb,var(--warn) 16%,transparent);transition:background .35s}
+#concerns .tb tr.mark td:last-child{font-weight:700}
+@media (max-width:1000px){.codegrid{grid-template-columns:1fr}}
+.code.il{white-space:pre;padding:.7rem 1rem;font-size:.95rem;line-height:1.6}
+.code.il > span{display:inline;padding:0;border-radius:0}
+#c4 .fig svg{max-height:calc(100vh - 26rem)}
+.swap>table{align-self:start}
+#server .row{padding:.42rem 0}#server .row b{font-size:1.22rem}#server .row span{font-size:1.04rem;line-height:1.4}
+/* ลองกด · แผนที่เรื่องที่ต้องดูแล */
+.tryrow{display:flex;align-items:center;gap:1rem;margin:.1rem 0 .2rem}
+.tryrow .vpick{flex:1;border-bottom:0}
+.try{font:700 .78rem var(--font-mono);letter-spacing:.08em;color:var(--a2);border:1px dashed var(--a2);border-radius:6px;padding:.1rem .45rem;white-space:nowrap}
+.socwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem}
+.socinfo{margin:0;font-size:1.15rem;line-height:1.5;min-height:1.6em}
+.socinfo b{color:var(--accent)}
+svg .sx{transition:opacity .25s}
+svg .sx.off{opacity:.28}
+svg .sx.on rect{stroke:var(--accent);stroke-width:3}
+/* หน้าต่าง Terminal สองบาน */
+.terms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.terms .tl{margin:0 0 .3rem;font:700 .85rem var(--font-mono);color:var(--muted);letter-spacing:.04em}
+.terms .term{margin:0;min-height:0;font-size:.92rem;line-height:1.6;white-space:normal}
+.terms .src{margin:.35rem 0 0}
+@media (max-width:1000px){.terms{grid-template-columns:1fr}}
+#traceFig .tsn circle{transition:fill .25s}
+#traceFig .tsn.done circle{fill:var(--surface-2)}
+#traceFig .tsn.cur circle{fill:var(--accent);stroke:var(--accent)}
+#traceFig .tsn.cur text:first-of-type{fill:var(--on-accent)}
+#traceFig #tst4.cur circle{fill:var(--danger);stroke:var(--danger)}
+#mono .fig svg{max-height:calc(100vh - 20rem)}
+#soc .fig svg{max-height:calc(100vh - 28rem)}
+#study .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 23.5rem))}
+#cost .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 18.5rem))}
+#image .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 24rem))}
+/* ครั้งที่ 3 สไลด์ 1 · รูปจากเอกสารประกอบการเรียน (.nf) ใช้สีตามธีมของสไลด์ */
+.nf svg{font-family:var(--font-body);font-size:15px;fill:var(--text);max-height:calc(100vh - 19rem)}
+.nf .t-b{font-family:var(--font-display);font-weight:600;font-size:16px;fill:var(--text)}
+.nf .t-c{font-family:var(--font-display);font-weight:600;font-size:14.5px;fill:var(--text)}
+.nf .t-h{font-family:var(--font-display);font-weight:700;font-size:19px;fill:var(--text)}
+.nf .t-s{font-size:13.5px;fill:var(--muted)}
+.nf .t-x{font-size:13px;fill:var(--muted)}
+.nf .t-m{font-family:var(--font-mono);font-size:12.5px;fill:var(--accent)}
+.nf .t-o{font-weight:700;font-size:13.5px;fill:var(--hot)}
+.nf .t-r{font-weight:700;font-size:13.5px;fill:var(--danger)}
+.nf .t-w{fill:var(--on-accent);font-weight:600}
+.nf .n{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.nf .nb{fill:color-mix(in srgb,var(--accent) 12%,var(--bg));stroke:var(--accent);stroke-width:1.8}
+.nf .nt{fill:color-mix(in srgb,var(--a3) 12%,var(--bg));stroke:var(--a3);stroke-width:1.8}
+.nf .nv{fill:color-mix(in srgb,var(--a2) 12%,var(--bg));stroke:var(--a2);stroke-width:1.8}
+.nf .no{fill:color-mix(in srgb,var(--hot) 12%,var(--bg));stroke:var(--hot);stroke-width:1.6}
+.nf .nk{fill:color-mix(in srgb,var(--ok) 12%,var(--bg));stroke:var(--ok);stroke-width:1.8}
+.nf .nn{fill:var(--text);stroke:none}
+.nf .zone{fill:var(--surface);stroke:var(--line);stroke-width:1.5;stroke-dasharray:7 6}
+.nf .e{stroke:var(--text);stroke-width:2;fill:none}
+.nf .em{stroke:var(--muted);stroke-width:1.8;fill:none}
+.nf .eb{stroke:var(--accent);stroke-width:2.2;fill:none}
+.nf .et{stroke:var(--a3);stroke-width:2.2;fill:none}
+.nf .eo{stroke:var(--hot);stroke-width:2.2;fill:none}
+.nf .er{stroke:var(--danger);stroke-width:2;fill:none}
+.nf .dash{stroke-dasharray:7 6}
+.nf .axis{stroke:var(--line);stroke-width:3}
+.nf .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 5}
+#nfm-n path{fill:var(--text)}#nfm-m path{fill:var(--muted)}#nfm-b path{fill:var(--accent)}#nfm-t path{fill:var(--a3)}#nfm-o path{fill:var(--hot)}#nfm-r path{fill:var(--danger)}
+/* ตารางจากเอกสาร */
+.slide .tb td.k{font-weight:600;white-space:nowrap}
+.tb.sm th,.tb.sm td{font-size:min(1.1rem,2.15vh);padding:.32em .55em;line-height:1.38}
+.tb.md th,.tb.md td{font-size:min(1.22rem,2.45vh);padding:.38em .6em;line-height:1.4}
+.tb tr[data-s]{transform:none}
+.tb tr.ph td{font-weight:600;color:var(--muted)}
+/* หน้าทั่วไปของชุดนี้ */
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.split.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cmdl{font:500 .98rem/1.6 var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55rem .9rem;margin:.4rem 0 0;white-space:pre-wrap;color:var(--text)}
+.cmdl .c{color:var(--muted)}
+.mini{font-size:1.02rem;color:var(--muted);margin:.35rem 0 0}
+.tagv{display:inline-block;padding:0 .5rem;border-radius:999px;font:600 .82rem/1.7 var(--font-display);border:1px solid var(--line);color:var(--muted);margin-left:.4rem}
+.tagv.now{border-color:var(--hot);color:var(--hot)}
+.rows .row.now .n{color:var(--hot)}
+.rows .row.now b{color:var(--hot)}
+.row span.tagv{display:inline-block;margin:0 0 0 .45rem;font:600 .8rem/1.7 var(--font-display);color:var(--muted);vertical-align:middle}
+.row span.tagv.now{color:var(--hot)}
+#where .row{padding:.4rem 0}#where .row b{font-size:1.25rem}#where .row span{font-size:1.05rem}
+#sum .sum p span{font-size:1.4rem;line-height:1.5}#sum .sum p{padding:.65rem 0}
+#after .col .li,#prelab .row span{font-size:1.15rem}#after .col h3{font-size:1.5rem}
+#prelab .row b{font-size:1.4rem}
+.cols .col .li{font-size:1.15rem}
+#net .nf svg{max-height:calc(100vh - 24rem)}
+@media (max-height:680px){.tb.md th,.tb.md td{font-size:1.04rem;padding:.32rem .6rem}.tb.sm th,.tb.sm td{font-size:.98rem;padding:.28rem .5rem;line-height:1.32}#asr .defn,#lab5 .defn{font-size:1.05rem}}
+code,pre,.cmdl,.nf .t-m{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+#structs .tb td.k,#structs .tb th{white-space:normal}
+@media (max-width:1100px){#obsq .tb.md th,#obsq .tb.md td{padding-top:.22em;padding-bottom:.22em;line-height:1.32}}
+/* ครั้งที่ 4 สไลด์ 1 · คลาสของรูปในเอกสาร ครั้งที่ 4 ที่ชุดก่อนยังไม่มี */
+.nf .ndash{fill:var(--bg);stroke:color-mix(in srgb,var(--muted) 60%,var(--bg));stroke-width:1.4;stroke-dasharray:4 4}
+.nf .nr{fill:color-mix(in srgb,var(--danger) 10%,var(--bg));stroke:var(--danger);stroke-width:1.6}
+.nf .ngold{fill:color-mix(in srgb,var(--hot) 8%,var(--bg));stroke:var(--hot);stroke-width:1.6}
+.nf .eg{stroke:var(--ok);stroke-width:2.2;fill:none}
+.nf .t-g{font-weight:700;font-size:13.5px;fill:var(--ok)}
+.nf .t-ws{fill:var(--on-accent);font-size:13px;opacity:.85}
+#nfm-g path{fill:var(--ok)}
+#mm .nf svg{max-height:calc(100vh - 23rem)}
+#lt .nf svg{max-height:calc(100vh - 21rem)}
+#where .take{margin-top:.4rem}#where .rows .row{padding-block:.18em}
+</style>
+<script>(function(){try{var r=document.documentElement,s=localStorage.getItem('engse207-skin');if(s)r.dataset.skin=s;else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.skin='tokyo';else r.dataset.skin='github';}catch(e){}})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></g></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></g></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g></symbol>
+    <marker id="aText" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker>
+    <marker id="aAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    <marker id="aOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ok)"/></marker>
+    <marker id="aBad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--danger)"/></marker>
+    <marker id="aMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+</svg>
+
+<div class="app">
+<header class="topbar">
+  <div class="brand"><svg aria-hidden="true"><use href="#i-layers"/></svg>ENGSE207 <small>Software Architecture</small></div>
+  <div class="crumb" id="crumb"><b>ครั้งที่ 4</b></div>
+  <div class="tools">
+    <button class="btn" id="tocBtn" type="button" title="สารบัญ (O)"><svg aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">สารบัญ</span></button>
+    <div class="fontgroup" role="group" aria-label="ขนาดตัวอักษร">
+      <button class="btn" id="fontDown" type="button" aria-label="ลดขนาดตัวอักษร" title="ลดขนาดตัวอักษร (−)">A−</button>
+      <button class="btn reset" id="fontReset" type="button" aria-label="คืนขนาดตัวอักษรปกติ" title="คืนขนาดปกติ (0)">100%</button>
+      <button class="btn" id="fontUp" type="button" aria-label="เพิ่มขนาดตัวอักษร" title="เพิ่มขนาดตัวอักษร (+)">A+</button>
+    </div>
+    <button class="btn" id="themeBtn" type="button" title="สลับ theme สว่าง/มืด (T)"><svg aria-hidden="true"><use href="#i-palette"/></svg><span class="lbl" id="themeName">Theme</span></button>
+    <button class="btn" id="fsBtn" type="button" aria-label="เต็มจอ" title="เต็มจอ (F)" style="width:32px;padding:0;justify-content:center"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="nfm-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+<!-- ===================================================== ปก -->
+<section class="slide" id="cover" data-section="เริ่มต้น" data-title="Layered และ Modular Monolith">
+ <div class="slide-inner">
+  <div class="cover-grid">
+   <div>
+    <p class="eyebrow">ENGSE207 · ครั้งที่ 4 · สไลด์ 1</p>
+    <h1 style="font-size:calc(1.7rem + 1.4vw)">Layered<br>และ Modular Monolith</h1>
+    <p class="display-en">From one file to layers and modules: Task Board v2</p>
+    <p class="tagline">ครั้งนี้ย้าย v1 เป็น <b>v2</b> เพราะตัวเลขของ QS-1 แล้ววัดซ้ำว่าได้อะไรจริง</p>
+    <div class="chips"><span class="chip hl">เอกสารครั้งที่ 4 เรื่องที่ 1 ถึง 4</span><span class="chip">CLO1</span><span class="chip">CLO2</span><span class="chip">CLO4</span></div>
+   </div>
+   <figure class="fig nf">
+    <svg class="nfs" viewBox="0 0 560 400" role="img" aria-label="ซ้าย v1 แอปก้อนเดียวที่มีสามเรื่องปนกัน ขวา v2 แอปที่แบ่งเป็นสามชั้น routes services repositories ทั้งสองยังเป็นแอปตัวเดียวคู่กับฐานข้อมูล">
+     <text x="130" y="40" text-anchor="middle" class="t-h">v1</text>
+     <rect x="40" y="60" width="180" height="200" rx="12" class="no"/>
+     <text x="130" y="100" text-anchor="middle" class="t-c">server.js</text>
+     <text x="130" y="140" text-anchor="middle" class="t-x">รับคำขอ</text><text x="130" y="164" text-anchor="middle" class="t-x">กฎของงาน</text><text x="130" y="188" text-anchor="middle" class="t-x">SQL</text>
+     <text x="130" y="230" text-anchor="middle" class="t-r">ปนกันในทุก route</text>
+     <rect x="70" y="300" width="120" height="46" rx="10" class="nn"/><text x="130" y="329" text-anchor="middle" class="t-w">db</text>
+     <path d="M130 262 V296" class="e" marker-end="url(#nfm-n)"/>
+     <g data-s="1">
+     <path d="M240 160 H300" class="eo" marker-end="url(#nfm-o)"/>
+     <text x="430" y="40" text-anchor="middle" class="t-h">v2</text>
+     <rect x="320" y="60" width="220" height="200" rx="12" class="zone"/>
+     <rect x="340" y="78" width="180" height="46" rx="8" class="nb"/><text x="430" y="107" text-anchor="middle" class="t-c">routes</text>
+     <rect x="340" y="138" width="180" height="46" rx="8" class="no"/><text x="430" y="167" text-anchor="middle" class="t-c">services</text>
+     <rect x="340" y="198" width="180" height="46" rx="8" class="nt"/><text x="430" y="227" text-anchor="middle" class="t-c">repositories</text>
+     <rect x="370" y="300" width="120" height="46" rx="10" class="nn"/><text x="430" y="329" text-anchor="middle" class="t-w">db</text>
+     <path d="M430 262 V296" class="e" marker-end="url(#nfm-n)"/>
+     <text x="280" y="386" text-anchor="middle" class="t-s">ทั้งสองรุ่นยังเป็นแอปตัวเดียว คู่กับฐานข้อมูล</text>
+     </g>
+    </svg>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<!-- ===================================================== ครั้งนี้อยู่ตรงไหน -->
+<section class="slide" id="where" data-section="เริ่มต้น" data-title="ขั้นที่สามถึงห้าของการย้ายรุ่น">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">ครั้งที่ 4 จาก 15 · ช่วงที่ 2 จัดโครงสร้างและสื่อสารแบบ · ครั้งที่ 1 รูปที่ 1.7</p>
+   <h2 class="title">ครั้งนี้ทำขั้นที่เหลือของการย้ายรุ่น สำหรับปัญหาแรก</h2>
+  </header>
+  <div class="rows">
+   <div class="row"><span class="n">1</span><div><b>มี driver ใหม่</b><span>brief บอกว่ากฎของงานจะเพิ่มขึ้นเรื่อย ๆ</span></div></div>
+   <div class="row"><span class="n">2</span><div><b>พบปัญหาที่วัดได้ <span class="tagv">ครั้งที่ 2–3</span></b><span>v1 แก้กฎชื่องาน 2 ที่ · QS-1 ตั้งเกณฑ์ตัวอย่างไว้ที่เดียว</span></div></div>
+   <div class="row now" data-s="1"><span class="n">3</span><div><b>เทียบทางเลือกอย่างน้อยสองทาง <span class="tagv now">ครั้งนี้</span></b><span>รวมทางที่ไม่เปลี่ยนอะไรเลย</span></div></div>
+   <div class="row now" data-s="2"><span class="n">4</span><div><b>ใช้รุ่นใหม่ แล้ววัดซ้ำ <span class="tagv now">ครั้งนี้</span></b><span>วัดด้วยวิธีเดิม จึงเทียบกับ v1 ได้</span></div></div>
+   <div class="row now" data-s="3"><span class="n">5</span><div><b>ยอมรับต้นทุนของรุ่นใหม่ <span class="tagv now">ครั้งนี้</span></b><span>เขียนไว้ให้ชัด ว่า v2 แลกอะไร และไม่ได้แก้อะไร</span></div></div>
+  </div>
+  <p class="take" data-s="4"><small>คำถามของทั้งครั้ง</small>การแบ่งโค้ดเป็นชั้น <b>แก้อะไรได้จริง</b> และ <b>ไม่ได้แก้อะไร</b></p>
+ </div>
+</section>
+
+<!-- ===================================================== ต่อจากครั้งที่ 3 -->
+<section class="slide" id="recap" data-section="เริ่มต้น" data-title="ครั้งที่ 3 ส่งต่ออะไรมา">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">ต่อจากครั้งที่ 3 · ข้อ 5.4 และตารางที่ 3.16</p>
+   <h2 class="title">ครั้งที่ 3 ส่งตัวเลขมาให้ แต่ละตัวโยงกับโครงสร้างคนละข้อ</h2>
+  </header>
+  <table class="tb md">
+   <tr><th>ตัวเลข</th><th>โยงกับคุณสมบัติของ v1</th><th data-s="1">v2 คาดว่า</th></tr>
+   <tr><td class="k">QS-1 แก้กฎชื่องาน · 2 ที่</td><td>กฎของงานกระจายอยู่ใน route</td><td data-s="1"><b>เปลี่ยน</b> คาดว่ากฎย้ายไปที่เดียว</td></tr>
+   <tr><td class="k">E2 deploy ใหม่</td><td>ทุกหน้าอยู่ใน process เดียว ติดตั้งเป็นหน่วยเดียว</td><td data-s="2">ไม่เปลี่ยน</td></tr>
+   <tr><td class="k">E3 รายงานหนัก</td><td>ทุกคำขอใช้ CPU ของ process เดียวกัน</td><td data-s="2">ไม่เปลี่ยน</td></tr>
+  </table>
+  <p class="take" data-s="3"><small>วันนี้</small>แก้ตัวเลข<b>ตัวแรก</b> แล้วพิสูจน์ด้วยการวัดซ้ำว่าตัวอื่น<b>ยังเหมือนเดิม</b></p>
+ </div>
+</section>
+
+<!-- ===================================================== วันนี้ -->
+<section class="slide" id="today" data-section="เริ่มต้น" data-title="วันนี้สี่เรื่อง">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">หลังจบสไลด์ชุดนี้ · เรียงตามลำดับการย้ายรุ่น</p>
+   <h2 class="title">วันนี้สี่เรื่อง แต่ละเรื่องใช้ในแล็บ</h2>
+  </header>
+  <div class="rows today5">
+   <div class="row"><span class="n">1</span><b>จากตัวเลข v1 สู่การแยกชั้น</b><span>บอกได้ว่าทำไมกฎข้อเดียวต้องแก้หลายที่ และเทียบทางเลือกด้วย QS-1 กับต้นทุน <span class="tagv">CLO1 CLO2</span></span></div>
+   <div class="row"><span class="n">2</span><b>ชั้นและทิศทางการพึ่งพา</b><span>บอกหน้าที่ของแต่ละชั้น ตรวจทิศทางจากโค้ด และตามคำขอผ่านสามชั้น <span class="tagv">CLO4 · แล็บ B</span></span></div>
+   <div class="row"><span class="n">3</span><b>layer กับ tier · Modular Monolith</b><span>แยกการแบ่งในโค้ดออกจากการแยกการติดตั้ง และเทียบสามแบบ <span class="tagv">CLO1 CLO2 · แล็บ E</span></span></div>
+   <div class="row"><span class="n">4</span><b>ย้ายอย่างปลอดภัยและวัดซ้ำ</b><span>ย้ายทีละส่วน ตรวจถดถอย วัด QS-1 ซ้ำ และเขียนเหตุผล <span class="tagv">CLO2 CLO4 · แล็บ C D E F</span></span></div>
+  </div>
+  <p class="src" data-s="1">เลขเรื่องตรงกับเอกสารประกอบการเรียนครั้งที่ 4 ฉบับ 1.0 · เรื่องที่ 5 งานก่อนคาบ ในคาบ และหลังเรียน อยู่ในเอกสารและใบงาน</p>
+ </div>
+</section>
+
+<!-- ===================================================== เรื่องที่ 1 -->
+<section class="slide dv" id="d1" data-topic="1" data-section="จากตัวเลข v1 สู่การแยกชั้น" data-title="หน้าเปิดเรื่องที่ 1">
+ <div class="slide-inner">
+  <div class="dvk">เรื่องที่ <b>1</b></div>
+  <h2 class="dvt">จากตัวเลขของ v1 สู่การแยกชั้น</h2>
+  <p class="dvq">ทำไมกฎข้อเดียวต้องแก้สองที่ และทางเลือกใดแก้ปัญหานี้ได้คุ้มที่สุด</p>
+  <div class="dvgoal"><span>จบเรื่องนี้ ทำได้</span><b>อธิบายว่าทำไมกฎข้อเดียวใน v1 ต้องแก้หลายที่ เสนอทางเลือกอย่างน้อยสองทาง และเทียบด้วย QS-1 กับต้นทุน</b><i>CLO1 CLO2</i></div>
+  <ol class="dvmap"><li class="cur"><i>1</i><span>จากตัวเลข v1 สู่การแยกชั้น</span></li><li class=""><i>2</i><span>ชั้นและทิศทางการพึ่งพา</span></li><li class=""><i>3</i><span>layer กับ tier · Modular Monolith</span></li><li class=""><i>4</i><span>ย้ายอย่างปลอดภัยและวัดซ้ำ</span></li></ol>
+ </div>
+</section>
+
+<section class="slide" id="mix" data-topic="1" data-section="จากตัวเลข v1 สู่การแยกชั้น" data-title="สามเรื่องปนอยู่ใน route เดียว">
+ <div class="slide-inner">
+  <div class="ttag"><i>1</i>จากตัวเลข v1 สู่การแยกชั้น</div>
+  <header>
+   <p class="eyebrow">1.1 สามเรื่องปนอยู่ใน route เดียว · รูปที่ 4.1</p>
+   <h2 class="title">ทุก route ของ v1 ทำสามเรื่อง กฎจึงไม่มีที่อยู่ของตัวเอง</h2>
+  </header>
+  <figure class="fig nf"><svg class="nfs" viewBox="0 0 760 268" role="img" aria-label="สอง route ของ v1 ใน server.js คือ POST /api/tasks และ PATCH /api/tasks/:id แต่ละ route มีสามแถบ คือรับคำขอ กฎชื่องาน และ SQL แถบกฎชื่องานของทั้งสอง route ถูกชี้ว่าเป็นกฎเดียวกันที่เขียนซ้ำ">
+<text x="20" y="24" class="t-h">server.js ของ v1</text>
+<rect x="20" y="40" width="330" height="200" rx="10" class="n"/>
+<text x="36" y="66" class="t-m">app.post("/api/tasks", …)</text>
+<rect x="36" y="80" width="298" height="40" rx="6" class="nb"/><text x="50" y="105" class="t-c">รับคำขอ: อ่าน req.body</text>
+<rect x="36" y="128" width="298" height="40" rx="6" class="no"/><text x="50" y="153" class="t-c">กฎ: ชื่อยาว 3–120 ตัวอักษร</text>
+<rect x="36" y="176" width="298" height="40" rx="6" class="nt"/><text x="50" y="201" class="t-c">ข้อมูล: INSERT INTO tasks</text>
+<rect x="410" y="40" width="330" height="200" rx="10" class="n"/>
+<text x="426" y="66" class="t-m">app.patch("/api/tasks/:id", …)</text>
+<rect x="426" y="80" width="298" height="40" rx="6" class="nb"/><text x="440" y="105" class="t-c">รับคำขอ: อ่าน req.params, req.body</text>
+<rect x="426" y="128" width="298" height="40" rx="6" class="no"/><text x="440" y="153" class="t-c">กฎ: ชื่อยาว 3–120 ตัวอักษร</text>
+<rect x="426" y="176" width="298" height="40" rx="6" class="nt"/><text x="440" y="201" class="t-c">ข้อมูล: UPDATE tasks</text>
+<g data-s="1"><path d="M336 148 H422" class="er dash"/>
+<text x="380" y="262" text-anchor="middle" class="t-r">กฎข้อเดียวกันเขียนสองที่ เปลี่ยนกฎต้องแก้ทั้งสองที่</text>
+<path d="M380 252 V152" class="er" marker-end="url(#nfm-r)"/>
+</g></svg></figure>
+  <p class="take" data-s="2"><small>ผลที่ตามมา</small>ลืมแก้ที่หนึ่ง ระบบจะ<b>ยอมรับชื่อที่ผิดกฎผ่านทางที่ลืม</b> และตรวจด้วยกรณีเดิมไม่เจอ</p>
+ </div>
+</section>
+
+<section class="slide" id="why" data-topic="1" data-section="จากตัวเลข v1 สู่การแยกชั้น" data-title="แต่ละเรื่องเปลี่ยนด้วยเหตุผลต่างกัน">
+ <div class="slide-inner">
+  <div class="ttag"><i>1</i>จากตัวเลข v1 สู่การแยกชั้น</div>
+  <header>
+   <p class="eyebrow">1.2 แต่ละเรื่องเปลี่ยนด้วยเหตุผลต่างกัน · ตารางที่ 4.2 · ครั้งที่ 2 ข้อ 1.2</p>
+   <h2 class="title">เปลี่ยนคนละเหตุ แต่ใน v1 ต้องเปิดไฟล์เดียวกันทุกครั้ง</h2>
+  </header>
+  <table class="tb md">
+<tr><th>การเปลี่ยนแปลง</th><th>เหตุของการเปลี่ยน</th><th>ส่วนที่ต้องแตะใน v1</th></tr>
+<tr data-s="1"><td class="k">กฎชื่องานเปลี่ยนจาก 3–120 เป็นค่าอื่น</td><td>วิธีทำงานของทีมเปลี่ยน</td><td>ทุก route ที่รับชื่องาน ใน <code>server.js</code></td></tr>
+<tr data-s="2"><td class="k">เพิ่มช่องวันครบกำหนดในคำขอสร้างงาน</td><td>หน้าจอหรือผู้เรียก API ต้องการข้อมูลใหม่</td><td>route สร้างงาน ทั้งส่วนรับคำขอ กฎ และ SQL</td></tr>
+<tr data-s="3"><td class="k">ย้ายข้อมูลไปตารางใหม่หรือฐานข้อมูลอื่น</td><td>โครงข้อมูลหรือเทคโนโลยีเปลี่ยน</td><td>คำสั่ง SQL ที่กระจายอยู่ในทุก route</td></tr>
+</table>
+  <p class="take" data-s="4"><small>ภาษาของครั้งที่ 1</small>แต่ละ route มี <b>cohesion ต่ำ</b> และกฎของงาน<b>กระจาย</b>อยู่หลายกล่อง</p>
+ </div>
+</section>
+
+<section class="slide" id="options" data-topic="1" data-section="จากตัวเลข v1 สู่การแยกชั้น" data-title="ทางเลือกก่อนเปลี่ยนรุ่น">
+ <div class="slide-inner">
+  <div class="ttag"><i>1</i>จากตัวเลข v1 สู่การแยกชั้น</div>
+  <header>
+   <p class="eyebrow">1.3 ทางเลือกก่อนเปลี่ยนรุ่น · ตารางที่ 4.3 · ขั้นที่ 3 ของการย้ายรุ่น</p>
+   <h2 class="title">สามทางเลือก เทียบด้วยเกณฑ์เดียวกัน</h2>
+  </header>
+  <table class="tb sm">
+<tr><th>เกณฑ์</th><th>คง v1</th><th>ดึงกฎเป็นฟังก์ชันเดียว</th><th>จัดโค้ดเป็นชั้น (v2)</th></tr>
+<tr data-s="1"><td class="k">จุดที่ต้องแก้เมื่อเปลี่ยนกฎชื่องาน</td><td>สองที่ (วัดได้ในครั้งที่ 2)</td><td>คาดว่าที่เดียว</td><td>คาดว่าที่เดียว (ทีมวัดในแล็บส่วน E)</td></tr>
+<tr data-s="2"><td class="k">กฎข้อใหม่ในอนาคตอยู่ที่ไหน</td><td>แล้วแต่ผู้เขียน</td><td>แล้วแต่ผู้เขียน</td><td>ชั้น service เสมอ</td></tr>
+<tr data-s="3"><td class="k">SQL อยู่ที่ไหน</td><td>ทุก route</td><td>ทุก route</td><td>ชั้น repository</td></tr>
+<tr data-s="4"><td class="k">ต้นทุนวันนี้</td><td>ไม่มี</td><td>ต่ำ</td><td>สูงกว่า ต้องย้ายโค้ดและตรวจว่าพฤติกรรมไม่เปลี่ยน</td></tr>
+<tr data-s="5"><td class="k">สิ่งที่ไม่ได้แก้</td><td>ทุกอย่าง</td><td>การปนกันของ SQL และการรับคำขอ</td><td>ยังเป็นโปรแกรมเดียว (เรื่องที่ 3)</td></tr>
+</table>
+  <p class="take" data-s="6"><small>ทำไมเลือก v2</small>เพราะ<b>ตัวเลข QS-1</b> และ<b>กฎที่รู้ว่าจะมาถึง</b> เช่น ครั้งที่ 6 จะเปลี่ยนกฎการมอบหมายงาน ไม่ใช่เพราะรู้สึกว่าแบบชั้นดีกว่า</p>
+ </div>
+</section>
+
+<section class="slide" id="q1" data-topic="1" data-section="จากตัวเลข v1 สู่การแยกชั้น" data-title="คำถามท้ายเรื่องที่ 1">
+ <div class="slide-inner">
+  <div class="ttag"><i>1</i>จากตัวเลข v1 สู่การแยกชั้น</div>
+  <header><p class="eyebrow">คำถามท้ายเรื่องที่ 1 · คิดคำตอบก่อน แล้วดูแนวคำตอบ</p></header>
+  <div class="qz">
+ <div class="qi" data-h="2">
+  <span class="qno">ข้อ 1 จาก 3</span>
+  <p class="qs long">ถ้า Task Board จะไม่มีกฎใหม่อีกเลย ทางเลือกใดในตารางที่ 4.3 คุ้มที่สุด</p>
+  <p class="qa" data-s="1"><b>ดึงกฎเป็นฟังก์ชันเดียว</b>แก้ QS-1 ได้ด้วยต้นทุนต่ำ · เหตุผลของการแยกชั้นมาจากกฎที่จะเพิ่มขึ้น ถ้าไม่มีเหตุนั้น การย้ายทั้งระบบไม่คุ้ม</p>
+ </div>
+ <div class="qi" data-s="2" data-h="4">
+  <span class="qno">ข้อ 2 จาก 3</span>
+  <p class="qs long">เพื่อนบอกว่า “แยกชั้นแล้วระบบจะเร็วขึ้น” ตรงกับเกณฑ์ในตารางที่ 4.3 หรือไม่</p>
+  <p class="qa" data-s="3"><b>ไม่ตรง</b>ทางเลือกเทียบกันด้วยจำนวนที่ต้องแก้และที่อยู่ของกฎ ซึ่งเป็นเรื่อง modifiability · แยกชั้นในโปรแกรมเดียวไม่ได้เปลี่ยนวิธีใช้ CPU</p>
+ </div>
+ <div class="qi" data-s="4">
+  <span class="qno">ข้อ 3 จาก 3</span>
+  <p class="qs long">ค่าส่งของแอปสั่งอาหารถูกคิดซ้ำในสามหน้า ค่าส่งเป็นเรื่องชนิดใด และควรอยู่ที่ไหน</p>
+  <p class="qa" data-s="5"><b>กฎของธุรกิจ อยู่ที่เดียว</b>เปลี่ยนเมื่อร้านเปลี่ยนนโยบาย ไม่ใช่เพราะหน้าจอหรือฐานข้อมูล · ตรงกับกล่องคิดราคาในรูปที่ 1.5 และชั้น service</p>
+ </div>
+</div>
+ </div>
+</section>
+
+<!-- ===================================================== เรื่องที่ 2 -->
+<section class="slide dv" id="d2" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="หน้าเปิดเรื่องที่ 2">
+ <div class="slide-inner">
+  <div class="dvk">เรื่องที่ <b>2</b></div>
+  <h2 class="dvt">Layered: ชั้นและทิศทางการพึ่งพา</h2>
+  <p class="dvq">แต่ละชั้นรู้เรื่องอะไร และเรียกใครได้บ้าง</p>
+  <div class="dvgoal"><span>จบเรื่องนี้ ทำได้</span><b>บอกหน้าที่ของ route, service และ repository ตรวจทิศทางการพึ่งพาจากโค้ด และตามคำขอหนึ่งเส้นผ่านทั้งสามชั้น</b><i>CLO4</i></div>
+  <ol class="dvmap"><li class="done"><i>1</i><span>จากตัวเลข v1 สู่การแยกชั้น</span></li><li class="cur"><i>2</i><span>ชั้นและทิศทางการพึ่งพา</span></li><li class=""><i>3</i><span>layer กับ tier · Modular Monolith</span></li><li class=""><i>4</i><span>ย้ายอย่างปลอดภัยและวัดซ้ำ</span></li></ol>
+ </div>
+</section>
+
+<section class="slide" id="layers" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="สถาปัตยกรรมแบบชั้น">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header>
+   <p class="eyebrow">2.1 สถาปัตยกรรมแบบชั้น · รูปที่ 4.2</p>
+   <h2 class="title">ชั้นของ v2: คำขอวิ่งลงทางเดียว แต่ละชั้นรู้เรื่องเดียว</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>สถาปัตยกรรมแบบชั้น</b> (layered architecture) คือการจัดโค้ดเป็นชั้นตามหน้าที่ แต่ละชั้นรับผิดชอบเรื่องเดียว และเรียกได้เฉพาะชั้นที่อยู่ถัดลงไป</p>
+  <div data-s="1"><figure class="fig nf"><svg class="nfs" viewBox="0 0 760 330" role="img" aria-label="ชั้นของ Task Board v2 จากบนลงล่าง: หน้าเว็บ public ส่งคำขอ HTTP ไปที่ชั้น routes ซึ่งเรียกชั้น services ซึ่งเรียกชั้น repositories ซึ่งส่ง SQL ไป PostgreSQL ลูกศรชี้ลงทางเดียว ด้านขวาบอกว่าแต่ละชั้นรู้จักอะไร server.js อยู่ด้านซ้ายทำหน้าที่ประกอบระบบ">
+<rect x="140" y="14" width="320" height="44" rx="8" class="n"/><text x="300" y="34" text-anchor="middle" class="t-c">หน้าเว็บ (public/app.js)</text><text x="300" y="50" text-anchor="middle" class="t-x">เหมือน v1</text>
+<rect x="140" y="84" width="320" height="48" rx="8" class="nb"/><text x="300" y="106" text-anchor="middle" class="t-c">routes</text><text x="300" y="123" text-anchor="middle" class="t-m">tasks.routes.js · members.routes.js</text>
+<rect x="140" y="158" width="320" height="48" rx="8" class="no"/><text x="300" y="180" text-anchor="middle" class="t-c">services</text><text x="300" y="197" text-anchor="middle" class="t-m">task.service.js · member.service.js</text>
+<rect x="140" y="232" width="320" height="48" rx="8" class="nt"/><text x="300" y="254" text-anchor="middle" class="t-c">repositories</text><text x="300" y="271" text-anchor="middle" class="t-m">task.repository.js · member.repository.js</text>
+<rect x="210" y="300" width="180" height="26" rx="6" class="nn"/><text x="300" y="318" text-anchor="middle" class="t-w">PostgreSQL</text>
+<path d="M300 60 V80" class="e" marker-end="url(#nfm-n)"/><path d="M300 134 V154" class="e" marker-end="url(#nfm-n)"/><path d="M300 208 V228" class="e" marker-end="url(#nfm-n)"/><path d="M300 282 V296" class="e" marker-end="url(#nfm-n)"/>
+<text x="310" y="75" class="t-x">HTTP + JSON</text>
+<text x="480" y="104" class="t-b">รู้จัก req, res, status code</text><text x="480" y="122" class="t-x">ไม่มีกฎ ไม่มี SQL</text>
+<text x="480" y="178" class="t-b">รู้จักกฎของงาน</text><text x="480" y="196" class="t-x">ไม่รู้จัก HTTP ไม่มี SQL</text>
+<text x="480" y="252" class="t-b">รู้จัก SQL และตาราง</text><text x="480" y="270" class="t-x">ไม่มีกฎ ไม่รู้จัก HTTP</text>
+<rect x="10" y="84" width="118" height="196" rx="8" class="ndash"/><text x="69" y="170" text-anchor="middle" class="t-c">server.js</text><text x="69" y="190" text-anchor="middle" class="t-x">ประกอบระบบ</text><text x="69" y="206" text-anchor="middle" class="t-x">ผูก routes</text>
+</svg></figure></div>
+ </div>
+</section>
+
+<section class="slide" id="roles" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="หน้าที่ของแต่ละชั้น">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header>
+   <p class="eyebrow">2.2 หน้าที่ของแต่ละชั้น · ตารางที่ 4.4</p>
+   <h2 class="title">ช่อง “ห้าม” คือช่องที่ใช้ตรวจโค้ดจริงได้</h2>
+  </header>
+  <table class="tb md">
+<tr><th>ชั้น</th><th>รู้จัก</th><th>เรียกได้</th><th>ห้าม</th></tr>
+<tr data-s="1"><td class="k">routes</td><td>req, res, URL และ status code</td><td>service ของโมดูลตัวเอง</td><td>มีกฎของงาน มี SQL เรียก repository ตรง</td></tr>
+<tr data-s="2"><td class="k">services</td><td>กฎของงาน และชนิดของข้อผิดพลาด</td><td>repository ของโมดูลตัวเอง และ service ของโมดูลอื่น</td><td>รู้จัก req หรือ res ตอบ status code มี SQL</td></tr>
+<tr data-s="3"><td class="k">repositories</td><td>SQL ชื่อตารางและคอลัมน์</td><td>ตัวเชื่อมฐานข้อมูล <code>db.js</code></td><td>มีกฎของงาน เรียก service</td></tr>
+</table>
+  <p class="take" data-s="4"><small>ตรวจง่าย</small>มี <b><code>SELECT</code></b> ในไฟล์ route หรือมี <b><code>res.status</code></b> ในไฟล์ service แปลว่าผิดกติกา</p>
+ </div>
+</section>
+
+<section class="slide" id="dep" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="ทิศทางการพึ่งพา">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header>
+   <p class="eyebrow">2.3 ทิศทางการพึ่งพา</p>
+   <h2 class="title">พึ่งพาลงทางเดียว และตรวจได้จากบรรทัด require</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>ทิศทางการพึ่งพา</b> (dependency direction) คือทิศที่ส่วนหนึ่งของโค้ดต้องรู้จักอีกส่วนหนึ่งจึงทำงานได้ ถ้าไฟล์ A <code>require</code> ไฟล์ B แปลว่า A พึ่งพา B</p>
+  <div class="cols" style="--n:3">
+   <div class="col" data-s="1"><p class="k">ถูก</p><h3>ลงทางเดียว</h3><p class="mu">route พึ่งพา service · service พึ่งพา repository · ชั้นล่างไม่รู้ว่ามีชั้นบน จึงใช้ซ้ำได้ เช่น API ของ v3</p></div>
+   <div class="col" data-s="2"><p class="k">ผิดแบบที่ 1</p><h3>ข้ามชั้น</h3><p class="mu">route เรียก repository ตรง กฎใน service ถูกข้ามไปเงียบ ๆ</p></div>
+   <div class="col" data-s="2"><p class="k">ผิดแบบที่ 2</p><h3>ย้อนขึ้น</h3><p class="mu">repository เรียก service สองชั้นพึ่งพากันไปมา แยกออกจากกันไม่ได้อีก</p></div>
+  </div>
+  <pre class="cmdl" data-s="3"><span class="c"># Term 1 · ในโฟลเดอร์ของ v2 · ดูว่าแต่ละชั้น require อะไร</span>
+grep -n "require(" app/src/routes/*.js app/src/services/*.js app/src/repositories/*.js</pre>
+ </div>
+</section>
+
+<section class="slide" id="errors" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="ช่องที่ชั้นคุยกัน">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header>
+   <p class="eyebrow">2.4 ช่องที่ชั้นคุยกัน และการแปลงข้อผิดพลาด · ตารางที่ 4.5</p>
+   <h2 class="title">service โยนข้อผิดพลาดตามชนิด route แปลงเป็น status code</h2>
+  </header>
+  <p class="lead">ผู้เรียกรู้แค่ <b>interface</b> ของชั้น: ชื่อฟังก์ชัน ค่าเข้า ค่าออก และข้อผิดพลาดที่อาจถูกโยน</p>
+  <div data-s="1"><table class="tb md">
+<tr><th>ข้อผิดพลาด</th><th>ความหมาย</th><th>route ตอบ</th></tr>
+<tr><td class="k"><code>ValidationError</code></td><td>ข้อมูลผิดกฎของงาน เช่น ชื่องานสั้นเกินไป</td><td>400 พร้อมข้อความของ error</td></tr>
+<tr><td class="k"><code>NotFoundError</code></td><td>ไม่พบสิ่งที่ขอ เช่น ไม่มีงาน id นี้</td><td>404 พร้อมข้อความของ error</td></tr>
+<tr><td class="k">ข้อผิดพลาดอื่นทั้งหมด</td><td>ระบบขัดข้อง เช่น ฐานข้อมูลหยุด หรือ SQL ผิด</td><td>500 “เกิดข้อผิดพลาดในระบบ” และเขียนรายละเอียดลง log</td></tr>
+</table></div>
+  <p class="take" data-s="2"><small>ทำไม</small>ถ้า service ตอบ 400 เอง มันจะ<b>ผูกกับ HTTP</b> และใช้กับผู้เรียกแบบอื่นไม่ได้</p>
+ </div>
+</section>
+
+<section class="slide" id="flow" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="ตามคำขอสร้างงานผ่านสามชั้น">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header>
+   <p class="eyebrow">2.5 ตามคำขอ “สร้างงาน” ผ่านสามชั้น · รูปที่ 4.3 · ชื่อเดียวกับครั้งที่ 1 ตารางที่ 1.16</p>
+   <h2 class="title">ทางสำเร็จได้ 201 · ทางผิดกฎหยุดที่ checkTitle ได้ 400</h2>
+  </header>
+  <figure class="fig nf"><svg class="nfs" viewBox="0 0 760 300" role="img" aria-label="แผนภาพลำดับของคำขอสร้างงานใน v2 เส้นชีวิตห้าเส้น คือหน้าเว็บ tasks.routes task.service task.repository และ PostgreSQL ทางสำเร็จได้ 201 ทางผิดกฎ checkTitle โยน ValidationError แล้ว route ตอบ 400">
+<g class="t-c" text-anchor="middle"><text x="70" y="22">หน้าเว็บ</text><text x="215" y="22">tasks.routes</text><text x="375" y="22">task.service</text><text x="535" y="22">task.repository</text><text x="690" y="22">PostgreSQL</text></g>
+<path d="M70 32 V292" class="life"/><path d="M215 32 V292" class="life"/><path d="M375 32 V292" class="life"/><path d="M535 32 V292" class="life"/><path d="M690 32 V292" class="life"/>
+<path d="M70 56 H211" class="e" marker-end="url(#nfm-n)"/><text x="140" y="50" text-anchor="middle" class="t-m">POST /api/tasks</text>
+<path d="M215 86 H371" class="e" marker-end="url(#nfm-n)"/><text x="295" y="80" text-anchor="middle" class="t-m">createTask(body)</text>
+<rect x="383" y="96" width="108" height="26" rx="5" class="no"/><text x="437" y="114" text-anchor="middle" class="t-m">checkTitle()</text>
+<path d="M375 144 H531" class="e" marker-end="url(#nfm-n)"/><text x="455" y="138" text-anchor="middle" class="t-m">insert(task)</text>
+<path d="M535 168 H686" class="e" marker-end="url(#nfm-n)"/><text x="610" y="162" text-anchor="middle" class="t-m">INSERT … RETURNING</text>
+<path d="M690 188 H539" class="em dash" marker-end="url(#nfm-m)"/><text x="612" y="204" text-anchor="middle" class="t-x">แถวใหม่</text>
+<path d="M535 212 H379" class="em dash" marker-end="url(#nfm-m)"/><path d="M375 228 H219" class="em dash" marker-end="url(#nfm-m)"/>
+<path d="M215 246 H74" class="eg dash" marker-end="url(#nfm-t)"/><text x="142" y="240" text-anchor="middle" class="t-g">201 + งานใหม่</text>
+<g data-s="1"><path d="M395 124 C395 262 300 270 219 270" class="er dash" marker-end="url(#nfm-r)"/><text x="388" y="254" class="t-r">ValidationError</text>
+<path d="M215 286 H74" class="er dash" marker-end="url(#nfm-r)"/><text x="142" y="282" text-anchor="middle" class="t-r">400</text>
+</g></svg></figure>
+  <p class="take" data-s="2"><small>เทียบกับ v1</small>หน้าเว็บได้ <b>status code และข้อมูลเหมือนเดิม</b> ที่ต่างคือที่อยู่ของโค้ด</p>
+ </div>
+</section>
+
+<section class="slide" id="q2" data-topic="2" data-section="ชั้นและทิศทางการพึ่งพา" data-title="คำถามท้ายเรื่องที่ 2">
+ <div class="slide-inner">
+  <div class="ttag"><i>2</i>ชั้นและทิศทางการพึ่งพา</div>
+  <header><p class="eyebrow">คำถามท้ายเรื่องที่ 2 · คิดคำตอบก่อน แล้วดูแนวคำตอบ</p></header>
+  <div class="qz">
+ <div class="qi" data-h="2">
+  <span class="qno">ข้อ 1 จาก 3</span>
+  <p class="qs long">ใน tasks.routes.js มีคนตรวจ “ชื่อยาวเกิน 120 ตอบ 400” ก่อนเรียก service ผิดกติกาข้อใด</p>
+  <p class="qa" data-s="1"><b>route มีกฎของงาน</b>เมื่อกฎเปลี่ยน ต้องแก้ทั้ง route และ checkTitle กลับไปเป็นสองที่ และถ้าแก้ไม่ครบ สองที่จะตอบไม่ตรงกัน</p>
+ </div>
+ <div class="qi" data-s="2" data-h="4">
+  <span class="qno">ข้อ 2 จาก 3</span>
+  <p class="qs long">ทำไม task.service.js จึงโยน ValidationError แทนการตอบ 400 เอง</p>
+  <p class="qa" data-s="3"><b>service ไม่รู้จัก HTTP</b>ถ้าตอบ status code เอง จะผูกกับ Express · ผู้เรียกที่ไม่ใช่ HTTP เช่น ชุดทดสอบ หรือสคริปต์นำเข้างาน จะใช้ service นี้ไม่ได้</p>
+ </div>
+ <div class="qi" data-s="4">
+  <span class="qno">ข้อ 3 จาก 3</span>
+  <p class="qs long">require ในไฟล์ repository มีบรรทัดหนึ่งชี้ไปที่ ../services/task.service แปลว่าอะไร</p>
+  <p class="qa" data-s="5"><b>ย้อนขึ้น</b>repository พึ่งพา service สองชั้นจะพึ่งพากันไปมา · ให้ service เป็นผู้เรียก repository แทน</p>
+ </div>
+</div>
+ </div>
+</section>
+
+<!-- ===================================================== เรื่องที่ 3 -->
+<section class="slide dv" id="d3" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="หน้าเปิดเรื่องที่ 3">
+ <div class="slide-inner">
+  <div class="dvk">เรื่องที่ <b>3</b></div>
+  <h2 class="dvt">layer กับ tier และ Modular Monolith</h2>
+  <p class="dvq">แบ่งโค้ดเป็นชั้นแล้ว อะไรเปลี่ยน และอะไรยังเหมือนเดิม</p>
+  <div class="dvgoal"><span>จบเรื่องนี้ ทำได้</span><b>แยกการแบ่งชั้นในโค้ดออกจากการแยกการติดตั้ง บอกได้ว่าตัวเลขใดจะเปลี่ยนใน v2 และเทียบ Monolith, Layered กับ Client–Server</b><i>CLO1 CLO2</i></div>
+  <ol class="dvmap"><li class="done"><i>1</i><span>จากตัวเลข v1 สู่การแยกชั้น</span></li><li class="done"><i>2</i><span>ชั้นและทิศทางการพึ่งพา</span></li><li class="cur"><i>3</i><span>layer กับ tier · Modular Monolith</span></li><li class=""><i>4</i><span>ย้ายอย่างปลอดภัยและวัดซ้ำ</span></li></ol>
+ </div>
+</section>
+
+<section class="slide" id="lt" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="layer กับ tier">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header>
+   <p class="eyebrow">3.1 layer คือขอบเขตในโค้ด tier คือการแยกการติดตั้ง · รูปที่ 4.4</p>
+   <h2 class="title">v2 มีสาม layer แต่ยังเป็นสองชิ้นที่รันเหมือน v1</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>layer</b> คือขอบเขตหน้าที่ในโค้ด ส่วน <b>tier</b> คือส่วนของระบบที่ติดตั้งและรันแยกกัน คุยกันผ่านเครือข่าย</p>
+  <div data-s="1"><figure class="fig nf"><svg class="nfs" viewBox="0 0 760 270" role="img" aria-label="ซ้าย v2: container app หนึ่งตัวมีสาม layer อยู่ข้างใน คือ routes services repositories และ container db อีกตัว เป็นสองชิ้นเหมือน v1 ขวา v3: container web api และ db สามตัว api ข้างในยังมีสาม layer หน้าเว็บกับ API คุยผ่านเครือข่าย">
+<text x="180" y="22" text-anchor="middle" class="t-h">v2 · ครั้งที่ 4</text>
+<rect x="30" y="36" width="300" height="160" rx="10" class="zone"/><text x="46" y="58" class="t-c">container app · process เดียว</text>
+<rect x="60" y="70" width="240" height="30" rx="6" class="nb"/><text x="180" y="90" text-anchor="middle" class="t-c">routes</text>
+<rect x="60" y="108" width="240" height="30" rx="6" class="no"/><text x="180" y="128" text-anchor="middle" class="t-c">services</text>
+<rect x="60" y="146" width="240" height="30" rx="6" class="nt"/><text x="180" y="166" text-anchor="middle" class="t-c">repositories</text>
+<rect x="110" y="218" width="140" height="34" rx="8" class="nn"/><text x="180" y="240" text-anchor="middle" class="t-w">db</text>
+<path d="M180 198 V214" class="e" marker-end="url(#nfm-n)"/>
+<text x="350" y="130" class="t-s">3 layer</text><text x="350" y="148" class="t-s">2 ชิ้นที่รัน</text>
+<text x="580" y="22" text-anchor="middle" class="t-h">v3 · ครั้งที่ 5</text>
+<rect x="450" y="36" width="110" height="60" rx="10" class="nv"/><text x="505" y="62" text-anchor="middle" class="t-c">web</text><text x="505" y="80" text-anchor="middle" class="t-x">container</text>
+<rect x="600" y="36" width="140" height="160" rx="10" class="zone"/><text x="670" y="58" text-anchor="middle" class="t-c">api</text>
+<rect x="614" y="70" width="112" height="30" rx="6" class="nb"/><text x="670" y="90" text-anchor="middle" class="t-x">routes</text>
+<rect x="614" y="108" width="112" height="30" rx="6" class="no"/><text x="670" y="128" text-anchor="middle" class="t-x">services</text>
+<rect x="614" y="146" width="112" height="30" rx="6" class="nt"/><text x="670" y="166" text-anchor="middle" class="t-x">repositories</text>
+<rect x="600" y="218" width="140" height="34" rx="8" class="nn"/><text x="670" y="240" text-anchor="middle" class="t-w">db</text>
+<path d="M562 66 H596" class="eb" marker-end="url(#nfm-b)"/><text x="579" y="114" text-anchor="middle" class="t-x">HTTP</text><text x="579" y="130" text-anchor="middle" class="t-x">ผ่าน</text><text x="579" y="146" text-anchor="middle" class="t-x">เครือข่าย</text>
+<path d="M670 198 V214" class="e" marker-end="url(#nfm-n)"/>
+<text x="460" y="234" class="t-s">3 ชิ้นที่รัน</text>
+</svg></figure></div>
+ </div>
+</section>
+
+<section class="slide" id="lttab" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="layer กับ tier ต่างกันอย่างไร">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header>
+   <p class="eyebrow">3.1 · ตารางที่ 4.6</p>
+   <h2 class="title">สองคำนี้แยกคนละอย่าง และใช้ร่วมกันได้</h2>
+  </header>
+  <table class="tb md">
+<tr><th></th><th>layer</th><th>tier</th></tr>
+<tr data-s="1"><td class="k">แยกอะไร</td><td>หน้าที่ในโค้ด</td><td>การติดตั้งและการรัน</td></tr>
+<tr data-s="2"><td class="k">ดูได้จาก</td><td>โฟลเดอร์ และบรรทัด <code>require</code></td><td>จำนวน container หรือ process ใน <code>docker compose ps</code></td></tr>
+<tr data-s="3"><td class="k">ชั้นคุยกันอย่างไร</td><td>เรียกฟังก์ชันใน process เดียวกัน</td><td>ส่งคำขอผ่านเครือข่าย</td></tr>
+<tr data-s="4"><td class="k">ช่วยเรื่องใด</td><td>แก้ในที่เดียว อ่านง่าย ทดสอบทีละชั้นได้</td><td>ติดตั้ง ขยาย และหยุดแยกกันได้</td></tr>
+<tr data-s="5"><td class="k">ใน Task Board</td><td>สาม layer ตั้งแต่ v2</td><td>v1 และ v2 มีสอง tier คือ app กับ db · v3 แยกหน้าเว็บเป็น tier ที่สาม</td></tr>
+</table>
+  <p class="take" data-s="6"><small>จึงทำนายได้</small>QS-1 <b>เปลี่ยน</b> เพราะโยงกับที่อยู่ของกฎ · deploy และงานหนัก<b>ไม่เปลี่ยน</b> เพราะยังรันเป็นหน่วยเดียว</p>
+ </div>
+</section>
+
+<section class="slide" id="mm" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="Modular Monolith">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header>
+   <p class="eyebrow">3.2 Modular Monolith: แบ่งตามความสามารถของระบบ · รูปที่ 4.5</p>
+   <h2 class="title">ตัดสองแนว: แนวนอนเป็น layer แนวตั้งเป็นโมดูล</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>Modular Monolith</b> คือระบบที่ติดตั้งและรันเป็นหน่วยเดียว แต่โค้ดข้างในแบ่งเป็นโมดูลตามความสามารถของระบบ และคุยกับโมดูลอื่นผ่านช่องที่กำหนดเท่านั้น</p>
+  <div data-s="1"><figure class="fig nf"><svg class="nfs" viewBox="0 0 760 262" role="img" aria-label="ตารางของ v2 แถวคือ layer routes services repositories คอลัมน์คือโมดูล task และ member แต่ละช่องคือไฟล์ คอลัมน์ขวาคือ legacy.routes.js ที่ยังไม่แบ่ง ลูกศรสีเขียวจาก task.service ไป member.service แปลว่าเรียกได้ ลูกศรสีแดงจาก task.service ไป member.repository ถูกขีดฆ่า แปลว่าห้าม">
+<g class="t-c" text-anchor="middle"><text x="250" y="22">โมดูล task</text><text x="450" y="22">โมดูล member</text><text x="650" y="22">ยังไม่ย้าย</text></g>
+<g class="t-c"><text x="16" y="62">routes</text><text x="16" y="132">services</text><text x="16" y="202">repositories</text></g>
+<rect x="160" y="38" width="180" height="40" rx="6" class="nb"/><text x="250" y="63" text-anchor="middle" class="t-m">tasks.routes.js</text>
+<rect x="360" y="38" width="180" height="40" rx="6" class="nb"/><text x="450" y="63" text-anchor="middle" class="t-m">members.routes.js</text>
+<rect x="560" y="38" width="180" height="180" rx="8" class="ndash"/><text x="650" y="112" text-anchor="middle" class="t-m">legacy.routes.js</text><text x="650" y="136" text-anchor="middle" class="t-x">สถานะ · ลบ · สรุป</text><text x="650" y="156" text-anchor="middle" class="t-x">ยังปนสามเรื่อง</text>
+<rect x="160" y="108" width="180" height="40" rx="6" class="no"/><text x="250" y="133" text-anchor="middle" class="t-m">task.service.js</text>
+<rect x="360" y="108" width="180" height="40" rx="6" class="no"/><text x="450" y="133" text-anchor="middle" class="t-m">member.service.js</text>
+<rect x="160" y="178" width="180" height="40" rx="6" class="nt"/><text x="250" y="203" text-anchor="middle" class="t-m">task.repository.js</text>
+<rect x="360" y="178" width="180" height="40" rx="6" class="nt"/><text x="450" y="203" text-anchor="middle" class="t-m">member.repository.js</text>
+<g data-s="1"><path d="M342 120 H356" class="eg" marker-end="url(#nfm-t)"/>
+<path d="M300 150 C330 176 340 186 356 194" class="er dash" marker-end="url(#nfm-r)"/><text x="318" y="170" class="t-r">✕</text>
+<text x="160" y="246" class="t-g">เรียกได้: service ของโมดูลอื่น</text><text x="450" y="246" class="t-r">ห้าม: repository ของโมดูลอื่น</text>
+</g></svg></figure></div>
+  <p class="take" data-s="3"><small>เหตุผลของกติกา</small>ถ้าอ่านตารางของโมดูลอื่นตรง ๆ เมื่อเขาเปลี่ยนตาราง <b>โมดูลเราพังด้วย</b> (coupling)</p>
+ </div>
+</section>
+
+<section class="slide" id="three" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="เทียบสามแบบ">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header>
+   <p class="eyebrow">3.3 เทียบสามแบบ · ตารางที่ 4.7 · v3 คือครั้งที่ 5</p>
+   <h2 class="title">แต่ละรุ่นแก้คนละเรื่อง และแต่ละรุ่นมีต้นทุนของตัวเอง</h2>
+  </header>
+  <table class="tb sm">
+<tr><th></th><th>v1 Monolith</th><th>v2 Layered และ Modular Monolith</th><th>v3 Client–Server แยก tier</th></tr>
+<tr data-s="1"><td class="k">ชิ้นที่รัน</td><td>app, db</td><td>app, db</td><td>web, api, db</td></tr>
+<tr data-s="2"><td class="k">กฎของงานอยู่ที่</td><td>กระจายใน route</td><td>ชั้น service ที่เดียว</td><td>ชั้น service ของ api</td></tr>
+<tr data-s="3"><td class="k">เปลี่ยนกฎหนึ่งข้อ</td><td>แก้สองที่ (วัดได้)</td><td>คาดว่าที่เดียว</td><td>คาดว่าที่เดียว</td></tr>
+<tr data-s="4"><td class="k">deploy ใหม่</td><td>ทุกหน้าหยุด</td><td>ทุกหน้าหยุด</td><td>หน้าเว็บยังเปิดได้ แต่ใช้งานไม่ได้ระหว่าง api หยุด</td></tr>
+<tr data-s="5"><td class="k">งานหนัก</td><td>กระทบทุกคำขอ</td><td>กระทบทุกคำขอ</td><td>ยังกระทบทุกคำขอของ api (เรื่องของครั้งที่ 10–11)</td></tr>
+<tr data-s="6"><td class="k">ต้นทุนที่เพิ่ม</td><td>ไม่มี เริ่มง่าย</td><td>ไฟล์มากขึ้น ต้องรักษากติกาของชั้น</td><td>ชิ้นมากขึ้น ต้องดูแลการเชื่อมต่อและ CORS</td></tr>
+</table>
+ </div>
+</section>
+
+<section class="slide" id="card" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="บัตรประจำรุ่นของ v2">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header>
+   <p class="eyebrow">3.4 บัตรประจำรุ่นของ v2 · ตารางที่ 4.8 · ครั้งที่ 1 ข้อ 5.4</p>
+   <h2 class="title">ช่อง 1 ถึง 5 ตอบจากรูปและหลักการ ช่อง 6 และ 7 ทีมเติมจากแล็บ</h2>
+  </header>
+  <table class="tb sm">
+<tr><th>ช่อง</th><th>v2</th></tr>
+<tr data-s="1"><td class="k">1 โครงสร้าง</td><td>สองชิ้นที่รัน คือ app และ db ข้างใน app มีสาม layer และแบ่งโมดูลตามความสามารถ</td></tr>
+<tr data-s="2"><td class="k">2 ลักษณะ</td><td>แบ่งโค้ดเป็นชั้นที่พึ่งพาลงทางเดียว และโมดูลที่คุยกันผ่าน service แต่ยังติดตั้งเป็นหน่วยเดียว</td></tr>
+<tr data-s="3"><td class="k">3 จุดแข็ง</td><td>กฎแต่ละข้อมีที่อยู่เดียว อ่านและทดสอบทีละชั้นได้ ยังติดตั้งง่ายเหมือน v1</td></tr>
+<tr data-s="4"><td class="k">4 จุดอ่อน</td><td>ทุกหน้ายังหยุดพร้อมกันเมื่อ deploy และงานหนักยังกระทบทุกคำขอ ไฟล์มากขึ้นและต้องมีวินัยรักษากติกา</td></tr>
+<tr data-s="5"><td class="k">5 cohesion และ coupling</td><td>cohesion ของแต่ละไฟล์สูงขึ้น coupling ระหว่างโมดูลต่ำลงถ้ารักษากติกาข้ามโมดูล</td></tr>
+<tr data-s="6"><td class="k">6 สิ่งที่ผลักไปรุ่นถัดไป</td><td>ทีมเติมจากหลักฐานในแล็บ</td></tr>
+<tr data-s="7"><td class="k">7 ตัววัด</td><td>ทีมเติม: QS-1 ที่วัดซ้ำ และผลของ <code>tools/check/run.sh</code></td></tr>
+</table>
+ </div>
+</section>
+
+<section class="slide" id="q3" data-topic="3" data-section="layer กับ tier · Modular Monolith" data-title="คำถามท้ายเรื่องที่ 3">
+ <div class="slide-inner">
+  <div class="ttag"><i>3</i>layer กับ tier · Modular Monolith</div>
+  <header><p class="eyebrow">คำถามท้ายเรื่องที่ 3 · คิดคำตอบก่อน แล้วดูแนวคำตอบ</p></header>
+  <div class="qz">
+ <div class="qi" data-h="2">
+  <span class="qno">ข้อ 1 จาก 3</span>
+  <p class="qs long">ทีมเขียนว่า “แยกเป็นสามชั้นแล้ว ถ้าฐานข้อมูลหยุด หน้าเว็บยังใช้ได้” ถูกไหม</p>
+  <p class="qa" data-s="1"><b>ไม่ถูก</b>สามชั้นเป็น layer ใน process เดียว ไม่ได้แยกการรัน · คำขอที่ต้องใช้ข้อมูลยังล้มเหมือน v1</p>
+ </div>
+ <div class="qi" data-s="2" data-h="4">
+  <span class="qno">ข้อ 2 จาก 3</span>
+  <p class="qs long">ตามตารางที่ 3.16 ตัวเลขใดคาดว่าจะเปลี่ยนใน v2 และตัวเลขใดไม่เปลี่ยน</p>
+  <p class="qa" data-s="3"><b>QS-1 ลด · deploy และงานหนักไม่เปลี่ยน</b>กฎย้ายไปอยู่ที่ service · แต่ v2 ยังรันเป็น process เดียว ติดตั้งเป็นหน่วยเดียว · ต้องยืนยันด้วยการวัดซ้ำ</p>
+ </div>
+ <div class="qi" data-s="4">
+  <span class="qno">ข้อ 3 จาก 3</span>
+  <p class="qs long">task.repository JOIN ตาราง members เพื่อแสดงชื่อผู้รับผิดชอบ ผิดกติกาข้ามโมดูลไหม</p>
+  <p class="qa" data-s="5"><b>เป็นจุดที่ต้องตัดสินใจ</b>การอ่านอย่างเดียวพร้อมชื่อ คุ้มกว่าการเรียกหลายครั้ง · สิ่งที่ห้ามคือเขียนหรือตัดสินกฎของข้อมูลสมาชิก · เหตุผลแบบนี้เขียนเป็น ADR ในครั้งที่ 6</p>
+ </div>
+</div>
+ </div>
+</section>
+
+<!-- ===================================================== เรื่องที่ 4 -->
+<section class="slide dv" id="d4" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="หน้าเปิดเรื่องที่ 4">
+ <div class="slide-inner">
+  <div class="dvk">เรื่องที่ <b>4</b></div>
+  <h2 class="dvt">ย้ายโครงสร้างอย่างปลอดภัย และวัดซ้ำ</h2>
+  <p class="dvq">รู้ได้อย่างไรว่าย้ายแล้วไม่พัง และได้อะไรจริง</p>
+  <div class="dvgoal"><span>จบเรื่องนี้ ทำได้</span><b>ย้ายโค้ดทีละส่วนโดยพฤติกรรมไม่เปลี่ยน ยืนยันด้วยชุดตรวจ วัด QS-1 ซ้ำด้วยวิธีเดิม และเขียนเหตุผลของ v2 หนึ่งย่อหน้า</b><i>CLO2 CLO4</i></div>
+  <ol class="dvmap"><li class="done"><i>1</i><span>จากตัวเลข v1 สู่การแยกชั้น</span></li><li class="done"><i>2</i><span>ชั้นและทิศทางการพึ่งพา</span></li><li class="done"><i>3</i><span>layer กับ tier · Modular Monolith</span></li><li class="cur"><i>4</i><span>ย้ายอย่างปลอดภัยและวัดซ้ำ</span></li></ol>
+ </div>
+</section>
+
+<section class="slide" id="refac" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="การปรับโครงสร้าง">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.1 การปรับโครงสร้างคือเปลี่ยนที่อยู่ ไม่เปลี่ยนพฤติกรรม</p>
+   <h2 class="title">ย้ายทีละ route ระบบต้องทำงานครบตลอดทาง</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>การปรับโครงสร้าง</b> (refactoring) คือการเปลี่ยนโครงสร้างภายในของโค้ดโดยไม่เปลี่ยนพฤติกรรมที่มองเห็นจากภายนอก</p>
+  <div class="cols" style="--n:2">
+   <div class="col" data-s="1"><p class="k">พฤติกรรมของ Task Board</p><h3>status code + JSON</h3><p class="mu">ส่งคำขอเดิมไปที่ v1 และ v2 ต้องได้ผลเดียวกัน ที่อยู่ของโค้ดข้างในจะเปลี่ยนแค่ไหนก็ได้</p></div>
+   <div class="col" data-s="2"><p class="k">v2 ตอนเริ่ม</p><h3><code>legacy.routes.js</code></h3><p class="mu">route ที่ยังไม่ย้าย คัดลอกจาก v1 ตามเดิมทุกบรรทัด ระบบจึงทำงานครบตั้งแต่วันแรก แล้วค่อยย้ายจนไฟล์นี้ว่าง (แนวคิด Strangler Fig)</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="check" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="การตรวจถดถอย">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.2 การตรวจถดถอยด้วยชุดตรวจเดิม · ตารางที่ 4.9 · <code>bash tools/check/run.sh</code> ที่ Term 1 ในโฟลเดอร์ของ v2</p>
+   <h2 class="title">ชุดตรวจเดียวกัน รันก่อนและหลังทุกการย้าย ต้องได้ผลเท่าเดิม</h2>
+  </header>
+  <p class="defn"><span class="dl">นิยาม</span><b>การตรวจถดถอย</b> (regression check) คือการรันชุดตรวจชุดเดิมหลังเปลี่ยนโค้ด เพื่อยืนยันว่าสิ่งที่เคยทำงานยังทำงานเหมือนเดิม</p>
+  <div data-s="1"><table class="tb sm">
+<tr><th>กลุ่ม</th><th>จำนวนกรณี</th><th>ตัวอย่างสิ่งที่ตรวจ</th></tr>
+<tr><td class="k">ระบบ</td><td>3</td><td>health ตอบ 200 และรายการงานกับสมาชิกโหลดได้</td></tr>
+<tr><td class="k">สร้างงาน</td><td>6</td><td>ชื่อปกติได้ 201 ชื่อว่างหรือยาวผิดกฎได้ 400</td></tr>
+<tr><td class="k">แก้ชื่องาน</td><td>3</td><td>ชื่อถูกกฎได้ 200 ผิดกฎได้ 400 ไม่มีงานได้ 404</td></tr>
+<tr><td class="k">เปลี่ยนสถานะ</td><td>3</td><td>ผลของกฎเรื่องผู้รับผิดชอบ และงานที่ไม่มีอยู่</td></tr>
+<tr><td class="k">ลบงาน</td><td>3</td><td>ผลของกฎเรื่องงานที่กำลังทำ และงานที่ไม่มีอยู่</td></tr>
+<tr><td class="k">สรุป</td><td>1</td><td>จำนวนงานแต่ละสถานะ</td></tr>
+</table></div>
+  <p class="take" data-s="2"><small>ข้อจำกัด</small>ผ่านทุกกรณีแปลว่า<b>กรณีที่ตรวจ</b>ไม่เปลี่ยน เช่น ชื่อว่าง v1 กับ v2 ได้ 400 เหมือนกันแต่<b>ข้อความต่างกัน</b> ชุดตรวจไม่เห็น</p>
+ </div>
+</section>
+
+<section class="slide" id="steps" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="ย้ายหนึ่ง route ทีละขั้น">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.3 ย้ายหนึ่ง route ทีละขั้น · รูปที่ 4.6 · โค้ดคือ <code>task.service.js</code> หลังย้าย route แก้ชื่องาน</p>
+   <h2 class="title">เขียนชั้นล่างขึ้นบน ลบของเก่าเป็นขั้นสุดท้าย</h2>
+  </header>
+  <figure class="fig nf"><svg class="nfs" viewBox="0 0 760 170" role="img" aria-label="ลำดับการย้ายหนึ่ง route หกขั้น: รันชุดตรวจเป็นค่าฐาน ย้าย SQL ไป repository ย้ายกฎไป service เขียน route ใหม่ ลบ route เก่าจาก legacy รันชุดตรวจซ้ำต้องได้ผลเท่าเดิมแล้ว commit">
+<path d="M40 66 H724" class="axis"/>
+<g text-anchor="middle">
+<circle cx="70" cy="66" r="9" class="nk"/><text x="70" y="38" class="t-c">ตรวจค่าฐาน</text><text x="70" y="96" class="t-m">run.sh</text>
+<circle cx="200" cy="66" r="9" class="nt"/><text x="200" y="38" class="t-c">SQL</text><text x="200" y="96" class="t-x">repository</text>
+<circle cx="330" cy="66" r="9" class="no"/><text x="330" y="38" class="t-c">กฎ</text><text x="330" y="96" class="t-x">service</text>
+<circle cx="460" cy="66" r="9" class="nb"/><text x="460" y="38" class="t-c">รับคำขอ</text><text x="460" y="96" class="t-x">route ใหม่</text>
+<circle cx="590" cy="66" r="9" class="nr"/><text x="590" y="38" class="t-c">ลบของเก่า</text><text x="590" y="96" class="t-x">legacy.routes.js</text>
+<circle cx="710" cy="66" r="9" class="nk"/><text x="710" y="38" class="t-c">ตรวจซ้ำ</text><text x="710" y="96" class="t-x">ผลเท่าเดิม</text>
+</g>
+<text x="380" y="140" text-anchor="middle" class="t-s">ได้ผลไม่เท่าเดิม: แก้ก่อน ไม่ไป route ถัดไป · ได้เท่าเดิม: commit แล้วจึงเริ่ม route ถัดไป</text>
+</svg></figure>
+  <pre class="cmdl" data-s="1">async function renameTask(id, input) {
+  const title = checkTitle(input.title);   <span class="c">// กฎเดียวกับตอนสร้าง ไม่เขียนซ้ำ</span>
+  const task = await taskRepository.updateTitle(id, title);
+  if (!task) throw new NotFoundError("ไม่พบงานนี้");
+  return task;
+}</pre>
+ </div>
+</section>
+
+<section class="slide" id="again" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="วัดซ้ำ">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.4 วัดซ้ำ · ขั้นที่ 4 ของการย้ายรุ่น</p>
+   <h2 class="title">วัดตัวที่คาดว่าเปลี่ยน และตัวที่คาดว่าไม่เปลี่ยน</h2>
+  </header>
+  <div class="rows">
+   <div class="row"><span class="n m">QS-1</span><div><b>หัวหน้าทีมขอเปลี่ยนกฎชื่องาน นับว่าต้องแก้กี่ที่</b><span>คำขอเดียวกับที่ใช้วัด v1 จึงเทียบกันได้ · ยืนยันว่าแก้ครบด้วย <code>TITLE_MIN=5 TITLE_MAX=80 bash tools/check/run.sh</code></span></div></div>
+   <div class="row" data-s="1"><span class="n m">E3</span><div><b>วัดผลของงานหนักซ้ำบน v2 <span class="tagv">ข้อเสริม</span></b><span>ถ้ายังกระทบคำขออื่นเหมือนเดิม คือหลักฐานว่าปัญหานี้ไม่ได้อยู่ที่ที่อยู่ของโค้ด</span></div></div>
+  </div>
+  <p class="take" data-s="2"><small>ตัวเลขของทีม</small>ใส่ใน<b>บันทึกแล็บ L04</b> และบัตร v2 ช่องที่ 7 · ทีมวัดเอง ไม่ใช้ตัวเลขของทีมอื่น</p>
+ </div>
+</section>
+
+<section class="slide" id="cost" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="สิ่งที่ต้องแลก">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.4 · ตารางที่ 4.10 · ขั้นที่ 5 ของการย้ายรุ่น</p>
+   <h2 class="title">v2 ได้อะไร และแลกอะไร</h2>
+  </header>
+  <table class="tb md">
+<tr><th>ได้</th><th>แลก</th></tr>
+<tr data-s="1"><td class="k">กฎแต่ละข้อมีที่อยู่เดียว จึงคาดว่าเปลี่ยนกฎแก้ที่เดียว</td><td>ไฟล์มากขึ้น คำขอหนึ่งต้องไล่ผ่านหลายไฟล์</td></tr>
+<tr data-s="2"><td class="k">เปลี่ยนฐานข้อมูลกระทบเฉพาะชั้น repository</td><td>ทุกคนต้องรักษากติกาของชั้น ถ้ามีคนข้ามชั้น ข้อดีจะหายไปเงียบ ๆ</td></tr>
+<tr data-s="3"><td class="k">ชั้น service ใช้ซ้ำได้กับผู้เรียกแบบอื่น เช่น ชุดทดสอบ และ API ของ v3</td><td>ต้องมีชุดตรวจ เพราะการย้ายโค้ดเสี่ยงต่อการเปลี่ยนพฤติกรรมโดยไม่ตั้งใจ</td></tr>
+<tr data-s="4"><td class="k">ติดตั้งง่ายเหมือน v1</td><td>deploy ใหม่และงานหนักยังกระทบทุกหน้าเหมือน v1</td></tr>
+</table>
+  <p class="take" data-s="5"><small>เขียนไว้ให้ชัด</small>ต้นทุนข้อใดข้อหนึ่งอาจกลายเป็น<b>เหตุของรุ่นถัดไป</b></p>
+ </div>
+</section>
+
+<section class="slide" id="para" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="เหตุผลของ v2 หนึ่งย่อหน้า">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header>
+   <p class="eyebrow">4.5 เขียนเหตุผลของ v2 หนึ่งย่อหน้า · ใช้เป็น ADR-001 ในครั้งที่ 6 (ARCH-03)</p>
+   <h2 class="title">ย่อหน้าเหตุผลมีห้าส่วนเรียงกัน</h2>
+  </header>
+  <div class="rows two">
+   <div class="row"><span class="n">1</span><div><b>ปัญหาที่วัดได้</b><span>ตัวเลขของรุ่นเดิม</span></div></div>
+   <div class="row"><span class="n">2</span><div><b>ทางเลือกที่เทียบ</b><span>อย่างน้อยสองทาง</span></div></div>
+   <div class="row"><span class="n">3</span><div><b>ทางที่เลือก และเหตุผล</b><span>อ้าง driver</span></div></div>
+   <div class="row"><span class="n">4</span><div><b>สิ่งที่แลก</b><span>ต้นทุนของทางที่เลือก</span></div></div>
+   <div class="row"><span class="n">5</span><div><b>ตัวเลขหลังวัดซ้ำ</b><span>วิธีเดิม เทียบกันได้</span></div></div>
+  </div>
+  <p class="take" data-s="1"><small>ตัวอย่าง · แอปสั่งอาหาร ไม่ใช่คำตอบของ Task Board</small>ค่าส่งต้องแก้ 3 หน้า · เทียบ แก้ทั้งสามหน้าต่อไป กับย้ายการคิดราคาไปชั้นกฎ · เลือกทางที่สองเพราะมีโปรโมชันทุกเดือน · แลกกับไฟล์ที่เพิ่ม · หลังย้าย ชุดตรวจราคา 12 กรณีผ่านเท่าเดิม และ<b>แก้ที่เดียว</b></p>
+ </div>
+</section>
+
+<section class="slide" id="q4" data-topic="4" data-section="ย้ายอย่างปลอดภัยและวัดซ้ำ" data-title="คำถามท้ายเรื่องที่ 4">
+ <div class="slide-inner">
+  <div class="ttag"><i>4</i>ย้ายอย่างปลอดภัยและวัดซ้ำ</div>
+  <header><p class="eyebrow">คำถามท้ายเรื่องที่ 4 · คิดคำตอบก่อน แล้วดูแนวคำตอบ</p></header>
+  <div class="qz">
+ <div class="qi" data-h="2">
+  <span class="qno">ข้อ 1 จาก 3</span>
+  <p class="qs long">ย้าย route เสร็จ ชุดตรวจได้ 18/19 แต่หน้าเว็บดูปกติ จึง commit ไปก่อน มีปัญหาอะไร</p>
+  <p class="qa" data-s="1"><b>พฤติกรรมเปลี่ยนไปหนึ่งกรณี</b>ผิดนิยามของการปรับโครงสร้าง · ถ้าย้ายต่อ จะแยกไม่ออกว่า FAIL มาจากการย้ายครั้งใด · แก้ให้กลับเป็นค่าฐานก่อน commit</p>
+ </div>
+ <div class="qi" data-s="2" data-h="4">
+  <span class="qno">ข้อ 2 จาก 3</span>
+  <p class="qs">ทำไมจึงลบ route เก่าเป็นขั้นท้าย ไม่ลบก่อนเขียนของใหม่</p>
+  <p class="qa" data-s="3"><b>ให้ระบบทำงานได้ตลอด</b>ระหว่างย้ายยังเทียบกับโค้ดเก่าได้ · ถ้าลบก่อน ชุดตรวจจะ FAIL โดยไม่บอกว่าของใหม่ผิดตรงไหน</p>
+ </div>
+ <div class="qi" data-s="4">
+  <span class="qno">ข้อ 3 จาก 3</span>
+  <p class="qs long">ชุดตรวจผ่าน 19/19 ทั้งก่อนและหลังย้าย สรุปได้ไหมว่า v2 ไม่มีบั๊ก</p>
+  <p class="qa" data-s="5"><b>สรุปไม่ได้</b>สรุปได้แค่ว่า 19 กรณีที่ตรวจไม่เปลี่ยน · ตัวอย่างจริง: ข้อความของชื่อว่างใน v2 ต่างจาก v1 แต่ชุดตรวจไม่เห็น</p>
+ </div>
+</div>
+ </div>
+</section>
+
+<!-- ===================================================== ปิดท้าย -->
+<section class="slide" id="prelab" data-section="ปิดท้าย" data-title="ก่อนเข้าแล็บ">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">ก่อนเข้าแล็บ · ใบงาน T04 · สไลด์ 2 ปฏิบัติ T04</p>
+   <h2 class="title">สี่เรื่องที่เรียน ใช้ในแล็บส่วน A ถึง F</h2>
+  </header>
+  <div class="rows two">
+   <div class="row"><span class="n m">A</span><div><b>แบ่งงานค้าง · รับ v2 · ค่าฐาน</b><span>โฟลเดอร์ <code>v2-layered/</code> · ชุดตรวจก่อนแก้</span></div></div>
+   <div class="row"><span class="n m">B</span><div><b>อ่าน v2 สามชั้น</b><span>เรื่องที่ 2 · ตามคำขอสร้างงาน · ตรวจ require</span></div></div>
+   <div class="row"><span class="n m">C</span><div><b>ดูผู้สอนย้าย “แก้ชื่องาน”</b><span>เรื่องที่ 4 · ลำดับหกขั้น</span></div></div>
+   <div class="row"><span class="n m">D</span><div><b>ทีมย้ายเปลี่ยนสถานะ และลบงาน</b><span>เรื่องที่ 4 · ตรวจถดถอยทุกครั้ง · สรุปเป็นข้อเสริม</span></div></div>
+   <div class="row"><span class="n m">E</span><div><b>วัด QS-1 ซ้ำ</b><span>เรื่องที่ 3 และ 4 · วิธีเดิม · E3 เป็นข้อเสริม</span></div></div>
+   <div class="row"><span class="n m">F</span><div><b>บันทึกแล็บ · เหตุผลของ v2</b><span>commit ก่อนออกจากห้อง</span></div></div>
+  </div>
+  <p class="take" data-s="1"><small>ก่อนลงมือ</small>ทำงานใน <b><code>v2-layered/</code></b> เท่านั้น · โค้ด v1 ที่รากของ repo ทีมไม่ต้องแตะ</p>
+ </div>
+</section>
+
+<section class="slide" id="bench" data-section="ปิดท้าย" data-title="โต๊ะทำงานของแล็บ">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">ก่อนลงมือ · หน้าต่างที่เปิดพร้อมกัน</p>
+   <h2 class="title">จัดโต๊ะทำงาน: แก้โค้ด ดู log และรันชุดตรวจ</h2>
+  </header>
+  <div class="nf"><svg viewBox="0 0 980 360" role="img" aria-label="โต๊ะทำงานของแล็บ T04: VS Code เปิดโฟลเดอร์ v2-layered, Term 1 รันชุดตรวจ, Term 2 เปิด log ของ v2, เบราว์เซอร์ที่ localhost:3002">
+<g>
+<rect x="8" y="8" width="560" height="196" rx="10" class="n"/>
+<text x="24" y="32" class="t-c">VS Code · โฟลเดอร์ v2-layered/</text>
+<text x="24" y="66" class="t-m">app/src/routes/tasks.routes.js</text>
+<text x="24" y="90" class="t-m">app/src/services/task.service.js</text>
+<text x="24" y="114" class="t-m">app/src/repositories/task.repository.js</text>
+<text x="24" y="138" class="t-m">app/src/legacy.routes.js   ← ย้ายออกทีละ route</text>
+<text x="24" y="178" class="t-o">บันทึกไฟล์แล้วแอปรีสตาร์ตเอง (nodemon)</text>
+</g>
+<g data-s="1">
+<rect x="586" y="8" width="386" height="196" rx="10" class="nv"/>
+<text x="602" y="32" class="t-c">Term 1 · คำสั่ง</text>
+<text x="602" y="66" class="t-m">cd v2-layered</text>
+<text x="602" y="90" class="t-m">docker compose up -d --build</text>
+<text x="602" y="114" class="t-m">bash tools/check/run.sh</text>
+<text x="602" y="150" class="t-o">PASS กี่กรณี เท่าค่าฐานไหม</text>
+</g>
+<g data-s="2">
+<rect x="8" y="222" width="470" height="130" rx="10" class="nk"/>
+<text x="24" y="246" class="t-c">Term 2 · log  (docker compose logs -f app)</text>
+<text x="24" y="280" class="t-m">[api] PATCH /api/tasks/7 -&gt; 200 (… ms)</text>
+<text x="24" y="322" class="t-o">FAIL แล้วมีบรรทัด failed: ไหม</text>
+</g>
+<g data-s="3">
+<rect x="502" y="222" width="470" height="130" rx="10" class="nb"/>
+<text x="518" y="246" class="t-c">เบราว์เซอร์ · http://localhost:3002</text>
+<text x="518" y="280" class="t-x">ป้ายมุมขวาบนต้องเป็น v2 Layered</text>
+<text x="518" y="322" class="t-o">v1 ยังเปิดคู่กันได้ที่ :3000</text>
+</g>
+</svg></div>
+  <p class="take" data-s="4"><small>จังหวะเดียวทุกครั้ง</small>ชุดตรวจได้<b>เท่าค่าฐาน</b>แล้วจึง commit จากนั้นค่อยเริ่ม route ถัดไป</p>
+ </div>
+</section>
+
+<section class="slide" id="sum" data-section="ปิดท้าย" data-title="สรุปครั้งที่ 4">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">สรุปสิ่งที่ได้จากสไลด์ชุดนี้</p>
+   <h2 class="title">แบ่งโค้ดเป็นชั้น แก้ที่อยู่ของกฎ แต่ยังเป็นโปรแกรมเดียว</h2>
+  </header>
+  <div class="sum">
+   <p data-s="1"><i>1</i><span>QS-1 ของ v1 อ่านย้อนไปถึง<b>สามเรื่องที่ปนใน route</b> ทีมเทียบสามทาง และเลือกแยกชั้นเพราะกฎที่จะมาถึง</span></p>
+   <p data-s="2"><i>2</i><span>route รู้จัก HTTP · service รู้จักกฎ · repository รู้จัก SQL · <b>พึ่งพาลงทางเดียว</b> ตรวจได้จาก require</span></p>
+   <p data-s="3"><i>3</i><span>layer ไม่ใช่ tier · v2 เป็น <b>Modular Monolith</b> ที่ยังรันเป็นหน่วยเดียว</span></p>
+   <p data-s="4"><i>4</i><span>ย้ายทีละ route · <b>ชุดตรวจเท่าเดิม</b> ทุกครั้ง · วัด QS-1 ซ้ำ · เขียนเหตุผลหนึ่งย่อหน้าให้ ADR-001</span></p>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="review" data-section="ปิดท้าย" data-title="คำถามทบทวนทั้งครั้ง">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">คำถามทบทวนทั้งครั้ง · ท้ายเอกสารครั้งที่ 4 · คิดคำตอบก่อน แล้วดูแนวคำตอบ</p>
+   <h2 class="title">ใช้สี่เรื่องรวมกันตอบสามข้อนี้</h2>
+  </header>
+  <div class="qz">
+ <div class="qi" data-h="2">
+  <span class="qno">ข้อ 1 จาก 3</span>
+  <p class="qs long">หัวหน้าทีมขอกฎใหม่ “งานที่เสร็จแล้วห้ามแก้ชื่อ” ใน v2 เขียนที่ไฟล์ใด และต้องรันอะไรหลังเขียน</p>
+  <p class="qa" data-s="1"><b>task.service.js แล้วรันชุดตรวจ</b>โยน ValidationError เมื่อผิดกฎ · route ไม่ต้องแก้ · กรณีเดิมต้องยังผ่าน และเพิ่มกรณีของกฎใหม่เข้าชุดตรวจ</p>
+ </div>
+ <div class="qi" data-s="2" data-h="4">
+  <span class="qno">ข้อ 2 จาก 3</span>
+  <p class="qs">ทำไม v2 ยังนับเป็น Monolith ทั้งที่แบ่งโค้ดแล้ว</p>
+  <p class="qa" data-s="3"><b>ยังติดตั้งและรันเป็นหน่วยเดียว</b>app ตัวเดียวรันทุกโมดูลใน process เดียว · การแบ่งในโค้ดทำให้เป็น Modular Monolith</p>
+ </div>
+ <div class="qi" data-s="4">
+  <span class="qno">ข้อ 3 จาก 3</span>
+  <p class="qs long">ถ้าไม่มีชุดตรวจ ทีมจะรู้ได้อย่างไรว่าการย้ายไม่เปลี่ยนพฤติกรรม</p>
+  <p class="qa" data-s="5"><b>ลองทุกกรณีด้วยมือทั้งก่อนและหลัง</b>ช้า ทำซ้ำไม่เหมือนเดิม และลืมกรณีได้ง่าย · ชุดตรวจทำให้ตรวจได้หลังทุกการย้าย</p>
+ </div>
+</div>
+ </div>
+</section>
+
+<section class="slide" id="after" data-section="ปิดท้าย" data-title="ต่อจากนี้และครั้งที่ 5">
+ <div class="slide-inner">
+  <header>
+   <p class="eyebrow">ต่อจากนี้ · งานหลังเรียนส่งก่อนเริ่มคาบ T05</p>
+   <h2 class="title">ในคาบปฏิบัติ หลังเรียน และในครั้งที่ 5</h2>
+  </header>
+  <div class="cols" style="--n:3">
+   <div class="col"><p class="k">ในคาบ · iMac</p><h3>ส่วน A ถึง F</h3><p class="li">ขั้นต่ำ: v2 รันได้ ย้ายได้อย่างน้อยหนึ่ง route ชุดตรวจเท่าค่าฐาน</p><p class="li">วัด QS-1 ซ้ำ · <b>บันทึกแล็บ commit ก่อนออกจากห้อง</b></p></div>
+   <div class="col" data-s="1"><p class="k">หลังเรียน · ส่งก่อน T05</p><h3>L04 · L03 · D03 · A9L</h3><p class="li">L04 เหลือแค่ข้อที่ไม่ทันและข้อเสริม</p><p class="li">D03 รุ่นแรก: ส่วนที่ 6 QS-1 QS-2 ครบหกส่วน · ส่วน 1–5 สั้นได้ · ส่วน 7 อย่างน้อย 2 ข้อ</p></div>
+   <div class="col" data-s="2"><p class="k">ครั้งที่ 5</p><h3>v3 Client–Server</h3><p class="li">แยกหน้าเว็บออกจาก API เป็นคนละ tier</p><p class="li">API ยังใช้สามชั้นของ v2</p><p class="li">วาด C4 ให้ตรงกับระบบ</p></div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="progress" id="progress"></div>
+<footer class="statusbar">
+  <a class="sb-main" href="../" title="กลับหน้ารายวิชา ENGSE207">engse207 · 2/2569 · หน้ารายวิชา</a>
+  <span class="sb-sec" id="sbSec"></span>
+  <button class="sb-btn" id="replay" type="button" title="เล่นจังหวะนี้ซ้ำ (R)">↻ เล่นซ้ำ</button>
+  <span class="dots" id="dots" title="จังหวะในหน้านี้"></span>
+  <button class="sb-btn" id="prev" type="button" aria-label="ก่อนหน้า">‹</button>
+  <span id="pageNo">1 / 36</span>
+  <button class="sb-btn" id="next" type="button" aria-label="ถัดไป">›</button>
+</footer>
+</div>
+<div class="toc" id="toc"><ol id="tocList"></ol></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides = $$('.slide'), total = slides.length, cur = 0, step = 0, RUN = 0;
+  var scenes = {};
+
+  /* ---------- เครื่องมือภาพเคลื่อนไหว · ทุกตัวรับ a (เล่นภาพเคลื่อนไหวหรือไม่) และ id (ยกเลิกเมื่อเปลี่ยนจังหวะ) */
+  function el(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
+  function sleep(ms, a) { return a && ms && !REDUCE ? new Promise(function (r) { setTimeout(r, ms); }) : Promise.resolve(); }
+  function vis(x, on) { [].concat(x).forEach(function (e) { e = el(e); if (e) e.classList.toggle('vis', on !== false); }); }
+  function cls(x, c, on) { [].concat(x).forEach(function (e) { e = el(e); if (e) e.classList.toggle(c, on !== false); }); }
+  function txt(id, t, k) { var e = el(id); if (!e) return; e.textContent = t; if (k !== undefined) e.setAttribute('class', k); }
+  function pulse(x, c, a) {
+    var e = el(x); if (!e || REDUCE || a === false) return; c = c || 'pulse';
+    e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c);
+    setTimeout(function () { e.classList.remove(c); }, 1300);
+  }
+  function place(g, p) { g.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')'); }
+  function travel(g, path, ms, a, id) {
+    g = el(g); path = el(path);
+    var L = path.getTotalLength(); g.classList.add('vis');
+    if (!a || REDUCE) { place(g, path.getPointAtLength(L)); return Promise.resolve(true); }
+    place(g, path.getPointAtLength(0));
+    return new Promise(function (res) {
+      var t0 = null;
+      function f(t) {
+        if (id !== RUN) return res(false);
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        place(g, path.getPointAtLength(e * L));
+        if (k < 1) requestAnimationFrame(f); else res(true);
+      }
+      requestAnimationFrame(f);
+    });
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (typeof parent === 'string' ? el(parent) : parent).appendChild(e);
+    return e;
+  }
+  function mtext(g, x, y, lines, k, lh, anchor) {
+    if (typeof lines === 'string') lines = lines.split('\n');
+    var t = svg(g, 'text', { x: x, y: y, class: k || '', 'text-anchor': anchor || 'start' });
+    lines.forEach(function (s, i) { var ts = svg(t, 'tspan', { x: x, dy: i ? (lh || 20) : 0 }); ts.textContent = s; });
+    return t;
+  }
+  function press(box, sel, b) { $$(sel, box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'mixed'); if (x !== b) x.removeAttribute('aria-pressed'); }); }
+  function box(g, x, y, w, h, label, k, tk) {
+    var r = svg(g, 'rect', { x: x, y: y, width: w, height: h, rx: 9, class: 'box ' + (k || 'f-s2 s-line'), 'stroke-width': 1.6 });
+    if (label) mtext(g, x + w / 2, y + h / 2 + 6 - (String(label).split('\n').length - 1) * 9, label, tk || 'fs15 b', 18, 'middle');
+    return r;
+  }
+  function cyl(g, x, y, w, h, label, k) {
+    var e = 9, c = k || 's-a3';
+    svg(g, 'path', { d: 'M' + x + ',' + (y + e) + ' v' + (h - 2 * e) + ' a' + (w / 2) + ',' + e + ' 0 0 0 ' + w + ',0 v-' + (h - 2 * e), class: 'f-s2 ' + c, 'stroke-width': 1.6 });
+    svg(g, 'ellipse', { cx: x + w / 2, cy: y + e, rx: w / 2, ry: e, class: 'f-s1 ' + c, 'stroke-width': 1.6 });
+    if (label) svg(g, 'text', { x: x + w / 2, y: y + h / 2 + 9, 'text-anchor': 'middle', class: 'fs15 b' }, label);
+  }
+  function arrow(g, x1, y1, x2, y2, k, m) {
+    return svg(g, 'path', { d: 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2, class: 'f-none ' + (k || 's-muted'), 'stroke-width': 2, 'marker-end': 'url(#' + (m || 'aMuted') + ')' });
+  }
+  function chip(g, x, y, w, h, t, id, k, tk) {
+    svg(g, 'rect', { x: x, y: y, width: w, height: h, rx: 7, id: id, class: 'box ' + (k || 'f-s2 s-line'), 'stroke-width': 1.6 });
+    svg(g, 'text', { x: x + w / 2, y: y + h / 2 + 6, 'text-anchor': 'middle', id: id + 't', class: tk || 'fs13 b' }, t);
+  }
+  function chipSet(id, t, k, tk) {
+    var r = el(id), x = el(id + 't'); if (!r || !x) return;
+    r.setAttribute('class', 'box ' + k); if (t != null) x.textContent = t; if (tk) x.setAttribute('class', tk);
+  }
+
+/* ครั้งที่ 4 สไลด์ 1 · ภาพทั้งหมดเป็น SVG ในหน้า (จากเอกสารประกอบการเรียน) จึงไม่มีฉากในไฟล์นี้ */
+
+  /* =====================================================================
+     ตัวเดินสไลด์ · จังหวะจาก data-s (โผล่) data-h (หายไป) และ scenes[id].max
+     ===================================================================== */
+  var root = document.documentElement;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function maxOf(s) {
+    var sc = scenes[s.id]; if (sc && sc.max != null) {
+      var m0 = sc.max; $$('[data-s],[data-h]', s).forEach(function (e) { m0 = Math.max(m0, +(e.getAttribute('data-s') || 0), +(e.getAttribute('data-h') || 0)); }); return m0;
+    }
+    var m = 0; $$('[data-s],[data-h]', s).forEach(function (e) { m = Math.max(m, +(e.getAttribute('data-s') || 0), +(e.getAttribute('data-h') || 0)); }); return m;
+  }
+  async function render(sc, n, a, id) {
+    sc.reset();
+    for (var i = 0; i <= n; i++) {
+      var f = sc.ph[i]; if (!f) continue;
+      await f(i === n && a, id); if (id !== RUN) return;
+    }
+  }
+  function apply(a) {
+    var s = slides[cur], id = ++RUN, m = maxOf(s);
+    $$('[data-s]', s).forEach(function (e) { e.classList.toggle('on', +e.getAttribute('data-s') <= step); });
+    $$('[data-h]', s).forEach(function (e) { e.classList.toggle('gone', +e.getAttribute('data-h') <= step); });
+    var d = ''; for (var i = 0; i < m; i++) d += '<i' + (i < step ? ' class="on"' : '') + '></i>';
+    el('dots').innerHTML = d;
+    el('replay').style.visibility = scenes[s.id] && m ? 'visible' : 'hidden';
+    if (scenes[s.id]) render(scenes[s.id], step, a, id);
+  }
+  function go(n, end) {
+    n = Math.max(0, Math.min(total - 1, n));
+    var back = n < cur;
+    slides[cur].classList.remove('is-active', 'back');
+    cur = n; var s = slides[cur];
+    s.classList.toggle('back', back); s.classList.add('is-active'); s.scrollTop = 0;
+    step = end ? maxOf(s) : 0;
+    apply(!end);
+    el('crumb').innerHTML = '<b>' + (s.dataset.section || '') + '</b>  ›  ' + (s.dataset.title || '');
+    el('sbSec').textContent = s.dataset.section || '';
+    el('pageNo').textContent = (cur + 1) + ' / ' + total;
+    el('progress').style.width = ((cur + 1) / total * 100) + '%';
+    el('prev').disabled = cur === 0 && step === 0; el('next').disabled = cur === total - 1;
+    $$('#tocList button').forEach(function (b, i) { b.classList.toggle('cur', i === cur); });
+    try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { }
+  }
+  function next() { if (step < maxOf(slides[cur])) { step++; apply(true); } else if (cur < total - 1) go(cur + 1); }
+  function prev() { if (step > 0) { step--; apply(false); } else if (cur > 0) go(cur - 1, true); }
+  function showAll() {
+    var s = slides[cur]; step = maxOf(s); apply(false);
+    var qs = $$('.qc', s), allOpen = qs.length && qs.every(function (q) { return q.classList.contains('flip'); });
+    qs.forEach(function (q) { q.classList.toggle('flip', !allOpen); });
+  }
+
+  /* สารบัญ */
+  var lastSec = '';
+  slides.forEach(function (s, i) {
+    if (s.dataset.section !== lastSec) { lastSec = s.dataset.section; var h = document.createElement('li'); h.className = 'tsec'; h.textContent = lastSec; el('tocList').appendChild(h); }
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = '<span>' + (i + 1) + '</span>' + s.dataset.title;
+    b.onclick = function () { el('toc').classList.remove('on'); go(i); };
+    li.appendChild(b); el('tocList').appendChild(li);
+  });
+  el('tocBtn').onclick = function () { el('toc').classList.toggle('on'); };
+  el('toc').addEventListener('click', function (e) { if (e.target === el('toc')) el('toc').classList.remove('on'); });
+
+  /* theme และขนาดตัวอักษร (จำร่วมกับสไลด์อื่นของวิชา) */
+  var SKINS = [['tokyo', 'Tokyo Night'], ['nord', 'Nord'], ['dracula', 'Dracula'], ['mocha', 'Catppuccin Mocha'], ['github', 'GitHub Light'], ['latte', 'Catppuccin Latte']];
+  function skinIdx() { var k = root.dataset.skin; for (var i = 0; i < SKINS.length; i++) if (SKINS[i][0] === k) return i; return 4; }
+  function setSkin(i) { var s = SKINS[i]; root.dataset.skin = s[0]; store('engse207-skin', s[0]); el('themeName').textContent = s[1]; }
+  el('themeName').textContent = SKINS[skinIdx()][1];
+  el('themeBtn').onclick = function () { setSkin((skinIdx() + 1) % SKINS.length); };
+  var SCALES = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5, 1.7], BASE = 2, scaleIdx = BASE;
+  function setScale(i) {
+    scaleIdx = Math.max(0, Math.min(SCALES.length - 1, i));
+    root.style.setProperty('--scale', String(SCALES[scaleIdx]));
+    el('fontReset').textContent = Math.round(SCALES[scaleIdx] * 100) + '%';
+    el('fontDown').disabled = scaleIdx === 0; el('fontUp').disabled = scaleIdx === SCALES.length - 1;
+    store('engse207-scale', String(scaleIdx));
+  }
+  var si = parseInt(store('engse207-scale'), 10); setScale(isFinite(si) ? si : BASE);
+  el('fontDown').onclick = function () { setScale(scaleIdx - 1); };
+  el('fontUp').onclick = function () { setScale(scaleIdx + 1); };
+  el('fontReset').onclick = function () { setScale(BASE); };
+  function full() { try { if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen(); } else if (document.exitFullscreen) document.exitFullscreen(); } catch (e) { } }
+  el('fsBtn').onclick = full;
+  el('prev').onclick = prev; el('next').onclick = next;
+  el('replay').onclick = function () { apply(true); };
+
+  /* คลิกบนเวที = จังหวะถัดไป ยกเว้นปุ่ม ช่องพิมพ์ ลิงก์ และส่วนที่โต้ตอบได้ */
+  el('stage').addEventListener('click', function (e) {
+    if (e.target.closest('a,button,input,label,select,textarea,.nonav')) return;
+    if (window.getSelection && String(window.getSelection()).length) return;
+    next();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target.tagName, k = e.key;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') {
+      if (k === 'Enter' && e.target.id === 'trIn') { el('trGo').click(); e.preventDefault(); }
+      if (k === 'Escape') e.target.blur();
+      return;
+    }
+    if (el('toc').classList.contains('on')) { if (k === 'Escape' || k === 'o' || k === 'O') el('toc').classList.remove('on'); return; }
+    var onBtn = t === 'BUTTON' || t === 'A';
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || ((k === ' ' || k === 'Enter') && !onBtn)) { next(); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { prev(); e.preventDefault(); }
+    else if (k === 'Home') { go(0); e.preventDefault(); }
+    else if (k === 'End') { go(total - 1); e.preventDefault(); }
+    else if (k === 'r' || k === 'R') { apply(true); }
+    else if (k === 'a' || k === 'A') { showAll(); }
+    else if (k === 'f' || k === 'F') { full(); }
+    else if (k === 'o' || k === 'O') { el('toc').classList.add('on'); }
+    else if (k === 't' || k === 'T') { setSkin((skinIdx() + 1) % SKINS.length); }
+    else if (k === '+' || k === '=') { setScale(scaleIdx + 1); }
+    else if (k === '-' || k === '_') { setScale(scaleIdx - 1); }
+    else if (k === '0') { setScale(BASE); }
+  });
+  var tx = null, ty = null;
+  el('stage').addEventListener('touchstart', function (e) { var p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  el('stage').addEventListener('touchend', function (e) {
+    if (tx === null) return; var p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty; tx = null;
+    if (e.target.closest && e.target.closest('input')) return;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  window.addEventListener('beforeprint', function () { $$('[data-s]').forEach(function (e) { e.classList.add('on'); }); $$('.qc').forEach(function (q) { q.classList.add('flip'); }); });
+
+  function fromHash() { var m = /^#s?(\d+)$/.exec(location.hash || ''); return m ? parseInt(m[1], 10) - 1 : null; }
+  window.addEventListener('hashchange', function () { var h = fromHash(); if (h !== null && h !== cur) go(h); });
+  var h0 = fromHash();
+  go(h0 === null ? 0 : h0);
+})();
+</script>
+</body>
+</html>
