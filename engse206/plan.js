@@ -1,6 +1,6 @@
 /*
  * ENGSE206 · แผนรายครั้งของหน้าหลัก ภาค 2/2569
- * แผนแบบ A (12 ครั้งตามวันพฤหัสบดีจริง) จากร่างแผน 0.2 · เนื้อหาตาม มคอ.3 v1.2 และแผนเชื่อม มคอ.3 v1.2
+ * แผนแบบ A (12 ครั้ง) จากร่างแผน 0.2 · เนื้อหาตาม มคอ.3 v1.2 และแผนเชื่อม มคอ.3 v1.2
  * รหัสหน่วยเรียนคง W01–W15 ตาม มคอ.3 v1.2 · ครั้งที่ควบมีสองรหัส (ครั้งที่ 3 = W03+W04)
  * คีย์ของ meetings = id ของแถวคาบในแท็บ "กำหนดการ" ของชีต (รหัสหน่วยแรกของครั้งนั้น)
  * วันเรียนจริงมาจากชีต (schedule.js) ไม่ได้อยู่ในไฟล์นี้
@@ -61,7 +61,7 @@ window.ENGSE206.plan = {
       ],
       lab: { th: "ตรวจว่า repo ทีมพร้อมและลิงก์อยู่ในแบบลงทะเบียนทีม คัดลอกแม่แบบ SRS-01 ไปที่ srs/ เติมจากงานแรกของเคสที่ทำไว้ในครั้งที่ 1 แล้ว commit ครั้งแรก",
         en: "Check that the team repository is ready and its link is in the team form, copy the SRS-01 template into srs/, fill it in from the first case task you did in class 1, and make a first commit." },
-      self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ช่วงบ่าย", en: "Complete the Problem Brief and the interview plan for the afternoon." },
+      self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ในครั้งที่ 3", en: "Complete the Problem Brief and the interview plan for class 3." },
       evidence: { th: "SRS-01 · IND-W02", en: "SRS-01 · IND-W02" } },
 
     W03: { no: 3, units: ["W03", "W04"], clo: [1, 2, 7],
