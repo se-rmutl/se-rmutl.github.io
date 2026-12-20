@@ -71,8 +71,8 @@ window.ENGSE206.plan = {
         { th: "บทสนทนา → หลักฐาน → ความต้องการ → ข้อกำหนดร่าง → คำถามต่อ ในแผ่นเดียว", en: "Conversation → evidence → need → candidate requirement → next question, on one sheet" },
         { th: "ผู้เกี่ยวข้องที่ต้องการต่างกัน การจัดลำดับ และข้อกำหนดกำกวมกับข้อที่ตรวจได้", en: "Conflicting stakeholders, prioritising, and ambiguous versus verifiable requirements" }
       ],
-      lab: { th: "สลับบทผู้ถาม ผู้ตอบ และผู้จด เก็บหลักฐานใน SRS-02 ต่อรองหนึ่งประเด็น แล้วแต่ละคนร่างข้อกำหนดพร้อมที่มาและรับข้อเสนอแนะก่อน A6",
-        en: "Rotate interviewer, interviewee and note-taker roles, record evidence in SRS-02, negotiate one issue, then each person drafts a requirement with its source and gets feedback before A6." },
+      lab: { th: "เรียนเต็มวัน · ต้นคาบ 30 นาทีเก็บแผนสัมภาษณ์ให้ครบ · เช้า (W03) สลับบทผู้ถาม ผู้ตอบ และผู้จด เก็บหลักฐานใน SRS-02 · บ่าย (W04) ต่อรองหนึ่งประเด็น แล้วแต่ละคนร่างข้อกำหนดพร้อมที่มาและรับข้อเสนอแนะก่อน A6",
+        en: "Full day. The first 30 minutes are for finishing your interview plan. Morning (W03): rotate interviewer, interviewee and note-taker roles and record evidence in SRS-02. Afternoon (W04): negotiate one issue, then each person drafts a requirement with its source and gets feedback before A6." },
       self: { th: "ทำแผ่นหลักฐานให้ครบ ระบุว่าแต่ละแถวมาจากของจริง จำลอง หรือข้อสมมติ", en: "Finish the evidence sheet and label each row as real, simulated or assumed." },
       evidence: { th: "SRS-02 · IND-W03 และ IND-W04 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 · IND-W03 and IND-W04 (practice, not marked)" } },
 
@@ -109,7 +109,7 @@ window.ENGSE206.plan = {
       ],
       lab: { th: "ทีมตรวจ SRS ของทีมอื่นด้วยรายการเดียวกัน แล้วจดสิ่งที่ต้องแก้ของเล่มตัวเอง",
         en: "Review another team's SRS with a shared checklist and note what your own document needs to fix." },
-      self: { th: "แก้ SRS ตามข้อเสนอแนะ แล้วติด tag A1 ที่รุ่นที่ส่งภายใน พ. 27 ม.ค.", en: "Revise the SRS from feedback, then tag the submitted version A1 by Wed 27 Jan." },
+      self: { th: "แก้ SRS ตามข้อเสนอแนะ แล้วติด tag A1 ที่รุ่นที่ส่งภายใน จ. 25 ม.ค. · อ่านแหล่งเทคโนโลยีสองทางที่คัดให้ก่อนครั้งที่ 7", en: "Revise the SRS from feedback, then tag the submitted version A1 by Mon 25 Jan. Read the two technology sources provided before class 7." },
       evidence: { th: "A3 สอบกลางภาค (20) · A1 เล่ม SRS (20)", en: "A3 midterm (20) · A1 SRS document (20)" } },
 
     W08: { no: 7, units: ["W08", "W09"], clo: [3, 4],
@@ -119,8 +119,8 @@ window.ENGSE206.plan = {
         { th: "ข้อกำหนดที่กำหนดแนวออกแบบ การแบ่งหน้าที่ และการลดการพึ่งพา", en: "Requirements that drive the design, separation of responsibilities and reducing coupling" },
         { th: "C4 System Context (C1)", en: "C4 System Context (C1)" }
       ],
-      lab: { th: "วิเคราะห์ข้อกำหนดและเกณฑ์ที่เปลี่ยนใน SRS-04 แล้ววาด C1 เปรียบเทียบเทคโนโลยีสองทางจากแหล่งที่คัดให้ และบันทึกเหตุผลใน DES-01",
-        en: "Analyse the changed requirements and criteria in SRS-04, draw C1, compare two technologies from the given sources and record the rationale in DES-01." },
+      lab: { th: "เรียนเต็มวัน · เช้า (W08) วิเคราะห์ข้อกำหนดและเกณฑ์ที่เปลี่ยนใน SRS-04 · บ่าย (W09) วาด C1 เปรียบเทียบเทคโนโลยีสองทางจากแหล่งที่คัดให้ และบันทึกเหตุผลใน DES-01",
+        en: "Full day. Morning (W08): analyse the changed requirements and criteria in SRS-04. Afternoon (W09): draw C1, compare two technologies from the given sources and record the rationale in DES-01." },
       self: { th: "เติมตารางผลกระทบ และระบุรุ่นหรือวันที่ของแหล่งที่อ่าน", en: "Complete the impact table and note the version or date of each source you read." },
       evidence: { th: "SRS-04 · DES-01 · IND-W08 และ IND-W09", en: "SRS-04 · DES-01 · IND-W08 and IND-W09" } },
 
@@ -154,7 +154,7 @@ window.ENGSE206.plan = {
       ],
       lab: { th: "เติม Sequence ทางปกติและผิดปกติ ตรวจให้ภาพ ข้อมูล และรหัสข้อกำหนดตรงกัน · ท้ายคาบทุกคนส่งหลักฐานสั้นสำหรับ A5 ในไฟล์ของตัวเองใน individual/",
         en: "Complete normal and exception Sequence diagrams and check that diagrams, data and requirement IDs agree. At the end of class, everyone submits a short A5 evidence snapshot in their own file in individual/." },
-      self: { th: "เตรียมอธิบายงานของตัวเอง ผลทดลอง และเหตุผลที่แก้แบบ สำหรับสัมภาษณ์ A5", en: "Prepare to explain your own work, test results and design changes for the A5 interview." },
+      self: { th: "เตรียมอธิบายงานของตัวเอง ผลทดลอง และเหตุผลที่แก้แบบ สำหรับสัมภาษณ์ A5 · เริ่มโครง DES-05 (งานรุ่นแรก ความเสี่ยง สิ่งที่ต้องหาเพิ่ม)", en: "Prepare to explain your own work, test results and design changes for the A5 interview. Start a DES-05 outline (first release, risks, what still needs finding out)." },
       evidence: { th: "DES-02 · หลักฐานรายคนสำหรับ A5", en: "DES-02 · individual A5 evidence snapshot" } },
 
     W13: { no: 11, units: ["W13", "W14"], clo: [3, 4, 5, 6, 7],
@@ -164,8 +164,8 @@ window.ENGSE206.plan = {
         { th: "เทียบผลก่อน–หลัง จำนวนผู้ทดลอง และข้อจำกัด", en: "Before/after results, number of participants and limitations" },
         { th: "ขอบเขตงานรุ่นแรกและความเสี่ยง สำหรับต่อยอดโครงงานปี 3", en: "First-release scope and risks for a year-three project" }
       ],
-      lab: { th: "ทีมตรวจ SRS, C4, UML และต้นแบบของทีมอื่น เลือกจุดสำคัญมาแก้ ทดลองซ้ำเฉพาะจุดที่แก้ และเริ่ม DES-05 · สัมภาษณ์ A5 รอบแรก",
-        en: "Review another team's SRS, C4, UML and prototype, fix the most important findings, retest only what changed and start DES-05. A5 interviews, first round." },
+      lab: { th: "เรียนเต็มวัน · เช้า (W13) ทีมตรวจ SRS, C4, UML และต้นแบบของทีมอื่น เลือกจุดสำคัญหนึ่งจุดมาแก้ · สัมภาษณ์ A5 รอบแรกราวครึ่งห้อง · บ่าย (W14) ทดลองซ้ำเฉพาะจุดที่แก้ และเติม DES-05 ที่เริ่มโครงไว้",
+        en: "Full day. Morning (W13): review another team's SRS, C4, UML and prototype and pick one important finding to fix. A5 interviews, first round (about half the class). Afternoon (W14): retest only what changed and fill in the DES-05 draft you started." },
       self: { th: "ปิดรายการที่ต้องแก้ และตรวจลิงก์รุ่นทั้งสองเล่ม", en: "Close the fix list and check the version links in both documents." },
       evidence: { th: "DES-03/04/05 · A5 รอบแรก", en: "DES-03/04/05 · A5 first round" } },
 
@@ -190,7 +190,7 @@ window.ENGSE206.plan = {
 
   /* ส่วนของสองเล่ม · from/to = ครั้งที่ที่ทำ (1–12) */
   books: [
-    { id: "SRS", t: { th: "เล่ม SRS", en: "SRS document" }, a: "A1", pts: 20, due: { th: "tag A1 ภายใน 27 ม.ค. · ให้คะแนน SRS-01 ถึง 03", en: "Tag A1 by 27 Jan · marks SRS-01 to 03" },
+    { id: "SRS", t: { th: "เล่ม SRS", en: "SRS document" }, a: "A1", pts: 20, due: { th: "tag A1 ภายใน 25 ม.ค. · ให้คะแนน SRS-01 ถึง 03", en: "Tag A1 by 25 Jan · marks SRS-01 to 03" },
       parts: [
         { id: "SRS-01", t: { th: "ปัญหา ผู้ใช้ เป้าหมาย วิธีเดิม ขอบเขต ข้อจำกัด และข้อสมมติ", en: "Problem, users, goals, current practice, scope, constraints and assumptions" }, from: 2, to: 3 },
         { id: "SRS-02", t: { th: "ใบบันทึกหลักฐานและการต่อรอง ตาราง FR/NFR พร้อมรหัส ที่มา ลำดับ และเกณฑ์ยอมรับ", en: "Evidence and negotiation log; FR/NFR table with IDs, sources, priority and acceptance criteria" }, from: 3, to: 6 },
@@ -203,13 +203,13 @@ window.ENGSE206.plan = {
         { id: "DES-02", t: { th: "Class, Sequence ข้อมูล กติกา และอินเทอร์เฟซของเส้นทางตัวแทน", en: "Class, Sequence, data, rules and interfaces for a representative path" }, from: 8, to: 10 },
         { id: "DES-03", t: { th: "ต้นแบบ UI งานทดลอง ผลที่สังเกต ข้อจำกัด และก่อน–หลังแก้", en: "UI prototype, test tasks, observations, limitations and before/after" }, from: 9, to: 11 },
         { id: "DES-04", t: { th: "การทวนแบบ ข้อเสนอแนะที่ให้และรับ เหตุผลปรับหรือคง และการนำเสนอ", en: "Design review, feedback given and received, reasons to change or keep, and the presentation" }, from: 8, to: 12 },
-        { id: "DES-05", t: { th: "บทสรุปต่อยอด 1–2 หน้า: ความเป็นไปได้ ความเสี่ยง งานรุ่นแรก และข้อมูลที่ต้องหาเพิ่ม", en: "One- to two-page next-steps summary: feasibility, risks, first release and what still needs finding out" }, from: 11, to: 12 }
+        { id: "DES-05", t: { th: "บทสรุปต่อยอด 1–2 หน้า: ความเป็นไปได้ ความเสี่ยง งานรุ่นแรก และข้อมูลที่ต้องหาเพิ่ม", en: "One- to two-page next-steps summary: feasibility, risks, first release and what still needs finding out" }, from: 10, to: 12 }
       ] }
   ],
 
   /* การประเมิน 100 คะแนน · ทีม 50 เดี่ยว 50 */
   assess: [
-    { id: "A1", t: { th: "เล่ม SRS", en: "SRS document" }, scope: "ทีม", pts: 20, when: { th: "หลังครั้งที่ 6 · ภายใน 27 ม.ค.", en: "After class 6 · by 27 Jan" }, clo: "CLO1–2" },
+    { id: "A1", t: { th: "เล่ม SRS", en: "SRS document" }, scope: "ทีม", pts: 20, when: { th: "หลังครั้งที่ 6 · ภายใน 25 ม.ค.", en: "After class 6 · by 25 Jan" }, clo: "CLO1–2" },
     { id: "A2", t: { th: "เล่ม Design ต้นแบบ และการนำเสนอ", en: "Design document, prototype and presentation" }, scope: "ทีม", pts: 30, when: { th: "ครั้งที่ 12 · 4 มี.ค.", en: "Class 12 · 4 Mar" }, clo: "CLO4–7" },
     { id: "A3", t: { th: "สอบกลางภาค", en: "Midterm exam" }, scope: "เดี่ยว", pts: 20, when: { th: "ครั้งที่ 6 · 21 ม.ค. ในคาบ", en: "Class 6 · 21 Jan, in class" }, clo: "CLO1–2" },
     { id: "A4", t: { th: "สอบปลายภาค", en: "Final exam" }, scope: "เดี่ยว", pts: 15, when: { th: "8–21 มี.ค. ตามตารางสอบ", en: "8–21 Mar, exam timetable" }, clo: "CLO3–4" },
