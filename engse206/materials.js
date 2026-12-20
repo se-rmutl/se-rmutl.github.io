@@ -23,5 +23,10 @@ window.engse206Materials = {
       { g: "home", label: { th: "แผนสัมภาษณ์สำหรับครั้งที่ 3", en: "Interview plan for class 3" }, href: "./notes/w02.html#s6-2" },
       { g: "guide", label: { th: "คำถามที่ใช้อ่าน Brief", en: "Questions for reviewing a Brief" }, href: "./notes/w02.html#s5-2" }
     ]
+  },
+  W03: {
+    links: [
+      { g: "read", label: { th: "ตัวอย่างทำไปด้วยกัน: ร้านติ่มซำ (กรณีจำลอง)", en: "Worked example: a dim sum shop (simulated case)" }, href: "./slides/w03-case-dimsum.html" }
+    ]
   }
 };
