@@ -13,5 +13,15 @@ window.engse206Materials = {
       { g: "guide", label: { th: "แม่แบบ repo ทีม", en: "Team repository template" }, href: "https://github.com/se-rmutl/engse206-team-template" },
       { g: "guide", label: { th: "repo ตัวอย่าง SE-LabBook", en: "SE-LabBook example repository" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example" }
     ]
+  },
+  W02: {
+    notes: "./notes/w02.html", slides: "./slides/w02-problem.html",
+    links: [
+      { g: "read", label: { th: "ตัวอย่าง SRS-01 ของทีม T00", en: "Team T00 SRS-01 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-01-problem.md" },
+      { g: "lab", label: { th: "แม่แบบ SRS-01 (คัดลอกไป srs/)", en: "SRS-01 template (copy into srs/)" }, href: "https://github.com/se-rmutl/engse206-team-template/blob/main/templates/SRS-01-problem.md" },
+      { g: "home", label: { th: "เติม Problem Brief ให้ครบ", en: "Complete the Problem Brief" }, href: "./notes/w02.html#s7-2" },
+      { g: "home", label: { th: "แผนสัมภาษณ์สำหรับครั้งที่ 3", en: "Interview plan for class 3" }, href: "./notes/w02.html#s6-2" },
+      { g: "guide", label: { th: "คำถามที่ใช้อ่าน Brief", en: "Questions for reviewing a Brief" }, href: "./notes/w02.html#s5-2" }
+    ]
   }
 };
