@@ -7,8 +7,8 @@ window.engse206Materials = {
     notes: "./notes/w01.html", slides: "./slides/w01-course.html", lab: "./handouts/w01-activity.html",
     links: [
       { g: "lab", label: { th: "ชุดกรณีศึกษา C01–C10", en: "Case set C01–C10" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/tree/main/cases" },
-      { g: "home", label: { th: "งานแรกกับเคสของทีม", en: "First task with your case" }, href: "./notes/w01.html#s7-2" },
-      { g: "home", label: { th: "ก่อนครั้งที่ 2", en: "Before class 2" }, href: "./notes/w01.html#s7-3" },
+      { g: "home", label: { th: "งานแรกกับเคสของทีม", en: "First task with your case" }, href: "./notes/w01.html#s6-2" },
+      { g: "home", label: { th: "ก่อนครั้งที่ 2", en: "Before class 2" }, href: "./notes/w01.html#s6-3" },
       { g: "guide", label: { th: "ลงทะเบียนทีม", en: "Team sign-up" }, href: "./register.html" },
       { g: "guide", label: { th: "แม่แบบ repo ทีม", en: "Team repository template" }, href: "https://github.com/se-rmutl/engse206-team-template" },
       { g: "guide", label: { th: "repo ตัวอย่าง SE-LabBook", en: "SE-LabBook example repository" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example" }
