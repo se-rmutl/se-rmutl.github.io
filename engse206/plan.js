@@ -71,8 +71,8 @@ window.ENGSE206.plan = {
         { th: "บทสนทนา → หลักฐาน → ความต้องการ → ข้อกำหนดร่าง → คำถามต่อ ในแผ่นเดียว", en: "Conversation → evidence → need → candidate requirement → next question, on one sheet" },
         { th: "ผู้เกี่ยวข้องที่ต้องการต่างกัน การจัดลำดับ และข้อกำหนดกำกวมกับข้อที่ตรวจได้", en: "Conflicting stakeholders, prioritising, and ambiguous versus verifiable requirements" }
       ],
-      lab: { th: "เรียนเต็มวัน · ต้นคาบ 30 นาทีเก็บแผนสัมภาษณ์ให้ครบ · เช้า (W03) สัมภาษณ์สองรอบ รอบแรกเพื่อนตอบ รอบที่สอง AI ตอบ เก็บหลักฐานใน SRS-02 · บ่าย (W04) ต่อรองหนึ่งประเด็น แล้วแต่ละคนร่างข้อกำหนดพร้อมที่มาและรับข้อเสนอแนะก่อน A6",
-        en: "Full day. The first 30 minutes are for finishing your interview plan. Morning (W03): two interview rounds, first with a classmate and then with an AI playing the role, and record evidence in SRS-02. Afternoon (W04): negotiate one issue, then each person drafts a requirement with its source and gets feedback before A6." },
+      lab: { th: "เรียนเต็มวัน · ต้นคาบ 30 นาทีเก็บแผนสัมภาษณ์ให้ครบ · เช้า (W03) สัมภาษณ์สองรอบ รอบแรกเพื่อนตอบ รอบที่สอง AI ตอบ เก็บหลักฐานใน SRS-02 · บ่าย (W04) ต่อรองสองประเด็น บันทึกอย่างน้อยหนึ่ง แล้วแต่ละคนร่างข้อกำหนดพร้อมที่มาและรับข้อเสนอแนะก่อน A6",
+        en: "Full day. The first 30 minutes are for finishing your interview plan. Morning (W03): two interview rounds, first with a classmate and then with an AI playing the role, and record evidence in SRS-02. Afternoon (W04): negotiate two issues and record at least one, then each person drafts a requirement with its source and gets feedback before A6." },
       self: { th: "ทำแผ่นหลักฐานให้ครบ ระบุว่าแต่ละแถวมาจากของจริง จำลอง หรือข้อสมมติ", en: "Finish the evidence sheet and label each row as real, simulated or assumed." },
       evidence: { th: "SRS-02 · IND-W03 และ IND-W04 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 · IND-W03 and IND-W04 (practice, not marked)" } },
 
