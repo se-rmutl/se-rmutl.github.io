@@ -26,8 +26,19 @@ window.engse206Materials = {
     ]
   },
   W03: {
+    notes: "./notes/w03.html", slides: "./slides/w03-interview.html", lab: "./handouts/w03-lab.html",
     links: [
-      { g: "read", label: { th: "ตัวอย่างทำไปด้วยกัน ตอนที่ 2: ร้านติ่มซำ (กรณีจำลอง)", en: "Worked example, part 2: a dim sum shop (simulated case)" }, href: "./slides/w03-case-dimsum.html" }
+      { g: "read", label: { th: "ตัวอย่างทำไปด้วยกัน ตอนที่ 2: ร้านติ่มซำ (กรณีจำลอง)", en: "Worked example, part 2: a dim sum shop (simulated case)" }, href: "./slides/w03-case-dimsum.html" },
+      { g: "read", label: { th: "ตัวอย่าง SRS-02 ของทีม T00", en: "Team T00 SRS-02 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-02-requirements.md" },
+      { g: "lab", label: { th: "แผ่นบันทึกสัมภาษณ์ (PDF)", en: "Interview record sheet (PDF)" }, href: "./handouts/pdf/ENGSE206-W03-evidence-sheet.pdf" },
+      { g: "lab", label: { th: "แม่แบบ SRS-02 (คัดลอกไป srs/)", en: "SRS-02 template (copy into srs/)" }, href: "https://github.com/se-rmutl/engse206-team-template/blob/main/templates/SRS-02-requirements.md" }
+    ]
+  },
+  W04: {
+    notes: "./notes/w04.html", slides: "./slides/w04-negotiation.html", lab: "./handouts/w04-lab.html",
+    links: [
+      { g: "home", label: { th: "ก่อนครั้งที่ 4", en: "Before class 4" }, href: "./notes/w04.html#s4-2" },
+      { g: "guide", label: { th: "ห้าคำถามตรวจข้อกำหนด", en: "Five questions for checking a requirement" }, href: "./notes/w04.html#s3-3" }
     ]
   }
 };
