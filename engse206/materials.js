@@ -28,6 +28,8 @@ window.engse206Materials = {
   W03: {
     notes: "./notes/w03.html", slides: "./slides/w03-interview.html", lab: "./handouts/w03-lab.html",
     links: [
+      { g: "lab", label: { th: "ภาพรวม 10 ขั้น พร้อมตัวอย่าง (สไลด์)", en: "Ten steps with a worked example (slides)" }, href: "./slides/w03-lab-steps.html" },
+      { g: "lab", label: { th: "เช็กชีต 10 จุดเช็ก (กรอกเองได้)", en: "Ten-checkpoint check sheet (fill in online)" }, href: "./handouts/w03-checksheet.html" },
       { g: "read", label: { th: "ตัวอย่างทำไปด้วยกัน ตอนที่ 2: ร้านติ่มซำ (กรณีจำลอง)", en: "Worked example, part 2: a dim sum shop (simulated case)" }, href: "./slides/w03-case-dimsum.html" },
       { g: "read", label: { th: "ตัวอย่าง SRS-02 ของทีม T00", en: "Team T00 SRS-02 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-02-requirements.md" },
       { g: "lab", label: { th: "แผ่นบันทึกสัมภาษณ์ (PDF)", en: "Interview record sheet (PDF)" }, href: "./handouts/pdf/ENGSE206-W03-evidence-sheet.pdf" },
