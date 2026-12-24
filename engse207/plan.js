@@ -97,6 +97,7 @@ window.ENGSE207.plan = {
       evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ",
       links: [
         { label: "เอกสารประกอบการเรียน", href: "notes/t05.html", g: "read", main: true },
+        { label: "สไลด์ 0 ทบทวน Task Board จาก v1 ถึง v3", href: "slides/t05-0-journey.html", g: "read" },
         { label: "สไลด์ 1 แผนภาพ C4 และ Client–Server", href: "slides/t05-1-c4.html", g: "read" },
         { label: "ใบงาน T05", href: "handouts/t05-worksheet.html", g: "lab", main: true },
         { label: "สไลด์ 2 ปฏิบัติ T05", href: "slides/t05-2-lab.html", g: "lab" },
