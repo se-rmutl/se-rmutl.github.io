@@ -96,7 +96,8 @@ window.ENGSE207.plan = {
       self: "อ่านตัวอย่าง C4 1 ชม. · ปรับแผนภาพให้ตรงระบบ 3 ชม. · ฝึกอธิบายรายคน 1 ชม.",
       evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ",
       links: [
-        { label: "สไลด์ 1 แผนภาพ C4 และ Client–Server", href: "slides/t05-1-c4.html", g: "read", main: true },
+        { label: "เอกสารประกอบการเรียน", href: "notes/t05.html", g: "read", main: true },
+        { label: "สไลด์ 1 แผนภาพ C4 และ Client–Server", href: "slides/t05-1-c4.html", g: "read" },
         { label: "ใบงาน T05", href: "handouts/t05-worksheet.html", g: "lab", main: true },
         { label: "สไลด์ 2 ปฏิบัติ T05", href: "slides/t05-2-lab.html", g: "lab" },
         { label: "โค้ด Task Board v3 (repo กลาง branch t05)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t05", g: "guide" }
