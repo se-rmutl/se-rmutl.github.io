@@ -94,7 +94,13 @@ window.ENGSE207.plan = {
         "arc42 เป็นแนวเลือกเนื้อหาเอกสาร · C4 Context/Container และ Dynamic/Sequence"],
       lab: "รับ Task Board v3 (web + api + db) วาด Context และ Container ของระบบ จับคู่กล่องกับไฟล์และหน่วยรัน อ่าน Dockerfile/Compose แล้วแก้ port/config เล็กน้อย ลองหยุด api ขณะ web ยังเปิดอยู่และสังเกต CORS ฝึกอธิบายไทย–อังกฤษสั้น",
       self: "อ่านตัวอย่าง C4 1 ชม. · ปรับแผนภาพให้ตรงระบบ 3 ชม. · ฝึกอธิบายรายคน 1 ชม.",
-      evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ" },
+      evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ",
+      links: [
+        { label: "สไลด์ 1 แผนภาพ C4 และ Client–Server", href: "slides/t05-1-c4.html", g: "read", main: true },
+        { label: "ใบงาน T05", href: "handouts/t05-worksheet.html", g: "lab", main: true },
+        { label: "สไลด์ 2 ปฏิบัติ T05", href: "slides/t05-2-lab.html", g: "lab" },
+        { label: "โค้ด Task Board v3 (repo กลาง branch t05)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t05", g: "guide" }
+      ] },
     T06: { no: "ครั้งที่ 6", week: 6, title: "กระบวนการออกแบบและการตัดสินใจอย่างมีเหตุผล", clo: [1, 2, 3, 7],
       topics: ["drivers → ทางเลือก → ข้อแลกเปลี่ยน → การตัดสินใจ → ตรวจผล", "แนวคิด Attribute-Driven Design ด้วยตัวอย่างขนาดเล็ก", "บันทึกการตัดสินใจด้วย ADR"],
       lab: "เปลี่ยนกฎการมอบหมายงานภายใต้ข้อจำกัด เทียบอย่างน้อยสองทางเลือก เขียน ADR เรื่องการแบ่งโมดูล และทำ A2a รายคน",
