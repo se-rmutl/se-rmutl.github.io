@@ -73,7 +73,7 @@
         "เก็บไฟล์ต้นฉบับและภาพชื่อคู่กันใน docs/arch-02-diagrams/ คือ c4-context.drawio กับ c4-context.png และ c4-container.drawio กับ c4-container.png",
         "คัดลอก templates/arch-02-diagrams.md เป็น docs/arch-02-diagrams/README.md แล้วเติมส่วน Context, Container และความสอดคล้องกับระบบ (Deployment และ Sequence เว้นไว้ก่อน)",
         "ชื่อกล่องตรงกับชื่อจริงในโค้ดและ docker-compose.yml"],
-      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "ใบงาน T05 ส่วน C", href: "handouts/t05-worksheet.html#c" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s14" }, TPL_LINK("arch-02-diagrams.md"), TP] },
+      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "เอกสารครั้งที่ 5 เรื่องที่ 3 C4", href: "notes/t05.html#p3" }, { label: "ใบงาน T05 ส่วน C", href: "handouts/t05-worksheet.html#c" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s14" }, TPL_LINK("arch-02-diagrams.md"), TP] },
     A2a: { why: "ฝึกเลือกแบบจากความต้องการด้านคุณภาพ ไม่ใช่จากความชอบหรือความคุ้นเคย (CLO2)",
       steps: ["ทำในคาบ T06 คนเดียว",
         "เลือกทางเลือกอย่างน้อย 2 แบบสำหรับโจทย์ที่ได้รับ",
