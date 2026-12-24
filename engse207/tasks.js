@@ -69,11 +69,11 @@
       links: [{ label: "เอกสารครั้งที่ 3 ข้อ 5.3 ARCH-01 รุ่นแรก", href: "notes/t03.html#s5-3" }, { label: "ใบงาน T03 ส่วน D", href: "handouts/t03-worksheet.html#d" }, TPL_LINK("arch-01-context.md"), TP] },
     D04: { assigned: "T05",
       why: "แผนภาพ Context และ Container ทำให้ทุกคนเห็นขอบเขตของระบบและส่วนที่ต้องสื่อสารกันตรงกัน",
-      steps: ["วาด C4 System Context และ Container ใน draw.io",
-        "เก็บไฟล์ .drawio ต้นฉบับ และภาพ .png หรือ .svg ใน docs/arch-02-diagrams/",
-        "คัดลอก templates/arch-02-diagrams.md เป็น docs/arch-02-diagrams/README.md แล้วอธิบายแต่ละภาพ",
+      steps: ["ในคาบ T05 ส่วน C: วาด C4 System Context และ Container ใน draw.io จากตารางจับคู่ในใบงาน แล้วตรวจด้วยรายการตรวจ 6 ข้อ (ขั้น C.3)",
+        "เก็บไฟล์ต้นฉบับและภาพชื่อคู่กันใน docs/arch-02-diagrams/ คือ c4-context.drawio กับ c4-context.png และ c4-container.drawio กับ c4-container.png",
+        "คัดลอก templates/arch-02-diagrams.md เป็น docs/arch-02-diagrams/README.md แล้วเติมส่วน Context, Container และความสอดคล้องกับระบบ (Deployment และ Sequence เว้นไว้ก่อน)",
         "ชื่อกล่องตรงกับชื่อจริงในโค้ดและ docker-compose.yml"],
-      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [TP] },
+      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "ใบงาน T05 ส่วน C", href: "handouts/t05-worksheet.html#c" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s14" }, TPL_LINK("arch-02-diagrams.md"), TP] },
     A2a: { why: "ฝึกเลือกแบบจากความต้องการด้านคุณภาพ ไม่ใช่จากความชอบหรือความคุ้นเคย (CLO2)",
       steps: ["ทำในคาบ T06 คนเดียว",
         "เลือกทางเลือกอย่างน้อย 2 แบบสำหรับโจทย์ที่ได้รับ",
@@ -172,7 +172,7 @@
     T02: "รัน Task Board v1 (Monolith) ด้วย Docker Compose ทายก่อนรันแล้วดู Network และ log (B1–B5) แก้กฎชื่องานให้ครบทุกที่ พร้อมผลทดสอบ 6 กรณี และจำนวนจุดที่ต้องแก้",
     T03: "ส่อง Docker ของระบบ (A1–A4) วัดคุณภาพ E1–E5 ไล่หาจุดเสียจากการ์ดข้อขัดข้อง (เป้าหมาย 2 รอบ) และเชื่อมตัวเลขกับ quality scenario",
     T04: "รับโค้ด v2 เป็นโฟลเดอร์ v2-layered/ ย้าย route เปลี่ยนสถานะและลบงานเข้าสามชั้นพร้อมผลชุดตรวจก่อนและหลัง วัด QS-1 ซ้ำ และเขียนเหตุผลของ v2 หนึ่งย่อหน้า",
-    T05: "วาดแผนภาพ C4 จากระบบจริง และตรวจว่าตรงกับโค้ด",
+    T05: "รับโค้ด v3 เป็นโฟลเดอร์ v3-ntier/ จับคู่กล่องกับโฟลเดอร์ container port และโปรโตคอล วาด C4 Context และ Container ย้าย port ของ api หยุด api และสังเกต CORS (ทายก่อนแล้วจดผลจริง) และอธิบายแผนภาพเป็นภาษาอังกฤษ 3–5 ประโยค",
     T06: "เปรียบเทียบทางเลือกและเขียน ADR ฉบับแรก",
     T07: "แลกตรวจเอกสารกับทีมอื่น และแก้ตาม feedback",
     T08: "นำระบบขึ้น Railway ตั้งค่าการเชื่อมต่อ และตรวจการคงอยู่ของข้อมูล",
@@ -197,13 +197,16 @@
   items.L02.links = [{ label: "ใบงาน T02 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t02-worksheet.html#h" }, TPL_LINK("lab-note.md")];
   items.L03.links = [{ label: "ใบงาน T03 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t03-worksheet.html#h" }, TPL_LINK("lab-note.md")];
   items.L04.links = [{ label: "ใบงาน T04 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t04-worksheet.html#f" }, { label: "เอกสารครั้งที่ 4 ข้อ 6.3", href: "notes/t04.html#s6-3" }];
-  /* ใบงาน T02–T04 มีปุ่มสร้างบันทึกแล็บให้แล้ว · ภาคนี้ L02 ส่งก่อน T04 · L03 และ L04 ส่งก่อน T05 */
+  /* ใบงาน T02–T05 มีปุ่มสร้างบันทึกแล็บให้แล้ว · ภาคนี้ L02 ส่งก่อน T04 · L03 และ L04 ส่งก่อน T05 */
   items.L02.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T02 แล้ววางใน docs/labs/t02.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
   items.L03.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T03 แล้ววางใน docs/labs/t03.md (หรือคัดลอก templates/lab-note.md มาเติมเอง)";
   items.L02.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T04";
   items.L03.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T05";
   items.L04.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T04 ขั้น F.3 แล้ววางใน docs/labs/t04.md ที่ราก repo (ไม่ใช่ในโฟลเดอร์ v2-layered)";
   items.L04.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T05 · ออกแบบให้เสร็จในห้อง งานที่บ้านเหลือเฉพาะข้อที่ไม่ทัน";
+  items.L05.links = [{ label: "ใบงาน T05 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t05-worksheet.html#f" }];
+  items.L05.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T05 ขั้น F.2 แล้ววางใน docs/labs/t05.md ที่ราก repo (ไม่ใช่ในโฟลเดอร์ v3-ntier)";
+  items.L05.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T06 · เติมที่บ้านเฉพาะข้อที่ไม่ทัน";
 
   window.ENGSE207_TASKS = { version: 1, items: items };
 })();
