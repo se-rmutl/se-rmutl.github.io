@@ -97,69 +97,17 @@ document.addEventListener("DOMContentLoaded", () => {
     return html;
   }
 
-  /* ---------- โหมดตามลำดับในห้อง (flow ใน materials.js) · จำโหมดไว้ในเครื่อง และจำแถวที่เปิดล่าสุดของแท็บนี้ */
-  const MODE = "engse206.mode", LAST = "engse206.flow.last";
-  const getMode = () => { try { return localStorage.getItem(MODE) === "type" ? "type" : "flow"; } catch { return "flow"; } };
-  const getLast = () => { try { return sessionStorage.getItem(LAST) || ""; } catch { return ""; } };
-  function flowOf(M, s) {
+  /* ---------- ปุ่มเริ่มทำใบงาน (start ใน materials.js) · ครั้งที่มี start สื่ออื่นพับไว้ใต้ปุ่ม */
+  function startOf(M, s) {
     const m = P.meetings[s.id], all = window.engse206Materials || {};
-    const u = m && !m.off && m.units.find((x) => all[x] && all[x].flow);
-    return u && X.matOpen(M.data, u) ? all[u].flow : null;
+    const u = m && !m.off && m.units.find((x) => all[x] && all[x].start);
+    return u && X.matOpen(M.data, u) ? all[u].start : null;
   }
-  function flowHtml(M, s, flow) {
-    const KIND = { L: T("ฟัง", "Listen"), P: T("ลงมือทำ", "Do"), B: T("พัก", "Break") }, last = getLast();
-    const link = (l) => {
-      const h = X.safeLink(String(l.href || "").replace(/^\.\//, ""));
-      return h ? '<a href="' + esc(h) + '"' + (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : "") + ">" + esc(T(l)) + "</a>" : "";
-    };
-    const group = (cls, name, arr) => (arr && arr.length ? '<div class="f-open ' + cls + '"><span>' + esc(name) + "</span>" + arr.map(link).join(cls === "scr" ? '<i aria-hidden="true">›</i>' : "") + "</div>" : "");
-    let n = 0, html = '<p class="f-lead">' + esc(T("ทำจากบนลงล่าง อาจารย์และนักศึกษาใช้ลำดับเดียวกัน กดปุ่มแล้วเปิดตรงหน้านั้น จบแล้วกด “↩ ลำดับ” ใต้สไลด์เพื่อกลับมา · ปุ่ม “อ่าน” ไว้ทบทวน ไม่ต้องอ่านให้จบในห้อง", "Work from top to bottom; instructor and students follow the same order. Each button opens at the right page. Use “↩ ลำดับ” under the slides to come back. Notes are for review, not required reading in class.")) + "</p><ol class=\"seq-list\">";
-    flow.forEach((f) => {
-      if (f.part) { html += '<li class="f-part">' + esc(T(f.part)) + "</li>"; return; }
-      if (f.k !== "B") n += 1;
-      const id = s.id.toLowerCase() + "-" + n;
-      html += '<li class="f-row k-' + f.k + (f.k !== "B" && last === id ? " last" : "") + '"' + (f.k !== "B" ? ' data-flow="' + id + '"' : "") + '><span class="f-no">' + (f.k === "B" ? "" : n) + '</span><div class="f-t"><span class="f-k">' + esc(KIND[f.k]) + "</span><b>" + esc(T(f.t)) + '</b><span class="f-m">' + esc(f.m) + " " + esc(T("นาที", "min")) + "</span>" + (f.n ? "<small>" + esc(T(f.n)) + "</small>" : "") + "</div>" +
-        '<div class="f-links">' + group("scr", T("ขึ้นจอ", "Screen"), f.s) + group("stu", T("นักศึกษาเปิด", "Students"), f.u) + "</div></li>";
-    });
-    return html + "</ol>";
-  }
-  /** วาดปุ่มเลือกโหมดและลำดับลงในการ์ด · ครั้งที่ไม่มี flow แสดงแบบแยกตามชนิดอย่างเดียว */
-  function paintFlow(M, s, cardEl) {
-    const body = cardEl.querySelector(".m-body"), flow = body && flowOf(M, s);
-    if (!body) return;
-    let box = cardEl.querySelector(".m-flow"), sw = cardEl.querySelector(".m-mode");
-    if (!flow) { if (box) box.remove(); if (sw) sw.remove(); cardEl.classList.remove("by-flow"); return; }
-    if (!sw) { body.insertAdjacentHTML("beforebegin", '<div class="m-mode" role="group"></div><div class="m-flow"></div>'); box = cardEl.querySelector(".m-flow"); sw = cardEl.querySelector(".m-mode"); }
-    const mode = getMode();
-    sw.setAttribute("aria-label", T("วิธีเรียงสื่อ", "How materials are arranged"));
-    sw.innerHTML = [["flow", T("ตามลำดับในห้อง", "In class order")], ["type", T("แยกตามชนิด", "By type")]].map((x) => '<button type="button" data-mode="' + x[0] + '" aria-pressed="' + (mode === x[0]) + '">' + esc(x[1]) + "</button>").join("");
-    box.innerHTML = flowHtml(M, s, flow);
-    cardEl.classList.toggle("by-flow", mode === "flow");
-  }
-  $("phases").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-mode]");
-    if (b) {
-      const m = b.getAttribute("data-mode"), top = b.getBoundingClientRect().top;
-      try { localStorage.setItem(MODE, m); } catch { /* โหมดส่วนตัว */ }
-      document.querySelectorAll(".m-mode button").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-mode") === m)));
-      document.querySelectorAll(".m-mode").forEach((x) => x.parentNode.classList.toggle("by-flow", m === "flow"));
-      window.scrollBy(0, b.getBoundingClientRect().top - top);
-      return;
-    }
-    const row = e.target.closest(".f-links a") && e.target.closest("[data-flow]");
-    if (!row) return;
-    try { sessionStorage.setItem(LAST, row.getAttribute("data-flow")); } catch { /* โหมดส่วนตัว */ }
-    document.querySelectorAll(".f-row.last").forEach((x) => x.classList.remove("last"));
-    row.classList.add("last");
-  });
-  /** กลับจากสไลด์มาที่การ์ดเดิม: เลื่อนไปแถวที่เปิดล่าสุด */
-  let backed = false;
-  function backToRow() {
-    if (backed) return;
-    const row = document.querySelector("details[open].by-flow .f-row.last"), h = location.hash.slice(1).toUpperCase();
-    if (!row || !P.units[h] || row.closest("details").id !== P.units[h].toLowerCase()) return;
-    backed = true;
-    row.scrollIntoView({ block: "center" });
+  function sideHtml(M, s) {
+    const st = startOf(M, s), links = linksHtml(M, s), h = st && X.safeLink(String(st.href || "").replace(/^\.\//, ""));
+    if (!h) return links;
+    return '<a class="go-work" href="' + esc(h) + '">' + (st.img ? '<img src="' + esc(st.img) + '" alt="" width="360" height="202" loading="lazy">' : "") + "<b>" + esc(T(st.t)) + " →</b><span>" + esc(T(st.s)) + "</span></a>" +
+      '<details class="more-links"><summary>' + esc(T("อ่านทบทวน และสื่ออื่น", "Review and other materials")) + "</summary>" + links + "</details>";
   }
 
   /** สองครั้งในวันเดียวกัน: ต่อท้าย "เช้า" หรือ "บ่าย" */
@@ -188,8 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (cls === "next" || cls === "now") cardEl.classList.add("is-next");
       if (cls === "done") cardEl.classList.add("is-done");
       const side = cardEl.querySelector("[data-links]");
-      if (side) side.innerHTML = linksHtml(M, s);
-      paintFlow(M, s, cardEl);
+      if (side) side.innerHTML = sideHtml(M, s);
     });
 
     $("cal").innerHTML = M.sessions.map((s) => {
@@ -337,5 +284,5 @@ document.addEventListener("DOMContentLoaded", () => {
   let stored = null;
   try { stored = localStorage.getItem(KEY); } catch { stored = null; }
   if (!(location.hash && go(location.hash))) show(TABS.indexOf(stored) >= 0 ? stored : "overview");
-  window.addEventListener("load", () => { measure(); if (location.hash) go(location.hash); backToRow(); });
+  window.addEventListener("load", () => { measure(); if (location.hash) go(location.hash); });
 });
