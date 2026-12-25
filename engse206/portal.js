@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
       (m.self ? "<dt>" + esc(T("หลังเรียน", "After class")) + "</dt><dd>" + esc(T(m.self)) + "</dd>" : "") +
       (m.evidence ? "<dt>" + esc(T("หลักฐาน", "Evidence")) + "</dt><dd>" + esc(T(m.evidence)) + "</dd>" : "") + "</dl>";
     return '<details class="meeting' + (m.exam ? " exam" : "") + '" id="' + id.toLowerCase() + '" style="--c:' + c + '">' +
-      '<summary><span class="m-no">' + (m.exam ? '<small>' + esc(T("สอบ", "Exam")) + "</small>A4" : "<small>" + esc(T("ครั้งที่", "Class")) + "</small>" + m.no) + "</span>" +
+      '<summary><span class="m-no">' + (m.exam ? '<small>' + esc(T("สอบ", "Exam")) + "</small>A4" : "<small>" + esc(T("ครั้งที่", "Class")) + "</small>" + m.no + (m.cont ? "<small>" + esc(T("ต่อ", "cont.")) + "</small>" : "")) + "</span>" +
       '<span class="m-top">' + codes + '<span class="m-date" data-date="' + id + '"></span><span class="badge" data-badge="' + id + '" hidden></span></span>' +
       '<span class="m-head"><h4>' + esc(T(m.title)) + '</h4><span class="clos">' + (m.clo || []).map((n) => '<span class="clo">CLO' + n + "</span>").join("") + "</span></span>" +
       (m.lab ? '<span class="m-teaser"><b>' + esc(m.exam ? T("ขอบเขต", "Scope") : T("ในห้อง", "In class")) + "</b>" + esc(T(m.lab)) + "</span>" : "") +
@@ -73,8 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- ส่วนที่ขึ้นกับกำหนดการ */
   const KIND_LABEL = { slides: { th: "สไลด์", en: "Slides" }, notes: { th: "เอกสาร", en: "Notes" }, lab: { th: "ใบงานและกิจกรรม", en: "Activity" } };
-  function linksHtml(M, s) {
-    const m = P.meetings[s.id];
+  /** id = การ์ด · s = คาบที่สอนหน่วยนั้น (การ์ด W04 ใช้คาบ W03 เมื่อเรียนวันเดียวกัน) */
+  function linksHtml(M, s, id) {
+    const m = P.meetings[id];
     if (!m || m.off) return "";
     const mats = X.materials(M.data, m.units.filter((u) => /^W\d\d$/.test(u)));
     const two = m.units.filter((u) => /^W/.test(u)).length > 1;
@@ -84,8 +85,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const ext = (h) => (/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : "");
     const list = (g) => mats.filter((x) => grp(x) === g).map((x, i) => '<a' + (i === 0 && g !== "guide" ? ' class="main"' : "") + ' href="' + esc(x.href) + '"' + ext(x.href) + ">" + lab(x) + " →</a>").join("");
     const read = list("read"), labs = list("lab"), homeL = list("home"), guide = list("guide");
-    const nHw = M.items.filter((it) => it.homework && it.assignedSess === s).length;
-    const nDue = M.items.filter((it) => it.sess === s).length;
+    const own = s.id === id;
+    const nHw = !own ? 0 : M.items.filter((it) => it.homework && it.assignedSess === s).length;
+    const nDue = !own ? 0 : M.items.filter((it) => it.sess === s).length;
     const home = (nHw ? '<a class="main" href="deliverables.html#after-' + s.id.toLowerCase() + '">' + esc(T("งานหลังเรียน " + nHw + " ชิ้น", nHw + " after-class task" + (nHw > 1 ? "s" : ""))) + " →</a>" : "") +
       (nDue ? '<a href="deliverables.html#g-' + s.id.toLowerCase() + '">' + esc(T("งานที่ผูกกับครั้งนี้ " + nDue + " ชิ้น", nDue + " task" + (nDue > 1 ? "s" : "") + " for this class")) + " →</a>" : "");
     let html = "";
@@ -98,13 +100,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- ปุ่มเริ่มทำใบงาน (start ใน materials.js) · ครั้งที่มี start สื่ออื่นพับไว้ใต้ปุ่ม */
-  function startOf(M, s) {
-    const m = P.meetings[s.id], all = window.engse206Materials || {};
+  function startOf(M, id) {
+    const m = P.meetings[id], all = window.engse206Materials || {};
     const u = m && !m.off && m.units.find((x) => all[x] && all[x].start);
     return u && X.matOpen(M.data, u) ? all[u].start : null;
   }
-  function sideHtml(M, s) {
-    const st = startOf(M, s), links = linksHtml(M, s), h = st && X.safeLink(String(st.href || "").replace(/^\.\//, ""));
+  function sideHtml(M, s, id) {
+    const st = startOf(M, id), links = linksHtml(M, s, id), h = st && X.safeLink(String(st.href || "").replace(/^\.\//, ""));
     if (!h) return links;
     return '<a class="go-work" href="' + esc(h) + '">' + (st.img ? '<img src="' + esc(st.img) + '" alt="" width="360" height="202" loading="lazy">' : "") + "<b>" + esc(T(st.t)) + " →</b><span>" + esc(T(st.s)) + "</span></a>" +
       '<details class="more-links"><summary>' + esc(T("อ่านทบทวน และสื่ออื่น", "Review and other materials")) + "</summary>" + links + "</details>";
@@ -122,10 +124,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const target = M.current || M.next;
     $("plan-sec").innerHTML = "<b>" + esc(info.label || "SEC") + "</b> · " + esc(T("วัน", "") + T(info.day || "")) + " " + esc(info.time || "") + " · " + esc(info.room || "");
 
-    M.sessions.forEach((s) => {
-      const el = document.querySelector('[data-date="' + s.id + '"]');
+    const hosted = Object.keys(P.meetings).filter((id) => !M.byId[id]).map((id) => ({ id: id, s: M.byId[(X.sessOfUnit(M.data, id) || {}).id] })).filter((x) => x.s);
+    M.sessions.map((s) => ({ id: s.id, s: s })).concat(hosted).forEach(({ id, s }) => {
+      const el = document.querySelector('[data-date="' + id + '"]');
       if (el) el.textContent = s.start ? X.shortDate(M, s.start) + half(M, s) + (s.online ? " · " + T("ออนไลน์", "online") : "") : (s.exam ? T("8–21 มี.ค.", "8–21 Mar") : "");
-      const badge = document.querySelector('[data-badge="' + s.id + '"]'), cardEl = $(s.id.toLowerCase());
+      const badge = document.querySelector('[data-badge="' + id + '"]'), cardEl = $(id.toLowerCase());
       if (!cardEl) return;
       cardEl.classList.remove("is-next", "is-done");
       let b = "", cls = "";
@@ -136,12 +139,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (cls === "next" || cls === "now") cardEl.classList.add("is-next");
       if (cls === "done") cardEl.classList.add("is-done");
       const side = cardEl.querySelector("[data-links]");
-      if (side) side.innerHTML = sideHtml(M, s);
+      if (side) side.innerHTML = sideHtml(M, s, id);
     });
 
     $("cal").innerHTML = M.sessions.map((s) => {
       const cls = [s.off ? "off" : "", s.exam ? "exam" : "", target === s ? "next" : "", s.end && s.end <= M.t && !s.off && target !== s ? "done" : ""].filter(Boolean).join(" ");
-      const n = s.off ? "–" : s.exam ? T("สอบ", "Exam") : s.no;
+      const n = s.off ? "–" : s.exam ? T("สอบ", "Exam") : s.no + (s.cont ? T(" ต่อ", " cont.") : "");
       const d = s.start ? X.dayMonth(M, s.start) + half(M, s) : T("8–21 มี.ค.", "8–21 Mar");
       const u = s.off ? T("งด", "Off") : X.sessCodes(s);
       return '<a class="' + cls + '" href="#' + s.id.toLowerCase() + '" style="--c:' + color(s.id) + '" title="' + esc(X.sessName(s) + " · " + X.sessTopic(s)) + '"><span class="n">' + esc(n) + '</span><span class="d">' + esc(d) + '</span><span class="u">' + esc(u) + "</span></a>";

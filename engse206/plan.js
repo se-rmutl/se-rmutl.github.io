@@ -23,7 +23,7 @@ window.ENGSE206.plan = {
 
   phases: [
     { id: "req", name: { th: "ส่วนที่ 1", en: "Part 1" }, title: { th: "กำหนดความต้องการ", en: "Requirements" }, sub: { th: "ครั้งที่ 1–6 · W01–W07", en: "Classes 1–6 · W01–W07" },
-      ids: ["W01", "W02", "W03", "H01", "W05", "W06", "W07"], c: "req",
+      ids: ["W01", "W02", "W03", "W04", "H01", "W05", "W06", "W07"], c: "req",
       d: { th: "ฟังและเก็บหลักฐาน เขียนข้อกำหนดที่ตรวจได้ ใช้ Use Case และ Activity แล้วทวนกับทีมอื่นก่อนส่งเล่ม SRS · สอบกลางภาคในครั้งที่ 6",
         en: "Gather evidence, write verifiable requirements, model them with Use Case and Activity diagrams and review with another team before submitting the SRS. The midterm is in class 6." } },
     { id: "des", name: { th: "ส่วนที่ 2", en: "Part 2" }, title: { th: "ออกแบบซอฟต์แวร์", en: "Software design" }, sub: { th: "ครั้งที่ 7–12 · W08–W15", en: "Classes 7–12 · W08–W15" },
@@ -36,7 +36,7 @@ window.ENGSE206.plan = {
   ],
 
   /* หน่วยเรียนตาม มคอ.3 v1.2 → ครั้งที่ (ใช้หาการ์ดเมื่อลิงก์มาที่ #w04 หรือสื่อของ W04) */
-  units: { W01: "W01", W02: "W02", W03: "W03", W04: "W03", W05: "W05", W06: "W06", W07: "W07", W08: "W08", W09: "W08",
+  units: { W01: "W01", W02: "W02", W03: "W03", W04: "W04", W05: "W05", W06: "W06", W07: "W07", W08: "W08", W09: "W08",
     W10: "W10", W11: "W11", W12: "W12", W13: "W13", W14: "W13", W15: "W15" },
 
   meetings: {
@@ -64,17 +64,28 @@ window.ENGSE206.plan = {
       self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ในครั้งที่ 3", en: "Complete the Problem Brief and the interview plan for class 3." },
       evidence: { th: "SRS-01 · IND-W02", en: "SRS-01 · IND-W02" } },
 
-    W03: { no: 3, units: ["W03", "W04"], clo: [1, 2, 7],
-      title: { th: "สัมภาษณ์ หลักฐาน การต่อรอง และข้อกำหนดร่าง", en: "Interviews, evidence, negotiation and candidate requirements" },
+    /* ครั้งที่ 3 มีสองหน่วย การ์ดละหน่วย · เรียนวันเดียว (แถว W03 ป้าย "W03+W04") หรือแยกวัน (มีแถว W04) ก็ได้ cont = ต่อจากครั้งเดิม */
+    W03: { no: 3, units: ["W03"], clo: [1, 7],
+      title: { th: "สัมภาษณ์และหลักฐาน", en: "Interviews and evidence" },
       topics: [
         { th: "คำถามปลายเปิดและคำถามติดตามที่ไม่ชี้นำ", en: "Open, non-leading questions and follow-ups" },
-        { th: "บทสนทนา → หลักฐาน → ความต้องการ → ข้อกำหนดร่าง → คำถามต่อ ในแผ่นเดียว", en: "Conversation → evidence → need → candidate requirement → next question, on one sheet" },
-        { th: "ผู้เกี่ยวข้องที่ต้องการต่างกัน การจัดลำดับ และข้อกำหนดกำกวมกับข้อที่ตรวจได้", en: "Conflicting stakeholders, prioritising, and ambiguous versus verifiable requirements" }
+        { th: "จดคำพูดจริง ติดป้ายที่มา แล้วสรุปเป็นหลักฐาน", en: "Record real words, label the source and turn notes into evidence" }
       ],
-      lab: { th: "เรียนเต็มวัน · ต้นคาบ 30 นาทีเก็บแผนสัมภาษณ์ให้ครบ · เช้า (W03) สัมภาษณ์สองรอบ รอบแรกเพื่อนตอบ รอบที่สอง AI ตอบ เก็บหลักฐานใน SRS-02 · บ่าย (W04) ต่อรองสองประเด็น บันทึกอย่างน้อยหนึ่ง แล้วแต่ละคนร่างข้อกำหนดพร้อมที่มาและรับข้อเสนอแนะก่อน A6",
-        en: "Full day. The first 30 minutes are for finishing your interview plan. Morning (W03): two interview rounds, first with a classmate and then with an AI playing the role, and record evidence in SRS-02. Afternoon (W04): negotiate two issues and record at least one, then each person drafts a requirement with its source and gets feedback before A6." },
-      self: { th: "ทำแผ่นหลักฐานให้ครบ ระบุว่าแต่ละแถวมาจากของจริง จำลอง หรือข้อสมมติ", en: "Finish the evidence sheet and label each row as real, simulated or assumed." },
-      evidence: { th: "SRS-02 · IND-W03 และ IND-W04 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 · IND-W03 and IND-W04 (practice, not marked)" } },
+      lab: { th: "เก็บแผนสัมภาษณ์ให้ครบ · สัมภาษณ์สองรอบ รอบแรกเพื่อนตอบ รอบที่สอง AI ตอบ · สรุปหลักฐานลง SRS-02 ส่วน ก. และแก้ SRS-01 ตามที่รู้เพิ่ม",
+        en: "Finish the interview plan, run two interview rounds (a classmate, then an AI playing the role), write the evidence in SRS-02 part A and update SRS-01." },
+      self: { th: "ทำแผ่นหลักฐานให้ครบ ระบุว่าแต่ละแถวมาจากของจริง จำลอง หรือข้อสมมติ", en: "Finish the evidence table and label each row as real, simulated or assumed." },
+      evidence: { th: "SRS-02 ส่วน ก. · IND-W03 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 part A · IND-W03 (practice, not marked)" } },
+
+    W04: { no: 3, cont: true, units: ["W04"], clo: [1, 2],
+      title: { th: "การต่อรองและข้อกำหนดร่าง", en: "Negotiation and candidate requirements" },
+      topics: [
+        { th: "ผู้เกี่ยวข้องที่ต้องการต่างกัน ใครเป็นผู้ตัดสิน และการจัดลำดับ", en: "Conflicting stakeholders, who decides, and prioritising" },
+        { th: "ข้อกำหนดกำกวมกับข้อที่ตรวจได้", en: "Ambiguous versus verifiable requirements" }
+      ],
+      lab: { th: "เช็กหลักฐานจาก W03 · ต่อรองสองประเด็น บันทึกอย่างน้อยหนึ่งพร้อมผู้ตัดสินและเหตุผล · แต่ละคนร่างข้อกำหนดหนึ่งข้อพร้อมที่มา แลกกันตรวจ แล้วแก้ เป็นการฝึกก่อน A6",
+        en: "Check the W03 evidence, negotiate two issues and record at least one with the decision maker and reason. Each person drafts one requirement with its source, swaps it for review and revises it, as practice for A6." },
+      self: { th: "แก้ข้อกำหนดร่างตามความเห็นของเพื่อน และทำ SRS-01 ให้ครบแปดส่วน", en: "Revise your draft from peer feedback and complete all eight parts of SRS-01." },
+      evidence: { th: "SRS-02 ส่วน ข. จ. ฉ. · IND-W04 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 parts B, E and F · IND-W04 (practice, not marked)" } },
 
     H01: { off: true, title: { th: "วันหยุดสิ้นปี", en: "New Year's Eve holiday" } },
 

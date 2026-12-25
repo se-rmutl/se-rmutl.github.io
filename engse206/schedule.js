@@ -100,7 +100,7 @@
       const end = s.date ? (timed && s.end ? at(s.date, s.end) : new Date(+at(s.date, "00:00") + DAY)) : null;
       const link = /^https:\/\/[^\s"'<>]+$/.test(s.link || "") ? s.link : "";
       const m = meet[s.id] || null;
-      return Object.assign({}, s, { idx: i, start, end, timed, teach: /^W\d\d$/.test(s.id), link, meet: m, no: m && m.no ? m.no : null,
+      return Object.assign({}, s, { idx: i, start, end, timed, teach: /^W\d\d$/.test(s.id), link, meet: m, no: m && m.no ? m.no : null, cont: !!(m && m.cont),
         online: !!link || /ออนไลน์|online|teams|zoom|meet/i.test(s.room || ""),
         off: s.status === "งด", exam: s.status === "สอบ", pending: !s.date && s.status !== "งด" });
     });
@@ -122,7 +122,8 @@
         kindInfo: KIND[it.kind] || { th: it.kind || "งาน", en: it.kind || "Task", cls: "k-in" } });
     });
     const teach = sessions.filter((s) => s.teach && !s.off);
-    const done = teach.filter((s) => s.end && s.end <= t).length;
+    /* W04 ที่แยกวันเป็นส่วนต่อของครั้งที่ 3 จึงไม่นับเป็นครั้งเพิ่ม */
+    const count = teach.filter((s) => !s.cont), done = count.filter((s) => s.end && s.end <= t).length;
     const current = sessions.find((s) => s.start && !s.off && s.start <= t && t < s.end) || null;
     const dated = sessions.filter((s) => s.start && !s.off).sort((a, b) => a.start - b.start);
     const next = dated.find((s) => s.start > t) || null;
@@ -130,7 +131,7 @@
     const offSoon = sessions.filter((s) => s.off && !s.replacedBy && s.end && s.end > t && (!next || s.start < next.start));
     const pendingSess = sessions.filter((s) => s.pending && s.teach);
     const upcoming = items.filter((x) => x.kind !== "ทุกคาบ" && !x.past && (x.dueDate || x.pending)).sort((a, b) => a.key - b.key || a.idx - b.idx);
-    return { data, t, offMs, sessions, byId, items, teachTotal: teach.length, done, current, next,
+    return { data, t, offMs, sessions, byId, items, teachTotal: count.length, done, current, next,
       before: firstDay ? t < firstDay : false, after: lastEnd ? t >= lastEnd : false,
       offSoon, pendingSess, upcoming, settings: data.settings || {}, sec: String(data.sec || "") };
   }
@@ -141,7 +142,7 @@
     if (!s) return "";
     if (s.off) return T("งดเรียน", "No class");
     if (s.exam) return s.meet ? T(s.meet.title) : s.topic;
-    return s.no ? T("ครั้งที่ " + s.no, "Class " + s.no) : s.label || s.id;
+    return s.no ? T("ครั้งที่ " + s.no + (s.cont ? " (ต่อ)" : ""), "Class " + s.no + (s.cont ? " (continued)" : "")) : s.label || s.id;
   }
   /** รหัสหน่วยของคาบ เช่น "W03+W04" */
   function sessCodes(s) { return s ? String(s.label || s.id).replace(/\s*\+\s*/g, "+") : ""; }
@@ -204,7 +205,7 @@
     const hw = M.items.filter((it) => it.homework && it.assignedSess === s);
     const thDate = (d) => { const p = parts(M, d); return DAYS.th[p.w] + " " + p.d + " " + MONTHS.th[p.m] + " " + (p.y + 543); };
     const thDue = (it) => it.dueDate ? thDate(it.dueDate) + (it.dateOnly ? "" : " " + time(M, it.dueDate) + " น.") : "รอกำหนดวัน";
-    const name = (x) => (x.no ? "ครั้งที่ " + x.no : x.label);
+    const name = (x) => (x.no ? "ครั้งที่ " + x.no + (x.cont ? " (ต่อ)" : "") : x.label);
     const groups = [], seen = {};
     hw.forEach((it) => { const k = thDue(it); if (!seen[k]) { seen[k] = []; groups.push(k); } seen[k].push(it); });
     const out = ["ENGSE206 SEC" + M.sec + " · งานหลังเรียน " + name(s) + (s.start ? " (" + thDate(s.start) + ")" : "")];
@@ -227,7 +228,7 @@
   /** ลิงก์จากชีต: รับเฉพาะ https หรือ path ในเว็บนี้ */
   function safeLink(u) {
     u = String(u || "").trim();
-    return /^https:\/\/[^\s"'<>]+$/.test(u) || /^[A-Za-z0-9][\w\-./]*(#[\w\-]+)?$/.test(u) ? u : "";
+    return /^https:\/\/[^\s"'<>]+$/.test(u) || /^[A-Za-z0-9][\w\-./]*(\?[\w=&\-]+)?(#[\w\-]+)?$/.test(u) ? u : "";
   }
 
   /* ---------- ไฟล์ปฏิทิน .ics */
