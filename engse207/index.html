@@ -15,7 +15,7 @@
   <script src="data.js?v=9" defer></script>
   <script src="plan.js?v=10" defer></script>
   <script src="schedule-data.js?v=10" defer></script>
-  <script src="tasks.js?v=18" defer></script>
+  <script src="tasks.js?v=19" defer></script>
   <script src="schedule.js?v=6" defer></script>
   <style>
     :root {
@@ -826,14 +826,18 @@
       var GROUPS = [["read", "อ่านและทบทวน"], ["lab", "ปฏิบัติในห้อง"], ["home", "งานหลังเรียน"], ["guide", "คู่มือ"]];
       function card(id) {
         var s = P.sessions[id], ph = phaseOf[id], L = (s.links || []).slice();
-        var nHw = Object.keys(TK).filter(function (k) { return TK[k].assigned === id; }).length;
-        var hwLink = { label: "งานหลังเรียน " + nHw + " ชิ้น", href: "deliverables.html#g-" + id.toLowerCase(), g: "home", main: true, sec: true };
+        var nHw = Object.keys(TK).filter(function (k) { return TK[k].assigned === id && !TK[k].secOnly; }).length;
+        var hwLink = { label: "งานหลังเรียน " + nHw + " ชิ้น", href: "deliverables.html#g-" + id.toLowerCase(), g: "home", main: true, sec: true, hw: nHw };
         if (L.length && nHw) L.splice(0, 0, hwLink);
+        /* งานเฉพาะบาง SEC: ปุ่มซ่อนไว้ แสดงเมื่อกำหนดการของ SEC ที่เลือกมีงานนี้ (secTasks) */
+        if (L.length) Object.keys(TK).forEach(function (k) {
+          if (TK[k].secOnly && TK[k].card && TK[k].assigned === id) L.push({ label: TK[k].card.label, href: TK[k].card.href, g: "home", item: k });
+        });
         var links = "";
         if (L.length) {
           links = '<div class="links">' + GROUPS.map(function (g) {
             var xs = L.filter(function (l) { return l.g === g[0]; }).map(function (l) {
-              return '<a' + (l.main ? ' class="main"' : "") + ' href="' + esc(l.href) + '"' + (l.sec ? " data-keep-sec" : "") + ">" + esc(l.label) + " →</a>";
+              return '<a' + (l.main ? ' class="main"' : "") + ' href="' + esc(l.href) + '"' + (l.sec ? " data-keep-sec" : "") + (l.hw ? ' data-hw="' + id + '" data-n="' + l.hw + '"' : "") + (l.item ? ' data-item="' + esc(l.item) + '" hidden' : "") + ">" + esc(l.label) + " →</a>";
             }).join("");
             var gated = g[0] === "read" || g[0] === "lab";
             return xs ? '<div class="lgroup"' + (gated ? ' data-gate="' + id + '"' : "") + "><p>" + g[1] + "</p><div>" + xs + "</div></div>" : "";
@@ -899,6 +903,15 @@
         Array.prototype.forEach.call(document.querySelectorAll("[data-gate]"), function (el) { el.hidden = !isOpen(el.getAttribute("data-gate")); });
         Array.prototype.forEach.call(document.querySelectorAll("[data-gate-note]"), function (el) { el.hidden = isOpen(el.getAttribute("data-gate-note")); });
       }
+      /* งานเฉพาะ SEC: แสดงปุ่ม และบวกเข้าจำนวนงานหลังเรียนของครั้งนั้น */
+      function secTasks(M) {
+        var has = function (k) { return !!M && M.items.some(function (it) { return it.id === k; }); };
+        Array.prototype.forEach.call(document.querySelectorAll("[data-item]"), function (el) { el.hidden = !has(el.getAttribute("data-item")); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-hw]"), function (el) {
+          var id = el.getAttribute("data-hw"), n = +el.getAttribute("data-n") + Object.keys(TK).filter(function (k) { return TK[k].secOnly && TK[k].assigned === id && has(k); }).length;
+          el.textContent = "งานหลังเรียน " + n + " ชิ้น →";
+        });
+      }
       function gateAny() {
         var ds = Object.keys(D.secs || {}).filter(function (k) { return !D.secs[k].block; }).map(function (k) { return X.localData(k); }).filter(Boolean);
         gate(function (id) { return !ds.length || ds.some(function (d) { return X.matOpen(d, id); }); });
@@ -908,6 +921,7 @@
       var token = 0;
       function paintDates(sec) {
         var my = ++token, info = X.secInfo(sec);
+        secTasks(null);
         Array.prototype.forEach.call(document.querySelectorAll("[data-date]"), function (el) { el.textContent = ""; });
         Array.prototype.forEach.call(document.querySelectorAll("[data-badge]"), function (el) { el.hidden = true; });
         Array.prototype.forEach.call(document.querySelectorAll(".card, .wk"), function (el) { el.classList.remove("is-next", "is-done", "next", "done"); });
@@ -918,6 +932,7 @@
           if (my !== token || !data) return;
           gate(function (id) { return X.matOpen(data, id); });
           var M = X.model(data, X.now()), target = M.current || M.next;
+          secTasks(M);
           M.sessions.forEach(function (s) {
             var el = document.querySelector('[data-date="' + s.id + '"]'), badge = document.querySelector('[data-badge="' + s.id + '"]');
             var cardEl = document.getElementById(s.id.toLowerCase()), wk = document.querySelector('.wk[data-id="' + s.id + '"]');
