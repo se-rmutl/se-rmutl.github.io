@@ -59,7 +59,11 @@
     "SRS-01": part(SRS, { th: "คัดลอก templates/SRS-01-problem.md ไปที่ srs/ แล้วเติม Problem Brief: ปัญหา ผลกระทบ ผู้ใช้ ผู้ตัดสินใจ เป้าหมาย วิธีเดิม ขอบเขต ข้อจำกัด และข้อสมมติ เริ่มจากงานแรกที่ทำไว้หลังเลือกเคส", en: "Copy templates/SRS-01-problem.md to srs/ and complete the Problem Brief: problem, impact, users, decision makers, goals, current practice, scope, constraints and assumptions, starting from the first task you did after choosing the case." },
       "W02", "SRS-01 Problem, users and scope (Problem Brief)"),
     "SRS-02": part(SRS, { th: "บันทึกหลักฐานจากการสัมภาษณ์ ระบุที่มาว่าจริง จำลอง หรือข้อสมมติ และเติมตาราง FR/NFR พร้อมรหัส ลำดับ และเกณฑ์ยอมรับ", en: "Record interview evidence labelled real, simulated or assumed, and fill the FR/NFR table with IDs, priority and acceptance criteria." },
-      "W03", "SRS-02 Evidence, negotiation and FR/NFR table"),
+      "W03", "SRS-02 Evidence, negotiation and FR/NFR table", { steps: [
+        { th: "W03: คัดลอกแม่แบบล่าสุดไปที่ srs/SRS-02-requirements.md แล้วเติมส่วน ก. หลักฐานอย่างน้อย 6 แถว ต้องอยู่บน main ก่อนเริ่ม W04 แม้ทั้งไฟล์จะยังไม่ครบกำหนด", en: "W03: copy the latest template to srs/SRS-02-requirements.md and fill in part A with at least six evidence rows. It must be on main before W04 starts, even though the whole file is due later." },
+        { th: "W04: เพิ่มหลักฐานจากวงต่อรอง แล้วเขียนส่วน ข. ข้อตกลง จ. กติกา และ ฉ. เรื่องที่ยังต้องยืนยัน", en: "W04: add evidence from the negotiation, then write part B (agreements), E (rules) and F (open questions)." },
+        { th: "ครั้งที่ 4–5: รวมข้อกำหนดร่างของสมาชิกเข้าส่วน ค. และเขียนส่วน ง. NFR พร้อมรหัส ลำดับ และเกณฑ์ยอมรับ", en: "Classes 4–5: bring members' draft requirements into part C and write part D (NFRs) with IDs, priority and acceptance criteria." },
+        { th: "commit และ push ขึ้น main ระบุในข้อความ commit ว่าแก้ส่วนใด", en: "Commit and push to main, naming the section you changed in the commit message." }] }),
     "SRS-03": part(SRS, { th: "วาด Use Case ภาพรวมพร้อมคำอธิบายสั้น และ Activity ของงานสำคัญ ทั้งทางปกติและทางผิดปกติ", en: "Draw the Use Case overview with short descriptions, and Activity diagrams for key tasks covering normal and exception paths." },
       "W05", "SRS-03 Use Case and Activity diagrams"),
     "SRS-04": part(SRS, { th: "บันทึกคำขอเปลี่ยน ข้อกำหนดและเกณฑ์ที่กระทบ เปรียบเทียบรุ่นด้วย Git และเติมตารางเชื่อมโยงถึงแบบ", en: "Log the change request and the affected requirements and criteria, compare versions with Git, and extend the traceability table to the design." },

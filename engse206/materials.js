@@ -47,13 +47,13 @@ window.engse206Materials = {
     start: {
       href: "./handouts/w03-checksheet.html?part=w04", img: "handouts/img/w03-s7.webp",
       t: { th: "ทำใบงาน W04 ต่อรอง", en: "Start the W04 worksheet" },
-      s: { th: "เช็กหลักฐานจาก W03 ก่อน แล้วทำขั้น 6–10 ต่อรอง บันทึก และร่างข้อกำหนด", en: "Check your W03 evidence first, then steps 6–10: negotiate, record and draft requirements." }
+      s: { th: "เช็กก่อนว่า SRS-02 ส่วน ก. มีหลักฐานอย่างน้อย 6 แถวใน main แล้วทำขั้น 6–10", en: "First check that SRS-02 part A has at least six evidence rows on main, then do steps 6–10." }
     },
     notes: "./notes/w04.html", slides: "./slides/w04-negotiation.html", lab: "./handouts/w04-lab.html",
     links: [
       { g: "lab", label: { th: "ตัวอย่าง T00 ขั้น 6–10 (สไลด์)", en: "T00 example, steps 6–10 (slides)" }, href: "./slides/w03-lab-steps.html#16" },
       { g: "lab", label: { th: "ไฟล์ที่ทำเสร็จแล้วของ T00 ทีละขั้น (repo)", en: "T00 finished files, step by step (repo)" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/labs/class-03.md" },
-      { g: "read", label: { th: "ตัวอย่างร้านติ่มซำ ขั้น 6–8 (กรณีจำลอง)", en: "Dim sum shop, steps 6–8 (simulated case)" }, href: "./slides/w03-case-dimsum.html#23" },
+      { g: "read", label: { th: "ตัวอย่างร้านติ่มซำ ฉาก 6–8 (กรณีจำลอง)", en: "Dim sum shop, scenes 6–8 (simulated case)" }, href: "./slides/w03-case-dimsum.html#23" },
       { g: "read", label: { th: "ตัวอย่าง SRS-02 ของทีม T00", en: "Team T00 SRS-02 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-02-requirements.md" },
       { g: "home", label: { th: "ก่อนครั้งที่ 4", en: "Before class 4" }, href: "./notes/w04.html#s4-2" },
       { g: "guide", label: { th: "ห้าคำถามตรวจข้อกำหนด", en: "Five questions for checking a requirement" }, href: "./notes/w04.html#s3-3" }
