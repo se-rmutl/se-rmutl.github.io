@@ -62,7 +62,7 @@ window.ENGSE206.plan = {
       lab: { th: "ตรวจว่า repo ทีมพร้อมและลิงก์อยู่ในแบบลงทะเบียนทีม คัดลอกแม่แบบ SRS-01 ไปที่ srs/ เติมจากงานแรกของเคสที่ทำไว้ในครั้งที่ 1 แล้ว commit ครั้งแรก",
         en: "Check that the team repository is ready and its link is in the team form, copy the SRS-01 template into srs/, fill it in from the first case task you did in class 1, and make a first commit." },
       self: { th: "เติม Problem Brief และแผนคำถามสำหรับการสัมภาษณ์ในครั้งที่ 3", en: "Complete the Problem Brief and the interview plan for class 3." },
-      evidence: { th: "SRS-01 · IND-W02", en: "SRS-01 · IND-W02" } },
+      evidence: { th: "SRS-01", en: "SRS-01" } },
 
     /* ครั้งที่ 3 มีสองหน่วย การ์ดละหน่วย · เรียนวันเดียว (แถว W03 ป้าย "W03+W04") หรือแยกวัน (มีแถว W04) ก็ได้ cont = ต่อจากครั้งเดิม */
     W03: { no: 3, units: ["W03"], clo: [1, 7],
@@ -73,7 +73,7 @@ window.ENGSE206.plan = {
       ],
       lab: { th: "เก็บแผนสัมภาษณ์ให้ครบ · สัมภาษณ์สองรอบ รอบแรกเพื่อนตอบ รอบที่สอง AI ตอบ · สรุปหลักฐานลง SRS-02 ส่วน ก. และแก้ SRS-01 ตามที่รู้เพิ่ม",
         en: "Finish the interview plan, run two interview rounds (a classmate, then an AI playing the role), write the evidence in SRS-02 part A and update SRS-01." },
-      self: { th: "ทำแผ่นหลักฐานให้ครบ ระบุว่าแต่ละแถวมาจากของจริง จำลอง หรือข้อสมมติ", en: "Finish the evidence table and label each row as real, simulated or assumed." },
+      self: { th: "ก่อนเริ่ม W04 ให้ SRS-02 ส่วน ก. มีหลักฐานอย่างน้อย 6 แถวใน main ทุกแถวบอกบทบาทและป้ายที่มา แล้วเขียน IND-W03 ให้เสร็จ", en: "Before W04, have at least six evidence rows in SRS-02 part A on main, each with a role and a source label, and finish IND-W03." },
       evidence: { th: "SRS-02 ส่วน ก. · IND-W03 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 part A · IND-W03 (practice, not marked)" } },
 
     W04: { no: 3, cont: true, units: ["W04"], clo: [1, 2],
@@ -85,7 +85,7 @@ window.ENGSE206.plan = {
       lab: { th: "เช็กหลักฐานจาก W03 · ต่อรองสองประเด็น บันทึกอย่างน้อยหนึ่งพร้อมผู้ตัดสินและเหตุผล · แต่ละคนร่างข้อกำหนดหนึ่งข้อพร้อมที่มา แลกกันตรวจ แล้วแก้ เป็นการฝึกก่อน A6",
         en: "Check the W03 evidence, negotiate two issues and record at least one with the decision maker and reason. Each person drafts one requirement with its source, swaps it for review and revises it, as practice for A6." },
       self: { th: "แก้ข้อกำหนดร่างตามความเห็นของเพื่อน และทำ SRS-01 ให้ครบแปดส่วน", en: "Revise your draft from peer feedback and complete all eight parts of SRS-01." },
-      evidence: { th: "SRS-02 ส่วน ข. จ. ฉ. · IND-W04 (ฝึก ไม่คิดคะแนน)", en: "SRS-02 parts B, E and F · IND-W04 (practice, not marked)" } },
+      evidence: { th: "SRS-02 ส่วน ข. จ. ฉ. · IND-W04 ร่างข้อกำหนด (ฝึก ไม่คิดคะแนน)", en: "SRS-02 parts B, E and F · IND-W04 (practice, not marked)" } },
 
     H01: { off: true, title: { th: "วันหยุดสิ้นปี", en: "New Year's Eve holiday" } },
 
