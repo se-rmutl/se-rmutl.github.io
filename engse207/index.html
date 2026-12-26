@@ -13,8 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="secui.css?v=4">
   <script src="data.js?v=9" defer></script>
-  <script src="plan.js?v=11" defer></script>
-  <script src="schedule-data.js?v=10" defer></script>
+  <script src="plan.js?v=12" defer></script>
+  <script src="schedule-data.js?v=11" defer></script>
   <script src="tasks.js?v=20" defer></script>
   <script src="schedule.js?v=6" defer></script>
   <style>
@@ -818,7 +818,7 @@
       Object.keys(P.sessions).forEach(function (id) { byWeek[P.sessions[id].week] = id; });
       $("weekbar").innerHTML = Array.apply(null, Array(17)).map(function (_, i) {
         var w = i + 1, id = byWeek[w], s = P.sessions[id], ph = phaseOf[id];
-        return '<a class="wk' + (s.exam ? " exam" : "") + '" style="--c:var(--' + ph.c + ')" href="#' + id.toLowerCase() + '" data-id="' + id + '" title="สัปดาห์ ' + w + " · " + esc(s.no + " " + s.title) + '">' + (s.exam ? (id === "MID" ? "กลาง" : "ปลาย") : id) + "</a>";
+        return '<a class="wk' + (s.exam ? " exam" : "") + '" style="--c:var(--' + ph.c + ')" href="#' + id.toLowerCase() + '" data-id="' + id + '" title="' + esc(s.no + " " + s.title) + '">' + (s.exam ? (id === "MID" ? "กลาง" : "ปลาย") : id) + "</a>";
       }).join("");
       $("wk-legend").innerHTML = P.phases.map(function (ph) { return '<span style="--c:var(--' + ph.c + ')">' + esc(ph.name + " " + ph.title) + "</span>"; }).join("") +
         '<span style="--c:#56657d">สอบ</span>';
@@ -854,7 +854,7 @@
         /* หัวการ์ด (summary) แสดงตลอด · รายละเอียดหุบไว้ ครั้งที่กำลังเรียนหรือครั้งถัดไปของกลุ่มเปิดเอง (autoOpen) */
         return '<details class="card' + (s.exam ? " exam" : "") + '" id="' + id.toLowerCase() + '" style="--c:var(--' + ph.c + ')">' +
           '<summary class="card-sum"><span class="card-chev" aria-hidden="true"></span>' +
-          '<span class="card-top"><span class="card-no">' + esc(s.no) + "</span><span>สัปดาห์ " + s.week + (s.exam ? "" : " · บรรยาย 2 + ปฏิบัติ 3 ชม.") +
+          '<span class="card-top"><span class="card-no">' + esc(s.no) + '</span><span><span data-week="' + id + '"></span>' + (s.exam ? "" : "บรรยาย 2 + ปฏิบัติ 3 ชม.") +
           '</span><span class="card-date" data-date="' + id + '"></span><span class="badge" data-badge="' + id + '" hidden></span></span>' +
           '<span class="card-head"><h3>' + esc(s.title) + '</h3><span class="clos">' + s.clo.map(function (n) { return '<span class="clo">CLO' + n + "</span>"; }).join("") + "</span></span>" +
           (s.lab ? '<span class="card-teaser"><b>' + (s.exam ? "ขอบเขต" : "ในห้อง") + "</b>" + esc(s.lab) + "</span>" : "") + "</summary>" +
@@ -928,7 +928,7 @@
       function paintDates(sec) {
         var my = ++token, info = X.secInfo(sec);
         secTasks(null); secLinks(sec);
-        Array.prototype.forEach.call(document.querySelectorAll("[data-date]"), function (el) { el.textContent = ""; });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-date], [data-week]"), function (el) { el.textContent = ""; });
         Array.prototype.forEach.call(document.querySelectorAll("[data-badge]"), function (el) { el.hidden = true; });
         Array.prototype.forEach.call(document.querySelectorAll(".card, .wk"), function (el) { el.classList.remove("is-next", "is-done", "next", "done"); });
         if (!info) { $("plan-sec").innerHTML = "เลือก SEC ด้านบนเพื่อดูวันเรียนของกลุ่มคุณ"; gateAny(); autoOpen(anyTarget()); pill(null); return; }
@@ -944,6 +944,8 @@
             var cardEl = document.getElementById(s.id.toLowerCase()), wk = document.querySelector('.wk[data-id="' + s.id + '"]');
             if (!el) return;
             el.textContent = s.start ? X.shortDate(M, s.start) : (s.pending ? "รอประกาศวัน" : "");
+            var wkEl = document.querySelector('[data-week="' + s.id + '"]');
+            if (wkEl) wkEl.textContent = s.week ? "สัปดาห์ " + s.week + (s.exam ? "" : " · ") : "";
             var b = "", cls = "";
             if (s.off) { b = "งด/เลื่อน"; cls = "off"; }
             else if (M.current && M.current === s) { b = "กำลังเรียน"; cls = "now"; }
