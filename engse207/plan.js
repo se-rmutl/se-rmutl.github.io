@@ -6,6 +6,7 @@
  * links ของแต่ละครั้ง: g = read (อ่านและทบทวน) · lab (ปฏิบัติในห้อง) · home (งานหลังเรียน) · guide (คู่มือ)
  *   main: true = ปุ่มหลักของกลุ่ม · ลิงก์ "งานหลังเรียน n ชิ้น" สร้างเองจาก tasks.js (assigned = รหัสครั้ง)
  * week คือลำดับในแถบ 17 ช่องของหน้าเว็บ ไม่ใช่สัปดาห์จริง · สัปดาห์จริงของแต่ละ SEC มาจากแท็บกำหนดการในชีต
+ * ver = รุ่นของ Task Board ที่ใช้ในครั้งนั้น ชื่อตรงกับแผนผังรุ่น v1–v6 ใน index.html · Client–Server ไม่ใช่ชื่อรุ่น เป็นวิธีที่ส่วนต่าง ๆ คุยกันซึ่งมีทุกรุ่น
  * ครั้งที่ยังไม่มี links แสดงว่า "เอกสารจะเผยแพร่ก่อนคาบ"
  */
 window.ENGSE207 = window.ENGSE207 || {};
@@ -47,8 +48,9 @@ window.ENGSE207.plan = {
         { label: "Lab 0B ย้ายเข้า Docker (I02)", href: "notes/lab0b.html", g: "home" },
         { label: "ติดตั้ง Docker (Windows/macOS)", href: "docker.html", g: "guide" }
       ] },
-    T02: { no: "ครั้งที่ 2", week: 2, title: "ความรับผิดชอบขององค์ประกอบและเส้นทางข้อมูล", clo: [1, 3, 4, 6],
-      topics: ["Client–Server, separation of concerns, cohesion/coupling และ modularity", "event/state/fetch, HTTP/JSON/status และ async/await เท่าที่ใช้ใน flow",
+    T02: { no: "ครั้งที่ 2", ver: "v1 Monolith", week: 2, title: "ความรับผิดชอบขององค์ประกอบและเส้นทางข้อมูล", clo: [1, 3, 4, 6],
+      topics: ["Task Board v1 Monolith: โครงสร้าง จุดแข็ง และจุดอ่อน", "separation of concerns, cohesion/coupling และ modularity",
+        "เส้นทางข้อมูลระหว่าง client กับ server: event/state/fetch, HTTP/JSON/status และ async/await เท่าที่ใช้",
         "C4 Container (หน่วยซอฟต์แวร์) ต่างจาก Docker container อย่างไร"],
       lab: "รัน Task Board v1 (Monolith) ด้วย Compose ที่ให้ไว้ ทายก่อนรันแล้วตามค่าผ่าน Network และ log จากหน้าจอถึงฐานข้อมูล แก้กฎชื่องานให้ครบทุกที่ ฝึก Git diff/commit เป็นคู่",
       self: "ทบทวน request/response 1 ชม. · ทำโจทย์ใกล้เคียงและตรวจผล 3 ชม. · บันทึก diff และคำอธิบาย 1 ชม.",
@@ -64,8 +66,8 @@ window.ENGSE207.plan = {
         { label: "Lab 0 ปูพื้น: 0A รันบนเครื่อง", href: "notes/lab0a.html", g: "guide" },
         { label: "Lab 0 ปูพื้น: 0B ย้ายเข้า Docker", href: "notes/lab0b.html", g: "guide" }
       ] },
-    T03: { no: "ครั้งที่ 3", week: 3, title: "คุณลักษณะคุณภาพและการวิเคราะห์ข้อขัดข้อง", clo: [1, 4, 5, 7],
-      topics: ["functional requirement กับ quality attribute: modifiability, reliability, performance, scalability", "quality scenario: สิ่งกระตุ้น สภาพแวดล้อม ผลตอบสนอง และตัววัด",
+    T03: { no: "ครั้งที่ 3", ver: "v1 Monolith", week: 3, title: "คุณลักษณะคุณภาพและการวิเคราะห์ข้อขัดข้อง", clo: [1, 4, 5, 7],
+      topics: ["วัดคุณภาพของ v1 Monolith ตัวเดิมเป็นตัวเลข", "functional requirement กับ quality attribute: modifiability, reliability, performance, scalability", "quality scenario: สิ่งกระตุ้น สภาพแวดล้อม ผลตอบสนอง และตัววัด",
         "Docker image/container, port, volume และ network ผ่านระบบที่รันอยู่"],
       lab: "ส่อง Docker ของระบบที่รันอยู่ ทดลองคุณภาพ 5 เรื่องกับ v1 แล้ววัดตัวเลข ใช้ Network panel, API log และฐานข้อมูลไล่หาจุดเสียจากการ์ดข้อขัดข้อง ทีมตั้ง 2 สถานการณ์: เปลี่ยนกฎงาน และเครือข่ายหรือบริการขัดข้อง",
       self: "อ่านตัวอย่าง quality scenario 1 ชม. · ฝึก debug 2 ชม. · ปรับ ARCH-01 และเงื่อนไขทดลอง 2 ชม.",
@@ -78,8 +80,8 @@ window.ENGSE207.plan = {
         { label: "โค้ด Task Board (repo กลาง)", href: "https://github.com/se-rmutl/engse207-taskboard", g: "guide" },
         { label: "คู่มือคำสั่ง Docker", href: "notes/docker-guide.html", g: "guide" }
       ] },
-    T04: { no: "ครั้งที่ 4", week: 4, title: "Layered และ Modular Monolith", clo: [1, 2, 4],
-      topics: ["cohesion และ coupling เป็นเกณฑ์เลือกแบบ: แผนที่ความรู้ และผลกระทบของการเปลี่ยน", "เปรียบเทียบ Client–Server, Layered และ Modular Monolith", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
+    T04: { no: "ครั้งที่ 4", ver: "v2 Layered", week: 4, title: "Layered และ Modular Monolith", clo: [1, 2, 4],
+      topics: ["cohesion และ coupling เป็นเกณฑ์เลือกแบบ: แผนที่ความรู้ และผลกระทบของการเปลี่ยน", "เปรียบเทียบ Monolith, Layered, Modular Monolith และ N-Tier ซึ่งทุกแบบคุยกันแบบ Client–Server", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
       lab: "เริ่มจากโค้ด v1 ทำตามเอกสารทีละขั้นจนเป็นสามชั้น route · service · repository ตรวจว่าพฤติกรรมเดิมยังผ่านทุกขั้น ทดลองแก้ให้เห็นผล วัดผลของการเปลี่ยนกฎซ้ำด้วยวิธีเดิม แล้วตัดอีกหนึ่ง route เอง",
       self: "อ่านโครงสร้างก่อน–หลัง 1 ชม. · ปรับ flow พร้อม regression check 3 ชม. · สรุปข้อแลกเปลี่ยน 1 ชม.",
       evidence: "รุ่นแบ่งโมดูลและผลตรวจใน ARCH-04 · เหตุผลหนึ่งย่อหน้าสำหรับ ARCH-03",
@@ -92,8 +94,8 @@ window.ENGSE207.plan = {
         { label: "สไลด์ 3 จาก v1 เป็น v2 ทีละขั้น", href: "slides/t04-3-v1-to-v2.html", g: "lab" },
         { label: "โค้ดเริ่มต้นของแล็บ (repo กลาง branch t04-start)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t04-start", g: "guide" }
       ] },
-    T05: { no: "ครั้งที่ 5", week: 5, title: "กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4", clo: [1, 3, 4],
-      topics: ["จาก Client–Server ไปเป็น N-Tier: ใครขอใครตอบ และแยก tier แล้วได้อะไร แลกอะไร", "หน้าเว็บของ v3 ทำงานที่ใด · origin และ CORS",
+    T05: { no: "ครั้งที่ 5", ver: "v3 N-Tier", week: 5, title: "กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4", clo: [1, 3, 4],
+      topics: ["จาก Layered ไปเป็น N-Tier: แยกส่วนที่รันแล้วได้อะไร แลกอะไร และแต่ละส่วนใครขอใครตอบ (Client–Server)", "หน้าเว็บของ v3 ทำงานที่ใด · origin และ CORS",
         "เลือกวิธีอธิบายระบบ: style, framework, viewpoint, notation · 4+1, TOGAF และ arc42",
         "C4 Context/Container และ Dynamic/Sequence · กี่ tier จึงพอ"],
       lab: "เปลี่ยน Task Board จาก v2 เป็น v3 (web + api + db) ทีละขั้น ทดลองหยุด web หยุด api และย้ายพอร์ต วาด C4 Container จากระบบจริง แล้วเลือกจำนวน tier ให้เข้ากับโจทย์",
@@ -102,7 +104,7 @@ window.ENGSE207.plan = {
       links: [
         { label: "เอกสารประกอบการเรียน", href: "notes/t05.html", g: "read", main: true },
         { label: "สไลด์ 0 ทบทวน Task Board จาก v1 ถึง v3", href: "slides/t05-0-journey.html", g: "read" },
-        { label: "สไลด์ 1 จาก Client–Server ไปเป็น N-Tier และแผนภาพ C4", href: "slides/t05-1-c4.html", g: "read" },
+        { label: "สไลด์ 1 N-Tier และแผนภาพ C4", href: "slides/t05-1-c4.html", g: "read" },
         { label: "เอกสารเสริม จาก v2 เป็น v3 ทีละขั้น", href: "notes/t05-steps.html", g: "read" },
         { label: "ใบงาน T05", href: "handouts/t05-worksheet.html", g: "lab", main: true, notSecs: "2" },
         { label: "ใบงาน T05 (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html", g: "lab", main: true, secs: "2" },
@@ -112,12 +114,12 @@ window.ENGSE207.plan = {
         { label: "โค้ดเริ่มต้นของแล็บ (repo กลาง branch t05-start)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t05-start", g: "guide", notSecs: "2" },
         { label: "โค้ด Task Board v3 ของผู้สอน (repo กลาง branch t05)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t05", g: "guide" }
       ] },
-    T06: { no: "ครั้งที่ 6", week: 6, title: "กระบวนการออกแบบและการตัดสินใจอย่างมีเหตุผล", clo: [1, 2, 3, 7],
+    T06: { no: "ครั้งที่ 6", ver: "v3 N-Tier", week: 6, title: "กระบวนการออกแบบและการตัดสินใจอย่างมีเหตุผล", clo: [1, 2, 3, 7],
       topics: ["drivers → ทางเลือก → ข้อแลกเปลี่ยน → การตัดสินใจ → ตรวจผล", "แนวคิด Attribute-Driven Design ด้วยตัวอย่างขนาดเล็ก", "บันทึกการตัดสินใจด้วย ADR"],
       lab: "เปลี่ยนกฎการมอบหมายงานภายใต้ข้อจำกัด เทียบอย่างน้อยสองทางเลือก เขียน ADR เรื่องการแบ่งโมดูล และทำ A2a รายคน",
       self: "ค้นเอกสารต้นทาง 1 ชม. · ปรับ ADR และตรวจโค้ด 3 ชม. · บันทึกคำแนะนำที่ยอมรับหรือปฏิเสธ 1 ชม.",
       evidence: "A2a 2 คะแนน · ARCH-03 ฉบับแรก" },
-    T07: { no: "ครั้งที่ 7", week: 7, title: "ทบทวนสถาปัตยกรรมและจุดตรวจความเข้าใจรอบแรก", clo: [1, 2, 3, 4, 6],
+    T07: { no: "ครั้งที่ 7", ver: "v3 N-Tier", week: 7, title: "ทบทวนสถาปัตยกรรมและจุดตรวจความเข้าใจรอบแรก", clo: [1, 2, 3, 4, 6],
       topics: ["เชื่อม styles/views/drivers กับระบบที่ทำ", "ทบทวนจุดสับสน layer–tier และ C4–Docker", "แก้กรณีผิด และสรุปจุดที่ต้องซ่อมก่อนกลางภาค"],
       lab: "ทีมแลกตรวจ ARCH-01/02/03 ตาม checklist แล้วแก้ตาม feedback ระหว่างนั้นผู้สอนหมุนตรวจ A1a รายคน",
       self: "แก้จุดที่ได้รับ review 2 ชม. · ฝึกวิเคราะห์สถานการณ์ก่อนสอบ 2 ชม. · จัดหลักฐานรายคน 1 ชม.",
@@ -125,7 +127,7 @@ window.ENGSE207.plan = {
     MID: { no: "สอบกลางภาค", week: 8, exam: true, title: "A3 สอบกลางภาครายบุคคล · 20 คะแนน", clo: [1, 2, 3],
       topics: ["วิเคราะห์บริบท หลักการ และ styles 8 คะแนน", "เปรียบเทียบทางเลือก 6 คะแนน", "อ่านหรือแก้แผนภาพและ flow 6 คะแนน"],
       lab: "ใช้สถานการณ์ขนาดเล็กจากเนื้อหา T01–T07 ไม่ต้องสร้างระบบหรือเอกสารเต็มเล่มในเวลาสอบ สอบ 5 ชั่วโมงในคาบเรียนของแต่ละ SEC หลังครั้งที่ 7" },
-    T08: { no: "ครั้งที่ 8", week: 9, title: "Cloud และการนำสถาปัตยกรรมขึ้นใช้งาน", clo: [2, 3, 4, 7],
+    T08: { no: "ครั้งที่ 8", ver: "v4 Cloud", week: 9, title: "Cloud และการนำสถาปัตยกรรมขึ้นใช้งาน", clo: [2, 3, 4, 7],
       topics: ["IaaS/PaaS/SaaS และ managed service", "build/runtime, environment, network, storage, secrets, logs และค่าใช้จ่าย", "Railway เป็นเส้นทางฝึกหลัก"],
       lab: "นำระบบฐานขึ้น Cloud ด้วย Git และ Dockerfile ตรวจ UI → API → PostgreSQL และข้อมูลหลัง restart วาด Deployment Diagram",
       self: "อ่านเอกสาร deploy 1 ชม. · ตรวจและแก้ deployment 3 ชม. · บันทึกข้อจำกัดและทักษะที่ต้องพัฒนา 1 ชม.",
@@ -135,12 +137,12 @@ window.ENGSE207.plan = {
       lab: "ใช้ adapter และโมดูลบันทึกกิจกรรมที่เตรียมไว้ ทดลองอ่าน/เขียน MongoDB เทียบกับ PostgreSQL แก้ query/payload เล็กน้อย",
       self: "อ่านตัวอย่าง schema/query 1 ชม. · ทดลองและตรวจผล 3 ชม. · เขียนบันทึกทางเลือกข้อมูล 1 ชม.",
       evidence: "บันทึกการตัดสินใจเรื่องข้อมูลใน ARCH-03 และผลทดลอง MongoDB" },
-    T10: { no: "ครั้งที่ 10", week: 11, title: "การแยกบริการและข้อขัดข้องบางส่วน", clo: [1, 2, 4, 5],
+    T10: { no: "ครั้งที่ 10", ver: "v5 แยกบริการ", week: 11, title: "การแยกบริการและข้อขัดข้องบางส่วน", clo: [1, 2, 4, 5],
       topics: ["Service-Based/Microservices, boundary และ API contract", "independent deployment และต้นทุนเครือข่าย เทียบกับ modular monolith", "timeout และ partial failure"],
       lab: "แยกโมดูลกิจกรรมหนึ่งส่วนด้วยโครงช่วย ทดสอบเมื่อบริการช้าหรือหยุด เขียน ADR เรื่องคงโมดูลหรือแยกบริการ",
       self: "อ่าน API contract 1 ชม. · ทดลองการเชื่อมและ failure 3 ชม. · ปรับ ADR 1 ชม.",
       evidence: "ADR ฉบับที่สองและบันทึกผล failure สำหรับ ARCH-05" },
-    T11: { no: "ครั้งที่ 11", week: 12, title: "Event-Driven และการสื่อสารแบบไม่พร้อมกัน", clo: [1, 2, 4, 5],
+    T11: { no: "ครั้งที่ 11", ver: "v6 Event-Driven", week: 12, title: "Event-Driven และการสื่อสารแบบไม่พร้อมกัน", clo: [1, 2, 4, 5],
       topics: ["synchronous กับ asynchronous", "producer/consumer, event และ queue", "eventual consistency, duplicate และ retry"],
       lab: "รัน flow task.status.changed ไปยังตัวรับเหตุการณ์ เปลี่ยน payload/handler เล็กน้อย ทดลองส่งซ้ำและหยุด consumer",
       self: "อ่านลำดับเหตุการณ์ 1 ชม. · ทดลอง handler และผลผิดปกติ 2 ชม. · บันทึกเหตุผลเลือกหรือไม่ใช้ event 2 ชม.",
