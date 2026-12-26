@@ -79,15 +79,17 @@ window.ENGSE207.plan = {
       ] },
     T04: { no: "ครั้งที่ 4", week: 4, title: "Layered และ Modular Monolith", clo: [1, 2, 4],
       topics: ["cohesion และ coupling เป็นเกณฑ์เลือกแบบ: แผนที่ความรู้ และผลกระทบของการเปลี่ยน", "เปรียบเทียบ Client–Server, Layered และ Modular Monolith", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
-      lab: "ดูผู้สอน refactor หนึ่ง flow แล้วแยก route/service/repository ใน flow ใกล้เคียง ตรวจว่าพฤติกรรมเดิมยังผ่าน เทียบ diff และผลของการเปลี่ยน business rule",
+      lab: "เริ่มจากโค้ด v1 แล้วทีมตัดเป็นสามชั้น route · service · repository ด้วยตัวเองทีละขั้น ตรวจว่าพฤติกรรมเดิมยังผ่านทุกขั้น แล้ววัดผลของการเปลี่ยนกฎซ้ำด้วยวิธีเดิม",
       self: "อ่านโครงสร้างก่อน–หลัง 1 ชม. · ปรับ flow พร้อม regression check 3 ชม. · สรุปข้อแลกเปลี่ยน 1 ชม.",
       evidence: "รุ่นแบ่งโมดูลและผลตรวจใน ARCH-04 · เหตุผลหนึ่งย่อหน้าสำหรับ ARCH-03",
       links: [
         { label: "เอกสารประกอบการเรียน", href: "notes/t04.html", g: "read", main: true },
         { label: "สไลด์ 1 Layered และ Modular Monolith", href: "slides/t04-1-layered.html", g: "read" },
+        { label: "เอกสารเสริม จาก v1 เป็น v2 ทีละขั้น", href: "notes/t04-steps.html", g: "read" },
         { label: "ใบงาน T04", href: "handouts/t04-worksheet.html", g: "lab", main: true },
         { label: "สไลด์ 2 ปฏิบัติ T04", href: "slides/t04-2-lab.html", g: "lab" },
-        { label: "โค้ด Task Board v2 (repo กลาง branch t04)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t04", g: "guide" }
+        { label: "สไลด์ 3 จาก v1 เป็น v2 ทีละขั้น", href: "slides/t04-3-v1-to-v2.html", g: "lab" },
+        { label: "โค้ดเริ่มต้นของแล็บ (repo กลาง branch t04-start)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t04-start", g: "guide" }
       ] },
     T05: { no: "ครั้งที่ 5", week: 5, title: "กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4", clo: [1, 3, 4],
       topics: ["style, framework, viewpoint และ notation ต่างกันอย่างไร", "4+1 และ enterprise architecture/TOGAF เพื่อเห็นระดับขอบเขต",
