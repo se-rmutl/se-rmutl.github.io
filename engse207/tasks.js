@@ -69,11 +69,11 @@
       links: [{ label: "เอกสารครั้งที่ 3 ข้อ 5.3 ARCH-01 รุ่นแรก", href: "notes/t03.html#s5-3" }, { label: "ใบงาน T03 ส่วน D", href: "handouts/t03-worksheet.html#d" }, TPL_LINK("arch-01-context.md"), TP] },
     D04: { assigned: "T05",
       why: "แผนภาพ Context และ Container ทำให้ทุกคนเห็นขอบเขตของระบบและส่วนที่ต้องสื่อสารกันตรงกัน",
-      steps: ["ในคาบ T05 ส่วน C: วาด C4 System Context และ Container ใน draw.io จากตารางจับคู่ในใบงาน แล้วตรวจด้วยรายการตรวจ 6 ข้อ (ขั้น C.3)",
+      steps: ["ในคาบ T05: วาด C4 Container ใน draw.io จากตารางจับคู่ในใบงาน แล้วตรวจด้วยรายการตรวจ 6 ข้อ · ภาพ System Context ที่ไม่ทันในคาบ วาดต่อที่บ้านจาก ARCH-01",
         "เก็บไฟล์ต้นฉบับและภาพชื่อคู่กันใน docs/arch-02-diagrams/ คือ c4-context.drawio กับ c4-context.png และ c4-container.drawio กับ c4-container.png",
         "คัดลอก templates/arch-02-diagrams.md เป็น docs/arch-02-diagrams/README.md แล้วเติมส่วน Context, Container และความสอดคล้องกับระบบ (Deployment และ Sequence เว้นไว้ก่อน)",
         "ชื่อกล่องตรงกับชื่อจริงในโค้ดและ docker-compose.yml"],
-      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "เอกสารครั้งที่ 5 เรื่องที่ 3 C4", href: "notes/t05.html#p3" }, { label: "ใบงาน T05 ส่วน C", href: "handouts/t05-worksheet.html#c" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s16" }, TPL_LINK("arch-02-diagrams.md"), TP] },
+      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "เอกสารครั้งที่ 5 เรื่องที่ 3 C4", href: "notes/t05.html#p3" }, { label: "ใบงาน T05 ส่วน D", href: "handouts/t05-worksheet.html#d", notSecs: "2" }, { label: "ใบงาน T05 ส่วน C (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html#c", secs: "2" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s16" }, TPL_LINK("arch-02-diagrams.md"), TP] },
     A2a: { why: "ฝึกเลือกแบบจากความต้องการด้านคุณภาพ ไม่ใช่จากความชอบหรือความคุ้นเคย (CLO2)",
       steps: ["ทำในคาบ T06 คนเดียว",
         "เลือกทางเลือกอย่างน้อย 2 แบบสำหรับโจทย์ที่ได้รับ",
@@ -172,7 +172,7 @@
     T02: "รัน Task Board v1 (Monolith) ด้วย Docker Compose ทายก่อนรันแล้วดู Network และ log (B1–B5) แก้กฎชื่องานให้ครบทุกที่ พร้อมผลทดสอบ 6 กรณี และจำนวนจุดที่ต้องแก้",
     T03: "ส่อง Docker ของระบบ (A1–A4) วัดคุณภาพ E1–E5 ไล่หาจุดเสียจากการ์ดข้อขัดข้อง (เป้าหมาย 2 รอบ) และเชื่อมตัวเลขกับ quality scenario",
     T04: "รับโค้ด v1 เป็นโฟลเดอร์ v2-layered/ ทำตามเอกสารทีละขั้นจนเป็นสามชั้น พร้อมผลชุดตรวจทุกขั้น ทดลองแก้โดยทายผลก่อน วัด QS-1 ซ้ำ ตัด route เปลี่ยนสถานะเอง และเขียนเหตุผลของ v2 หนึ่งย่อหน้า",
-    T05: "รับโค้ด v3 เป็นโฟลเดอร์ v3-ntier/ เติมตารางจับคู่ service กับโฟลเดอร์ พอร์ต และโปรโตคอล พร้อมบอกว่าเห็นจากไฟล์ใด วาด C4 Context และ Container ย้ายพอร์ตของ api หยุด api แล้ววัด E2 ซ้ำ และดู CORS (ทายก่อนแล้วจดผลจริง) และอธิบายแผนภาพเป็นภาษาอังกฤษ 3–5 ประโยค",
+    T05: "จดผลของการเปลี่ยน v2 เป็น v3 (หรืออ่าน v3 ที่รันอยู่) ตารางจับคู่ service กับโฟลเดอร์ พอร์ต และโปรโตคอล พร้อมบอกว่าเห็นจากไฟล์ใด แผนภาพ C4 และผลการทดลอง (ทายก่อนแล้วจดผลจริง) ตามใบงานของ SEC ตัวเอง",
     T06: "เปรียบเทียบทางเลือกและเขียน ADR ฉบับแรก",
     T07: "แลกตรวจเอกสารกับทีมอื่น และแก้ตาม feedback",
     T08: "นำระบบขึ้น Railway ตั้งค่าการเชื่อมต่อ และตรวจการคงอยู่ของข้อมูล",
@@ -215,9 +215,9 @@
       "กดปุ่มคัดลอกบันทึก แล้ววางใน docs/labs/t04-steps.md ที่ราก repo ไม่ทับ docs/labs/t04.md"],
     done: "docs/labs/t04-steps.md และโค้ดใน v2-steps/app/src อยู่ใน main ก่อนเริ่มคาบ T06 · ไม่มีคะแนนเพิ่ม", time: "1 ชั่วโมง 30 นาที ถึง 2 ชั่วโมงต่อทีม",
     links: [{ label: "ใบงาน T04 รอบสอง (SEC2)", href: "handouts/t04-sec2-worksheet.html" }, { label: "เอกสาร จาก v1 เป็น v2 ทีละขั้น", href: "notes/t04-steps.html" }] };
-  items.L05.links = [{ label: "ใบงาน T05 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t05-worksheet.html#f" }];
-  items.L05.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T05 ขั้น F.2 แล้ววางใน docs/labs/t05.md ที่ราก repo (ไม่ใช่ในโฟลเดอร์ v3-ntier)";
-  items.L05.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T06 · เติมที่บ้านเฉพาะข้อที่ไม่ทัน";
+  items.L05.links = [{ label: "ใบงาน T05 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t05-worksheet.html#f", notSecs: "2" }, { label: "ใบงาน T05 (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html#f", secs: "2" }];
+  items.L05.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T05 แล้ววางใน docs/labs/t05.md ที่ราก repo (ไม่ใช่ในโฟลเดอร์ v3-ntier)";
+  items.L05.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T06 · เติมที่บ้านเฉพาะข้อที่ไม่ทัน และคำอธิบายแผนภาพเป็นภาษาอังกฤษ 3–5 ประโยค";
 
   window.ENGSE207_TASKS = { version: 1, items: items };
 })();

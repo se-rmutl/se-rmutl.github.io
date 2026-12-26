@@ -13,9 +13,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="secui.css?v=4">
   <script src="data.js?v=9" defer></script>
-  <script src="plan.js?v=10" defer></script>
+  <script src="plan.js?v=11" defer></script>
   <script src="schedule-data.js?v=10" defer></script>
-  <script src="tasks.js?v=19" defer></script>
+  <script src="tasks.js?v=20" defer></script>
   <script src="schedule.js?v=6" defer></script>
   <style>
     :root {
@@ -837,7 +837,7 @@
         if (L.length) {
           links = '<div class="links">' + GROUPS.map(function (g) {
             var xs = L.filter(function (l) { return l.g === g[0]; }).map(function (l) {
-              return '<a' + (l.main ? ' class="main"' : "") + ' href="' + esc(l.href) + '"' + (l.sec ? " data-keep-sec" : "") + (l.hw ? ' data-hw="' + id + '" data-n="' + l.hw + '"' : "") + (l.item ? ' data-item="' + esc(l.item) + '" hidden' : "") + ">" + esc(l.label) + " →</a>";
+              return '<a' + (l.main ? ' class="main"' : "") + ' href="' + esc(l.href) + '"' + (l.sec ? " data-keep-sec" : "") + (l.hw ? ' data-hw="' + id + '" data-n="' + l.hw + '"' : "") + (l.item ? ' data-item="' + esc(l.item) + '" hidden' : "") + (l.secs ? ' data-secs="' + esc(l.secs) + '" hidden' : "") + (l.notSecs ? ' data-not-secs="' + esc(l.notSecs) + '"' : "") + ">" + esc(l.label) + " →</a>";
             }).join("");
             var gated = g[0] === "read" || g[0] === "lab";
             return xs ? '<div class="lgroup"' + (gated ? ' data-gate="' + id + '"' : "") + "><p>" + g[1] + "</p><div>" + xs + "</div></div>" : "";
@@ -903,6 +903,12 @@
         Array.prototype.forEach.call(document.querySelectorAll("[data-gate]"), function (el) { el.hidden = !isOpen(el.getAttribute("data-gate")); });
         Array.prototype.forEach.call(document.querySelectorAll("[data-gate-note]"), function (el) { el.hidden = isOpen(el.getAttribute("data-gate-note")); });
       }
+      /* ลิงก์ที่ต่างกันตาม SEC: secs = เห็นเฉพาะ SEC เหล่านี้ · notSecs = SEC เหล่านี้ไม่เห็น · ยังไม่เลือก SEC ใช้ชุดทั่วไป */
+      function secLinks(sec) {
+        var inList = function (v) { return !!sec && String(v).split(",").indexOf(String(sec)) >= 0; };
+        Array.prototype.forEach.call(document.querySelectorAll("[data-secs]"), function (el) { el.hidden = !inList(el.getAttribute("data-secs")); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-not-secs]"), function (el) { el.hidden = inList(el.getAttribute("data-not-secs")); });
+      }
       /* งานเฉพาะ SEC: แสดงปุ่ม และบวกเข้าจำนวนงานหลังเรียนของครั้งนั้น */
       function secTasks(M) {
         var has = function (k) { return !!M && M.items.some(function (it) { return it.id === k; }); };
@@ -921,7 +927,7 @@
       var token = 0;
       function paintDates(sec) {
         var my = ++token, info = X.secInfo(sec);
-        secTasks(null);
+        secTasks(null); secLinks(sec);
         Array.prototype.forEach.call(document.querySelectorAll("[data-date]"), function (el) { el.textContent = ""; });
         Array.prototype.forEach.call(document.querySelectorAll("[data-badge]"), function (el) { el.hidden = true; });
         Array.prototype.forEach.call(document.querySelectorAll(".card, .wk"), function (el) { el.classList.remove("is-next", "is-done", "next", "done"); });
