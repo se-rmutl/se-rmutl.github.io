@@ -36,6 +36,7 @@ window.engse206Materials = {
     links: [
       { g: "lab", label: { th: "Flow เอกสาร กดดูผลลัพธ์ T00", en: "Document flow with T00 results" }, href: "./slides/w03-visual/index.html#flow" },
       { g: "lab", label: { th: "ตัวอย่าง T00 ทีละขั้น (สไลด์)", en: "T00 example, step by step (slides)" }, href: "./slides/w03-lab-steps.html" },
+      { g: "lab", label: { th: "ไฟล์ที่ทำเสร็จแล้วของ T00 ทีละขั้น (repo)", en: "T00 finished files, step by step (repo)" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/labs/class-03.md" },
       { g: "read", label: { th: "ตัวอย่างทำไปด้วยกัน ตอนที่ 2: ร้านติ่มซำ (กรณีจำลอง)", en: "Worked example, part 2: a dim sum shop (simulated case)" }, href: "./slides/w03-case-dimsum.html" },
       { g: "read", label: { th: "ตัวอย่าง SRS-02 ของทีม T00", en: "Team T00 SRS-02 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-02-requirements.md" },
       { g: "lab", label: { th: "แผ่นบันทึกสัมภาษณ์ (PDF)", en: "Interview record sheet (PDF)" }, href: "./handouts/pdf/ENGSE206-W03-evidence-sheet.pdf" },
@@ -51,6 +52,7 @@ window.engse206Materials = {
     notes: "./notes/w04.html", slides: "./slides/w04-negotiation.html", lab: "./handouts/w04-lab.html",
     links: [
       { g: "lab", label: { th: "ตัวอย่าง T00 ขั้น 6–10 (สไลด์)", en: "T00 example, steps 6–10 (slides)" }, href: "./slides/w03-lab-steps.html#16" },
+      { g: "lab", label: { th: "ไฟล์ที่ทำเสร็จแล้วของ T00 ทีละขั้น (repo)", en: "T00 finished files, step by step (repo)" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/labs/class-03.md" },
       { g: "read", label: { th: "ตัวอย่างร้านติ่มซำ ขั้น 6–8 (กรณีจำลอง)", en: "Dim sum shop, steps 6–8 (simulated case)" }, href: "./slides/w03-case-dimsum.html#23" },
       { g: "read", label: { th: "ตัวอย่าง SRS-02 ของทีม T00", en: "Team T00 SRS-02 example" }, href: "https://github.com/se-rmutl/ENGSE206-T00-SE-LabBook-Example/blob/main/srs/SRS-02-requirements.md" },
       { g: "home", label: { th: "ก่อนครั้งที่ 4", en: "Before class 4" }, href: "./notes/w04.html#s4-2" },
