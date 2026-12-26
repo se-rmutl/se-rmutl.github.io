@@ -73,7 +73,7 @@
         "เก็บไฟล์ต้นฉบับและภาพชื่อคู่กันใน docs/arch-02-diagrams/ คือ c4-context.drawio กับ c4-context.png และ c4-container.drawio กับ c4-container.png",
         "คัดลอก templates/arch-02-diagrams.md เป็น docs/arch-02-diagrams/README.md แล้วเติมส่วน Context, Container และความสอดคล้องกับระบบ (Deployment และ Sequence เว้นไว้ก่อน)",
         "ชื่อกล่องตรงกับชื่อจริงในโค้ดและ docker-compose.yml"],
-      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "เอกสารครั้งที่ 5 เรื่องที่ 3 C4", href: "notes/t05.html#p3" }, { label: "ใบงาน T05 ส่วน D", href: "handouts/t05-worksheet.html#d", notSecs: "2" }, { label: "ใบงาน T05 ส่วน C (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html#c", secs: "2" }, { label: "สไลด์ 1 เรื่องที่ 3 C4", href: "slides/t05-1-c4.html#s16" }, TPL_LINK("arch-02-diagrams.md"), TP] },
+      done: "ภาพตรงกับระบบที่รันได้จริง และมีไฟล์ต้นฉบับที่เพื่อนแก้ต่อได้", time: "1–2 ชม.", links: [{ label: "เอกสารครั้งที่ 5 เรื่องที่ 4 C4", href: "notes/t05.html#p4" }, { label: "ใบงาน T05 ส่วน D", href: "handouts/t05-worksheet.html#d", notSecs: "2" }, { label: "ใบงาน T05 ส่วน C (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html#c", secs: "2" }, { label: "สไลด์ 1 เรื่องที่ 4 C4", href: "slides/t05-1-c4.html#s35" }, TPL_LINK("arch-02-diagrams.md"), TP] },
     A2a: { why: "ฝึกเลือกแบบจากความต้องการด้านคุณภาพ ไม่ใช่จากความชอบหรือความคุ้นเคย (CLO2)",
       steps: ["ทำในคาบ T06 คนเดียว",
         "เลือกทางเลือกอย่างน้อย 2 แบบสำหรับโจทย์ที่ได้รับ",
@@ -215,6 +215,15 @@
       "กดปุ่มคัดลอกบันทึก แล้ววางใน docs/labs/t04-steps.md ที่ราก repo ไม่ทับ docs/labs/t04.md"],
     done: "docs/labs/t04-steps.md และโค้ดใน v2-steps/app/src อยู่ใน main ก่อนเริ่มคาบ T06 · ไม่มีคะแนนเพิ่ม", time: "1 ชั่วโมง 30 นาที ถึง 2 ชั่วโมงต่อทีม",
     links: [{ label: "ใบงาน T04 รอบสอง (SEC2)", href: "handouts/t04-sec2-worksheet.html" }, { label: "เอกสาร จาก v1 เป็น v2 ทีละขั้น", href: "notes/t04-steps.html" }] };
+  /* L05b แบบเดียวกับ L04b · ขึ้นเมื่อมีแถว L05b ในแท็บกำหนดการของ SEC นั้น */
+  items.L05b = { assigned: "T05", secOnly: true, card: { label: "ใบงาน T05 รอบสอง (เฉพาะ SEC2)", href: "handouts/t05-sec2-steps-worksheet.html" },
+    why: "รอบแรกได้โค้ด v3 ที่แยกเสร็จแล้ว รอบนี้แยกเองจาก v2 ทีละขั้น จะได้เห็นว่า 404 และ CORS เกิดเพราะอะไร และบอกได้ว่าใครเป็น client ใครเป็น server",
+    steps: ["ตัวแทนทีมรับโค้ด v2 เป็นโฟลเดอร์ใหม่ v3-steps/ ตามใบงานส่วน A ไม่แตะ v3-ntier/ เดิม",
+      "ทำตามเอกสารทีละขั้น ขั้นที่ 1 ถึง 4 ทายก่อนเปิดหน้าเว็บ และ commit ทุกขั้น",
+      "จับคู่ client กับ server ของแต่ละช่วงใน v2 และ v3 แล้วเทียบกับแผนภาพ Container ของทีม",
+      "กดปุ่มคัดลอกบันทึก แล้ววางใน docs/labs/t05-steps.md ที่ราก repo ไม่ทับ docs/labs/t05.md"],
+    done: "docs/labs/t05-steps.md และโค้ดใน v3-steps อยู่ใน main ก่อนกำหนดส่ง · ไม่มีคะแนนเพิ่ม", time: "ประมาณ 1 ชั่วโมง 20 นาทีต่อทีม",
+    links: [{ label: "ใบงาน T05 รอบสอง (SEC2)", href: "handouts/t05-sec2-steps-worksheet.html" }, { label: "เอกสาร จาก v2 เป็น v3 ทีละขั้น", href: "notes/t05-steps.html" }] };
   items.L05.links = [{ label: "ใบงาน T05 (ปุ่มคัดลอกบันทึกแล็บ)", href: "handouts/t05-worksheet.html#f", notSecs: "2" }, { label: "ใบงาน T05 (ฉบับของ SEC2)", href: "handouts/t05-sec2-worksheet.html#f", secs: "2" }];
   items.L05.steps[0] = "กดปุ่มคัดลอกบันทึกแล็บ (Markdown) ในใบงาน T05 แล้ววางใน docs/labs/t05.md ที่ราก repo (ไม่ใช่ในโฟลเดอร์ v3-ntier)";
   items.L05.done = "ไฟล์อยู่ใน main ก่อนเริ่มคาบ T06 · เติมที่บ้านเฉพาะข้อที่ไม่ทัน และคำอธิบายแผนภาพเป็นภาษาอังกฤษ 3–5 ประโยค";
