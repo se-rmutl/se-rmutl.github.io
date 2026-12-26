@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGSE207 ครั้งที่ 5 · สไลด์ 3 จาก v2 เป็น v3 ทีละขั้น</title>
+<meta name="description" content="ENGSE207 ครั้งที่ 5 สไลด์ 3: เปลี่ยน Task Board จาก v2 Layered เป็น v3 N-Tier ทีละขั้น แยกหน้าเว็บ ชี้ไปที่ api เปิด CORS และเปลี่ยนหน้าเว็บเป็น React">
+<link rel="icon" href="../../assets/se-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ENGSE207 · โครงสไลด์บรรยายแบบเล่าเป็นลำดับ (ใช้ร่วมกับครั้งที่ 3) (ฉบับ 2 · 10 ธ.ค. 2569 · แทนฉบับ 36 หน้า)
+   หน้าตาเดิมของวิชา: แถบบนแบบ editor · พื้นตารางพิมพ์เขียว · แถบสถานะสีฟ้า · theme และขนาดตัวอักษรจำร่วมกับสไลด์อื่น (engse207-skin · engse207-scale)
+   กติกาการเล่า: หน้าละไม่เกิน 3 จังหวะ (จุดที่แถบสถานะ) · ภาพเคลื่อนตามจังหวะ · ป้าย "ลองกด" = โต้ตอบได้โดยไม่เปลี่ยนหน้า
+   ปุ่ม: คลิก/→/เว้นวรรค ถัดไป · ← ย้อน · R เล่นซ้ำ · A ภาพเต็มหน้า · O สารบัญ · T theme · + − 0 ขนาดตัวอักษร · F เต็มจอ */
+:root{
+  --bg:#ffffff; --surface:#f6f8fa; --surface-2:#eaeef2; --line:#d0d7de;
+  --text:#1f2328; --muted:#59636e; --accent:#0969da; --a2:#8250df; --a3:#1b7c83;
+  --ok:#1a7f37; --warn:#9a6700; --hot:#bc4c00; --danger:#cf222e; --on-accent:#ffffff;
+  --font-display:"Bai Jamjuree","IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;
+  --font-body:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"IBM Plex Sans Thai","Noto Sans Thai",monospace;
+}
+[data-skin="tokyo"]{--bg:#1a1b26;--surface:#1f2335;--surface-2:#292e42;--line:#3b4261;--text:#c0caf5;--muted:#a3acd4;--accent:#7aa2f7;--a2:#bb9af7;--a3:#7dcfff;--ok:#9ece6a;--warn:#e0af68;--hot:#ff9e64;--danger:#f7768e;--on-accent:#16161e;color-scheme:dark}
+[data-skin="nord"]{--bg:#2e3440;--surface:#353c4a;--surface-2:#3f4758;--line:#4c566a;--text:#eceff4;--muted:#c8d0dd;--accent:#88c0d0;--a2:#b48ead;--a3:#81a1c1;--ok:#a3be8c;--warn:#ebcb8b;--hot:#d08770;--danger:#e0808a;--on-accent:#242933;color-scheme:dark}
+[data-skin="dracula"]{--bg:#282a36;--surface:#2f3241;--surface-2:#3a3d4f;--line:#4b4f66;--text:#f8f8f2;--muted:#c3c8e0;--accent:#bd93f9;--a2:#ff79c6;--a3:#8be9fd;--ok:#50fa7b;--warn:#f1fa8c;--hot:#ffb86c;--danger:#ff6e6e;--on-accent:#1e1f29;color-scheme:dark}
+[data-skin="mocha"]{--bg:#1e1e2e;--surface:#262637;--surface-2:#313244;--line:#45475a;--text:#cdd6f4;--muted:#b0b7d3;--accent:#89b4fa;--a2:#cba6f7;--a3:#94e2d5;--ok:#a6e3a1;--warn:#f9e2af;--hot:#fab387;--danger:#f38ba8;--on-accent:#11111b;color-scheme:dark}
+[data-skin="github"]{--bg:#ffffff;--surface:#f6f8fa;--surface-2:#eaeef2;--line:#d0d7de;--text:#1f2328;--muted:#59636e;--accent:#0969da;--a2:#8250df;--a3:#1b7c83;--ok:#1a7f37;--warn:#9a6700;--hot:#bc4c00;--danger:#cf222e;--on-accent:#ffffff;color-scheme:light}
+[data-skin="latte"]{--bg:#eff1f5;--surface:#e6e9ef;--surface-2:#dce0e8;--line:#bcc0cc;--text:#4c4f69;--muted:#5c5f77;--accent:#1e66f5;--a2:#8839ef;--a3:#137c82;--ok:#2f7d20;--warn:#a5650a;--hot:#c94c05;--danger:#d20f39;--on-accent:#ffffff;color-scheme:light}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{font-size:calc(clamp(14px, 0.55vw + 9px, 20px) * var(--scale,1))}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+
+/* ---------- แถบบน (เหมือนสไลด์จริง) */
+.topbar{display:flex;align-items:center;gap:12px;padding:7px 12px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px;min-height:48px;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-weight:600;white-space:nowrap;font-size:14px}
+.brand svg{width:22px;height:22px;color:var(--accent)}
+.brand small{font-weight:400;color:var(--muted);font-size:12px}
+.crumb{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;padding-left:12px;border-left:1px solid var(--line)}
+.crumb b{color:var(--text);font-weight:500}
+.fontgroup{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:32px}
+.fontgroup .btn{border:0;border-radius:0;height:30px;padding:0 9px;font-family:var(--font-mono);font-weight:600}
+.fontgroup .reset{min-width:54px;justify-content:center;font-size:12px;color:var(--muted);font-weight:400;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.tools{display:flex;align-items:center;gap:6px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:var(--font-body);font-size:13px;height:32px;padding:0 10px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;line-height:1}
+.btn:hover{border-color:var(--accent)}
+.btn svg{width:16px;height:16px}
+@media (max-width:860px){.crumb,.brand small,.btn .lbl,.fontgroup{display:none}}
+
+/* ---------- เวที */
+.stage{position:relative;overflow:hidden;min-height:0;
+  background-image:linear-gradient(color-mix(in srgb,var(--line) 28%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 28%,transparent) 1px,transparent 1px);
+  background-size:36px 36px;background-position:-1px -1px}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:clamp(14px,2.4vh,36px) clamp(16px,4vw,64px) clamp(12px,2vh,28px);display:none}
+.slide.is-active{display:block;animation:slidein .32s cubic-bezier(.2,.7,.2,1)}
+.slide.back.is-active{animation-name:slidein-back}
+@keyframes slidein{from{opacity:.001;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slidein-back{from{opacity:.001;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.slide-inner{max-width:78rem;margin:0 auto;display:flex;flex-direction:column;gap:.8rem;min-height:100%}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.22}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;color:var(--pc,var(--accent));margin:0 0 .3rem;display:flex;gap:.6rem;align-items:center}
+.eyebrow::before{content:"";width:1.6rem;height:2px;background:currentColor;display:inline-block}
+h2.title{font-size:calc(1.4rem + 0.8vw);font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;position:relative}
+.fig svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);margin:0 auto}
+.callout{border:1px solid color-mix(in srgb,var(--pc,var(--accent)) 45%,var(--line));background:color-mix(in srgb,var(--pc,var(--accent)) 9%,var(--surface));border-radius:12px;padding:.6rem 1rem;font-size:.95rem}
+.callout b{color:var(--text)}
+.ask{--pc:var(--warn);display:flex;gap:.7rem;align-items:center}
+.ask .who{font:600 .74rem var(--font-mono);color:var(--warn);white-space:nowrap}
+.ask q{font-family:var(--font-display);font-weight:600;font-size:1.15rem;quotes:"“" "”"}
+
+/* ---------- ขั้น: ของที่มี data-s="n" ขึ้นเมื่อถึงขั้น n */
+[data-s]{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+[data-s].on{opacity:1;transform:none;pointer-events:auto}
+
+/* ---------- ป้าย "ลองกด" สำหรับของที่โต้ตอบได้ (ไม่เลื่อนหน้า) */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;font-size:.85rem}
+.try{font:600 .66rem var(--font-mono);letter-spacing:.04em;color:var(--a2);border:1px dashed var(--a2);border-radius:6px;padding:.1rem .4rem}
+.pbtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 .85rem var(--font-body);min-height:34px;padding:.2rem .8rem;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pbtn.primary:hover{color:var(--on-accent);filter:brightness(1.08)}
+.pbtn[aria-pressed="true"]{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-color:var(--ok);color:var(--ok);font-weight:600}
+.pbtn[aria-pressed="false"]{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--line))}
+.field{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.85rem}
+.field input{font:500 .95rem var(--font-mono);color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.3rem .55rem;width:14rem}
+
+/* ---------- SVG */
+svg{font-family:var(--font-body)}
+svg text{fill:var(--text)}
+svg .mono{font-family:var(--font-mono)}
+svg .disp{font-family:var(--font-display);font-weight:700}
+svg .b{font-weight:600}
+.fs13{font-size:13px}.fs15{font-size:15px}.fs17{font-size:17px}.fs19{font-size:19px}.fs22{font-size:22px}.fs26{font-size:26px}
+.f-bg{fill:var(--bg)}.f-s1{fill:var(--surface)}.f-s2{fill:var(--surface-2)}.f-muted{fill:var(--muted)}.f-none{fill:none}
+.f-acc{fill:var(--accent)}.f-a2{fill:var(--a2)}.f-a3{fill:var(--a3)}.f-ok{fill:var(--ok)}.f-warn{fill:var(--warn)}.f-hot{fill:var(--hot)}.f-danger{fill:var(--danger)}.f-on{fill:var(--on-accent)}
+.t-acc{fill:color-mix(in srgb,var(--accent) 14%,var(--bg))}.t-a2{fill:color-mix(in srgb,var(--a2) 14%,var(--bg))}.t-a3{fill:color-mix(in srgb,var(--a3) 14%,var(--bg))}
+.t-ok{fill:color-mix(in srgb,var(--ok) 14%,var(--bg))}.t-warn{fill:color-mix(in srgb,var(--warn) 14%,var(--bg))}.t-hot{fill:color-mix(in srgb,var(--hot) 14%,var(--bg))}.t-danger{fill:color-mix(in srgb,var(--danger) 12%,var(--bg))}
+.s-line{stroke:var(--line)}.s-text{stroke:var(--text)}.s-muted{stroke:var(--muted)}.s-acc{stroke:var(--accent)}.s-a2{stroke:var(--a2)}.s-a3{stroke:var(--a3)}.s-ok{stroke:var(--ok)}.s-warn{stroke:var(--warn)}.s-hot{stroke:var(--hot)}.s-danger{stroke:var(--danger)}
+.dash{stroke-dasharray:7 6}
+/* สถานะที่สคริปต์สลับ */
+.hid{opacity:0;transition:opacity .3s ease}
+.hid.vis{opacity:1}
+.box{transition:fill .3s,stroke .3s,stroke-width .3s}
+.hot > .box,.box.hot{stroke:var(--hot);stroke-width:3;fill:color-mix(in srgb,var(--hot) 16%,var(--bg))}
+.okk > .box,.box.okk{stroke:var(--ok);stroke-width:3;fill:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.bad > .box,.box.bad{stroke:var(--danger);stroke-width:3;fill:color-mix(in srgb,var(--danger) 13%,var(--bg))}
+.dimg{opacity:.18;transition:opacity .4s}
+.pulse{animation:pulse .6s ease 2}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.shake{animation:shake .45s ease}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+g.pulse,g.shake{transform-box:fill-box;transform-origin:center}
+.tok{pointer-events:none}
+
+/* ---------- แถบสถานะ (เหมือนสไลด์จริง) + จุดขั้น */
+.statusbar{display:flex;align-items:center;gap:12px;background:var(--surface);border-top:1px solid var(--line);font:12px var(--font-mono);color:var(--muted);min-height:34px;padding:0 10px 0 0}
+.sb-main{background:var(--accent);color:var(--on-accent);align-self:stretch;display:flex;align-items:center;padding:0 12px;font-weight:600;white-space:nowrap}
+.sb-sec{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-body)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);display:block}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.sb-btn{appearance:none;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;padding:4px 7px;border-radius:6px}
+.sb-btn:hover{background:var(--surface-2);color:var(--text)}
+.progress{position:absolute;left:0;bottom:34px;height:2px;background:var(--accent);transition:width .3s}
+
+/* ---------- สารบัญ */
+.toc{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:50}
+.toc.on{display:block}
+.toc ol{position:absolute;top:56px;left:12px;width:min(420px,92vw);max-height:75vh;overflow:auto;margin:0;padding:8px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.toc button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;color:var(--text);font:14px var(--font-body);padding:8px;border-radius:8px;cursor:pointer}
+.toc button span{font-family:var(--font-mono);color:var(--muted);min-width:1.6rem}
+.toc button:hover,.toc button.cur{background:var(--surface-2)}
+
+/* ---------- หน้าปก */
+.cover{justify-content:center;gap:1.4rem}
+.cover .display{font-size:calc(2rem + 1.6vw);font-weight:700}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+.howto .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;font-size:.9rem}
+.howto .card b{display:block;font-family:var(--font-display);font-size:1.05rem;margin-bottom:.25rem}
+.map{display:flex;flex-wrap:wrap;gap:.5rem}
+.map button{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:.3rem .8rem;font:500 .85rem var(--font-body);cursor:pointer}
+.map button:hover{border-color:var(--accent)}
+.map button small{font-family:var(--font-mono);color:var(--muted);margin-right:.35rem}
+
+/* ---------- หน้า "ค่าเดียว เปลี่ยนรูป 7 จุด" */
+.rail{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem;padding-top:1.7rem}
+.zone:not(rect){height:1.5rem;font:600 .72rem var(--font-mono);display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--zc);background:color-mix(in srgb,var(--zc) 12%,transparent)}
+.stn{appearance:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:.8rem .4rem .7rem;cursor:pointer;color:var(--text);font:500 .8rem/1.35 var(--font-body);display:flex;flex-direction:column;align-items:center;gap:.25rem;transition:border-color .3s,box-shadow .3s,opacity .3s;opacity:.55}
+.stn i{font:700 .95rem var(--font-mono);font-style:normal;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--zc);color:var(--zc);background:var(--bg)}
+.stn.seen{opacity:1}
+.stn.cur{opacity:1;border-color:var(--zc);box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 25%,transparent)}
+.stn.cur i{background:var(--zc);color:var(--bg)}
+.vpanel{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;min-height:12rem;align-content:start}
+.vpanel .k{font:600 .74rem var(--font-mono);color:var(--muted)}
+.vpanel .where{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
+.vpanel .code{font:500 .85rem var(--font-mono);color:var(--muted)}
+.vval{grid-column:1/-1;font:600 clamp(1.3rem,2.2vw,2.3rem)/1.5 var(--font-mono);word-break:break-all;margin-top:.5rem}
+.vprev{grid-column:1/-1;font:500 .85rem var(--font-mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:.5rem;margin-top:.4rem}
+.vprev .sp{color:var(--hot)}
+.vval .sp{color:var(--hot);background:color-mix(in srgb,var(--hot) 16%,transparent);border-radius:4px;display:inline-block;transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .7s}
+.vval .sp.fall{transform:translateY(60px) rotate(25deg);opacity:0}
+.vval .card{display:inline-flex;flex-direction:column;gap:.1rem;font:500 1rem var(--font-body);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:.5rem .8rem;background:var(--surface)}
+.vval .card small{font:600 .7rem var(--font-mono);color:var(--muted)}
+.badge{display:inline-block;font:600 .72rem var(--font-mono);border-radius:6px;padding:.1rem .45rem;margin-left:.5rem;vertical-align:middle}
+.badge.hot{color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,transparent)}
+
+/* ---------- หน้า compose */
+.yaml{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem .4rem;font:.8rem/1.75 var(--font-mono);overflow-x:auto;white-space:pre}
+.yaml span{display:block;padding:0 .6rem;border-radius:6px;transition:background .3s,color .3s}
+.yaml .c{color:var(--muted)}
+.yaml span.hl{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.yaml span.was{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.yaml .n{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:.68rem;margin-left:.4rem;opacity:0;transition:opacity .3s}
+.yaml span.hl .n,.yaml span.was .n{opacity:1}
+.g-5-7{display:grid;grid-template-columns:5fr 7fr;gap:1rem;align-items:start}
+@media (max-width:1000px){.g-5-7,.howto{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.slide.is-active{animation:none}[data-s],.hid,.box,.stn,.vval .sp{transition:none}.pulse,.shake{animation:none}}
+@media print{.topbar,.statusbar,.progress,.ctl{display:none}.slide{position:static;display:block;page-break-after:always;overflow:visible}[data-s],.hid{opacity:1;transform:none}}
+/* ---------- ฉบับเต็ม: ส่วนเสริม */
+[data-h].gone{display:none!important}
+.lead{color:var(--muted);font-size:1.02rem;margin-top:.35rem;max-width:80ch}
+.row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--font-mono);font-size:.74rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface);white-space:nowrap}
+.chip.hl{color:var(--text);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.cover-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(1rem,3vw,3rem);align-items:center;flex:1}
+.display-en{font-family:var(--font-mono);color:var(--accent);font-size:1.1rem;margin-top:.3rem}
+.tagline{font-family:var(--font-display);font-weight:500;font-size:1.25rem;margin:1rem 0 .9rem;max-width:30ch}
+.tagline b{color:var(--accent)}
+/* การ์ดคำถาม: แตะเพื่อดูแนวคำตอบ (ไม่เลื่อนหน้า) · A เปิดทุกใบ */
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.qgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qc{appearance:none;text-align:left;cursor:pointer;border:1px solid var(--line);border-left:4px solid var(--qc,var(--accent));background:var(--surface);color:var(--text);border-radius:14px;padding:.85rem 1rem;font:inherit;display:flex;flex-direction:column;gap:.45rem;transition:border-color .2s,box-shadow .2s}
+.qc:hover{border-color:var(--qc,var(--accent));box-shadow:0 8px 22px -16px var(--qc,var(--accent))}
+.qc .qn{font:700 .8rem var(--font-mono);color:var(--qc,var(--accent))}
+.qc .q{font-family:var(--font-display);font-weight:600;font-size:1.06rem;line-height:1.4}
+.qc .a{display:none;font-size:.92rem;color:var(--text);border-top:1px dashed var(--line);padding-top:.45rem}
+.qc .a b{color:var(--ok)}
+.qc .hint{font:600 .68rem var(--font-mono);color:var(--muted)}
+.qc.flip .a{display:block;animation:fadein .3s ease}
+.qc.flip .hint{display:none}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.talk{--pc:var(--a2);display:flex;gap:.8rem;align-items:center}
+.talk .min{font:700 1.4rem var(--font-mono);color:var(--a2);white-space:nowrap}
+/* แผงโค้ดที่ไฮไลต์ทีละบรรทัด */
+.code{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.55rem .3rem;font:.78rem/1.7 var(--font-mono);overflow-x:auto;white-space:pre;color:var(--text)}
+.code > span{display:block;padding:0 .6rem;border-radius:6px;transition:background .3s,opacity .3s}
+.code .c{color:var(--muted)}
+.code .x{color:var(--hot);font-weight:600}
+.code > span.hl{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+.code > span.hl2{background:color-mix(in srgb,var(--hot) 16%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+.code > span.off{opacity:.25;text-decoration:line-through}
+.code .tag{display:inline-block;font:700 .66rem var(--font-mono);color:var(--on-accent);background:var(--accent);border-radius:5px;padding:0 .35rem;margin-left:.4rem;opacity:0;transition:opacity .3s}
+.code > span.hl .tag,.code > span.hl2 .tag,.code > span.was .tag{opacity:1}
+.code > span.hl2 .tag{background:var(--hot)}
+.code .tag.b{background:var(--hot)}
+.ptitle{font:600 .74rem var(--font-mono);color:var(--muted);margin:0 0 .3rem}
+/* เทอร์มินัล */
+.term{background:#0d1117;color:#e6edf3;border-radius:12px;border:1px solid #30363d;padding:.7rem .9rem;font:.8rem/1.65 var(--font-mono);min-height:12rem;overflow:hidden}
+.term .ln{display:block;white-space:pre-wrap;word-break:break-word}
+.term .p{color:#7ee787}
+.term .m{color:#8b949e}
+.term .r{color:#ff7b72;font-weight:600}
+.term .y{color:#e3b341}
+.term .ln.hid{display:none}
+.term .ln.vis{display:block;animation:fadein .25s ease}
+.term .ln.mark{background:rgba(255,123,114,.14);border-radius:4px}
+.thead{display:flex;align-items:center;gap:.4rem;margin:-.2rem 0 .45rem;font:600 .7rem var(--font-mono);color:#8b949e}
+.thead i{width:.6rem;height:.6rem;border-radius:50%;background:#30363d;display:inline-block}
+.notes{display:grid;gap:.45rem;font-size:.9rem}
+.note-i{display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem;align-items:start;opacity:.25;transition:opacity .3s}
+.note-i.on2{opacity:1}
+.note-i i{font:700 .78rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--nc,var(--accent));color:var(--on-accent)}
+.note-i b{font-family:var(--font-display)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-.1rem}
+.cbtn{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:.28rem .8rem;font:500 .85rem var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:background .2s,border-color .2s}
+.cbtn i{width:.75rem;height:.75rem;border-radius:3px;background:var(--cc);display:inline-block}
+.cbtn:hover{border-color:var(--cc,var(--accent))}
+.cbtn.on{background:color-mix(in srgb,var(--cc,var(--accent)) 16%,var(--bg));border-color:var(--cc,var(--accent));font-weight:600}
+.infoline{font-size:.95rem;min-height:1.6rem}
+.infoline b{font-family:var(--font-display)}
+.next3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.next3 .card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--nc);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem}
+.next3 .when{font:600 .78rem var(--font-mono);color:var(--nc)}
+.next3 h3{font-size:1.25rem}
+.next3 p{font-size:.92rem;color:var(--muted)}
+.next3 .chips{margin-top:auto}
+.sumgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}
+.sumgrid .qc{min-height:12rem}
+.sumgrid .qc .q{font-size:1rem}
+@media (max-width:1000px){.cover-grid,.grid2,.grid3,.qgrid,.qgrid.g3,.next3,.sumgrid{grid-template-columns:1fr}}
+@media print{.qc .a{display:block}.qc .hint{display:none}.term .ln.hid{display:block}}
+/* วันนี้ · 5 ส่วน */
+.daybar .seg{border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));background:color-mix(in srgb,var(--sc) 10%,var(--surface));border-top:4px solid var(--sc);border-radius:12px;padding:.55rem .8rem;display:flex;flex-direction:column;gap:.1rem}
+.daybar small{font:600 .72rem var(--font-mono);color:var(--sc)}
+.daybar b{font-family:var(--font-display);font-size:1.02rem}
+.daybar span{font-size:.82rem;color:var(--muted)}
+.parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin-top:.55rem}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;display:grid;grid-template-columns:1.7rem 1fr;gap:.1rem .5rem;align-items:center}
+.part i{grid-row:span 2;font:700 .85rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.part b{font-family:var(--font-display)}
+.part span{font-size:.8rem;color:var(--muted)}
+.pains{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.pains div{display:flex;gap:.6rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;font-size:.95rem}
+.pains i{font-style:normal;width:2rem;height:2rem;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);font-weight:700;flex:none}
+/* แผนที่โค้ด */
+.cm rect{transition:fill .3s,stroke .3s,stroke-width .3s}
+.cm.lit > rect{fill:color-mix(in srgb,var(--mc) 22%,var(--bg));stroke:var(--mc);stroke-width:2.6}
+.cm .tg{font:600 12px var(--font-mono);fill:var(--mc,var(--muted))}
+.lnk{opacity:.35;transition:opacity .3s}
+.lnk.vis{opacity:1}
+/* Monolith 4 ลักษณะ */
+.props{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.4fr;gap:.55rem;align-items:stretch}
+.props > div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--hot);border-radius:12px;padding:.55rem .75rem;display:flex;flex-direction:column;gap:.15rem}
+.props b{font-family:var(--font-display)}
+.props span{font-size:.82rem;color:var(--muted)}
+.methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.methods div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem;display:flex;gap:.6rem;align-items:baseline}
+.methods b{color:var(--accent);font-size:1.05rem}
+.methods span{font-size:.88rem;color:var(--muted)}
+.notes4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.notes4 div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;font-size:.86rem;display:flex;gap:.45rem;align-items:baseline}
+.notes4 i{font-style:normal;color:var(--hot);font-weight:700}
+.notes4 b{font-family:var(--font-mono);font-size:.82rem}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.checks div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .75rem;display:grid;grid-template-columns:1.6rem 1fr;gap:0 .5rem}
+.checks i{grid-row:span 2;font:700 .8rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:var(--on-accent)}
+.checks b{font-family:var(--font-display);font-size:.95rem}
+.checks span{font-size:.8rem;color:var(--muted)}
+.balbox{transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.ipro,.icon{transition:opacity .4s}
+@media (max-width:1000px){.parts,.pains,.props,.methods,.notes4,.checks{grid-template-columns:1fr 1fr}}
+.dimg,.hid.vis.dimg{opacity:.18}
+.sumgrid .qc{min-height:15rem}
+.sumgrid .qc .q{font-size:1.18rem}
+.sumgrid .qc .muted{font-size:.95rem!important}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.qc{min-height:8.5rem;padding:1rem 1.2rem}
+.qc .q{font-size:1.2rem}
+.qc .a{font-size:1rem}
+
+.toc .tsec{font:600 11px var(--font-mono);color:var(--muted);padding:8px 8px 2px;letter-spacing:.04em}
+a.sb-main{text-decoration:none}
+.sb-btn:disabled{opacity:.35;cursor:default}
+
+/* ===== T03 · ส่วนเพิ่มของสไลด์ครั้งที่ 3 ===== */
+/* หน้า 5 ฟังก์ชันกับคุณภาพ */
+.fq{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.98rem}
+.fq th{font:600 .8rem var(--font-mono);color:var(--muted);text-align:center;padding:.55rem .6rem;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.fq th:first-child{text-align:left}
+.fq td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:center}
+.fq tr:last-child td{border-bottom:0}
+.fq td:first-child{text-align:left;display:flex;gap:.6rem;align-items:center}
+.fq .kind{font:700 .68rem var(--font-mono);padding:.1rem .45rem;border-radius:6px;flex:none}
+.fq .kind.f{background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.fq .kind.q{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.fq i{font-style:normal;font-weight:700;font-size:1.35rem;display:inline-block}
+.fq i.ok{color:var(--ok)}.fq i.no{color:var(--danger)}
+/* หน้า 6 4 คุณภาพ */
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+.qa4{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--qc);border-radius:14px;padding:.6rem .8rem;display:flex;flex-direction:column;gap:.15rem}
+.qa4 svg{width:100%;height:4.2rem;margin-bottom:.2rem}
+.qa4 b{font-family:var(--font-display);font-size:1.12rem;color:var(--qc)}
+.qa4 .th{font-size:.85rem;color:var(--muted)}
+.qa4 p{font-size:.88rem;margin:.2rem 0}
+.qa4 dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .5rem;margin:0;font-size:.84rem}
+.qa4 dt{font:700 .7rem var(--font-mono);color:var(--qc);padding-top:.15rem}
+.qa4 dd{margin:0;color:var(--muted)}
+.qpulse{transform-box:fill-box;transform-origin:center;animation:qpulse 1.6s ease-in-out infinite}
+.qblink{animation:qblink 1.8s steps(2) infinite}
+.qspin{transform-box:view-box;transform-origin:34px 38px;animation:qspin 2.4s linear infinite}
+.qgrow{transform-box:fill-box;transform-origin:left;animation:qgrow 2.4s ease-in-out infinite}
+.qpop{transform-box:fill-box;transform-origin:center;animation:qpop 2.4s ease-in-out infinite}
+.qpop:nth-of-type(3){animation-delay:.2s}.qpop:nth-of-type(4){animation-delay:.4s}.qpop:nth-of-type(5){animation-delay:.6s}
+@keyframes qpulse{50%{transform:scale(1.35);opacity:.6}}
+@keyframes qblink{50%{opacity:.25}}
+@keyframes qspin{to{transform:rotate(360deg)}}
+@keyframes qgrow{0%{transform:scaleX(.05)}70%,100%{transform:scaleX(1)}}
+@keyframes qpop{0%,20%{transform:scale(0);opacity:0}45%,100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.qpulse,.qblink,.qspin,.qgrow,.qpop{animation:none}}
+/* หน้า 7 trade-off */
+.tbars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.tbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;display:flex;flex-direction:column;gap:.4rem}
+.tbar b{font-family:var(--font-display);font-size:1.05rem}
+.tbar .meter{height:1.1rem;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.tbar .meter i{display:block;height:100%;width:var(--v,50%);background:var(--mc,var(--accent));border-radius:999px;transition:width .8s cubic-bezier(.3,.8,.3,1),background .4s}
+.tbar span{font-size:.85rem;color:var(--muted);min-height:2.6em}
+.tbar .dl{font:700 .8rem var(--font-mono)}
+/* หน้า 10 ประโยคกว้าง → scenario */
+.vgbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.7rem;min-height:15rem}
+.vgfrom{font-family:var(--font-display);font-weight:600;font-size:1.3rem;margin:0;transition:opacity .4s}
+.vgfrom.struck{text-decoration:line-through;text-decoration-color:var(--danger);color:var(--muted);font-size:1.05rem}
+.qparts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem}
+.qp{border:1px solid var(--line);border-top:4px solid var(--pc,var(--muted));border-radius:12px;padding:.45rem .6rem;background:var(--bg);display:flex;flex-direction:column;gap:.2rem;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.qp.vis{opacity:1;transform:none}
+.qp small{font:700 .68rem var(--font-mono);color:var(--pc,var(--muted))}
+.qp span{font-size:.95rem;line-height:1.4}
+.qp.key{--pc:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+/* หน้า 11 ที่มาของตัวเลข */
+.stamps{display:flex;flex-direction:column;gap:.55rem}
+.stp{position:relative;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;padding:.7rem 1rem;display:flex;flex-direction:column;gap:.2rem}
+.stp q{font-family:var(--font-display);font-weight:600;font-size:1.08rem;quotes:"“" "”";padding-right:7rem}
+.stp small{font-size:.84rem;color:var(--muted)}
+.stp .stamp{position:absolute;right:.8rem;top:.6rem;font:700 .85rem var(--font-mono);color:var(--sc);border:2.5px solid var(--sc);border-radius:8px;padding:.15rem .55rem;transform:rotate(-6deg) scale(1.6);opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.stp .stamp.on{transform:rotate(-6deg) scale(1);opacity:1}
+.crit{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.6rem .9rem;display:flex;flex-direction:column;gap:.3rem;font-size:.92rem}
+.crit .ptitle{font:600 .78rem var(--font-mono);color:var(--muted);margin:0}
+.crit div{display:flex;gap:.5rem;align-items:baseline}
+.crit i{font:700 .75rem var(--font-mono);font-style:normal;color:var(--on-accent);background:var(--ok);border-radius:50%;width:1.3rem;height:1.3rem;display:grid;place-items:center;flex:none}
+/* หน้า 14 image layers */
+.code > span.rb{background:color-mix(in srgb,var(--hot) 15%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+.code > span.ca{background:color-mix(in srgb,var(--ok) 12%,transparent);box-shadow:inset 3px 0 0 var(--ok)}
+/* หน้า 18 4 ชั้น */
+.layers4{display:flex;flex-direction:column;gap:.4rem}
+.ly{appearance:none;text-align:left;cursor:pointer;color:var(--text);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--lc);border-radius:12px;padding:.5rem .8rem;display:grid;grid-template-columns:1.8rem 9rem 1fr;align-items:center;gap:.6rem;font:inherit;transition:background .25s,transform .25s}
+.ly i{font:700 .8rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:var(--on-accent)}
+.ly b{font-family:var(--font-display);font-size:1.02rem}
+.ly span{font-size:.8rem;color:var(--muted)}
+.ly:hover,.ly.on{background:color-mix(in srgb,var(--lc) 13%,var(--surface));transform:translateX(4px)}
+/* หน้า 19 สัญญาณหลอกตา */
+.traps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;flex:1;align-content:center}
+.trap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.trap .seen{padding:1rem .9rem;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start;background:color-mix(in srgb,var(--tc) 8%,var(--surface))}
+.trap .sig{font-size:1.7rem;font-weight:700;color:var(--tc)}
+.trap .seen b{font-family:var(--font-display);font-size:1.08rem}
+.trap .truth{border-top:2px dashed var(--line);padding:.8rem .9rem;font-size:.92rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.trap .truth b{font-family:var(--font-display);color:var(--danger);font-size:1.02rem}
+.trap .truth em{font-style:normal;margin-top:auto;font:600 .82rem var(--font-body);color:var(--ok)}
+.trap .truth em::before{content:"→ "}
+/* หน้า 20 บันทึกไล่ปัญหา */
+.dlog{display:flex;flex-direction:column;gap:.38rem}
+.dr{display:grid;grid-template-columns:6.6rem 1fr;gap:.6rem;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem}
+.dr span{font:700 .74rem var(--font-mono);color:var(--muted)}
+.dr p{margin:0;font-size:.9rem}
+.dr p.mono{font-size:.78rem}
+.dr.k{border-color:var(--danger)}.dr.k span{color:var(--danger)}
+.dr.ok{border-color:var(--ok)}.dr.ok span{color:var(--ok)}
+/* หน้า 25 ARCH-01 */
+.secs7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+.sec7{appearance:none;cursor:pointer;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc,var(--muted));border-radius:10px;padding:.4rem .3rem;display:flex;flex-direction:column;align-items:center;gap:.1rem}
+.sec7 b{font:700 1.05rem var(--font-mono);color:var(--sc,var(--muted))}
+.sec7 span{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.25}
+.sec7.on{background:color-mix(in srgb,var(--sc,var(--accent)) 14%,var(--surface))}
+@media (max-width:1000px){.q4,.tbars,.traps{grid-template-columns:1fr 1fr}.qparts{grid-template-columns:repeat(3,1fr)}.secs7{grid-template-columns:repeat(4,1fr)}}
+.qc .q{overflow-wrap:anywhere}
+.qp span{font-size:1.02rem}
+
+/* ===== 4 เรื่องของครั้งนี้ · หน้าเปิดเรื่อง · ป้ายเรื่องมุมขวาบน (11 ธ.ค. 2569) ===== */
+.slide-inner{position:relative}
+.ttag{position:absolute;top:0;right:0;display:flex;align-items:center;gap:.5rem;font:700 1.05rem/1.5 var(--font-display);color:var(--text);white-space:nowrap}
+.ttag i{font:700 .9rem var(--font-mono);font-style:normal;width:1.55rem;height:1.55rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.ttag.lab i{background:var(--text)}
+.ttag ~ header .eyebrow{padding-right:16rem}
+/* หน้าเปิดเรื่อง */
+.slide.dv .slide-inner{display:flex;flex-direction:column;justify-content:center;min-height:100%;gap:calc(.6rem + 1vh);max-width:1100px}
+.dvk{font:600 calc(1rem + .3vw) var(--font-display);color:var(--muted)}
+.dvk b{font:700 calc(1.3rem + .5vw) var(--font-mono);color:var(--accent)}
+.dvt{font:700 calc(2.2rem + 2.2vw)/1.1 var(--font-display);margin:0;letter-spacing:-.01em}
+.dvq{font:500 calc(1.25rem + .7vw)/1.4 var(--font-display);color:var(--text);margin:0;padding-left:1rem;border-left:4px solid var(--accent)}
+.dvgoal{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;font-size:calc(1rem + .35vw)}
+.dvgoal span{font:600 .85em var(--font-display);color:var(--muted)}
+.dvgoal b{font-family:var(--font-display);font-weight:600}
+.dvgoal i{font:700 .62em var(--font-mono);font-style:normal;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .5rem}
+.dvmap{list-style:none;margin:calc(.5rem + 2vh) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.8fr);gap:.4rem;border-top:1px solid var(--line);padding-top:.9rem}
+.dvmap li{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);min-width:0}
+.dvmap li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvmap li i{flex:none;font:700 .8rem var(--font-mono);font-style:normal;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
+.dvmap li.done i{color:var(--muted)}
+.dvmap li.cur{color:var(--text);font-weight:600}
+.dvmap li.cur i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* หน้า 2 · 4 เรื่อง */
+.topics4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
+.topics4 .t4h{grid-column:1/-1;font:700 1.2rem var(--font-display)}
+.t4c{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.75rem .85rem;display:flex;flex-direction:column;gap:.35rem}
+.t4c i{font:700 1.1rem var(--font-mono);font-style:normal;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.t4c b{font:700 1.25rem/1.3 var(--font-display)}
+.t4c span{font-size:.92rem;color:var(--muted);line-height:1.4}
+.topics4 .t4lab{grid-column:1/-1;font-size:.92rem;color:var(--muted)}
+.sumgrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qc.gq .q{font:700 1.2rem/1.3 var(--font-display)}
+.qc.gq .q small{display:block;font:400 .9rem/1.4 var(--font-body);color:var(--muted);margin-top:.3rem}
+@media (max-width:1000px){.topics4,.sumgrid.g4{grid-template-columns:1fr 1fr}.dvmap{grid-template-columns:1fr 1fr}.ttag{position:static;margin-bottom:.3rem}}
+
+/* ===== ขนาดตัวอักษรสำหรับฉายสอน (11 ธ.ค. 2569)
+   ผืนสไลด์คงที่: 1280×720 = 20px · 1920×1080 = 30px · ข้อความหลัก ≥ 1.05rem · ข้อความรอง ≥ .85rem ===== */
+html{font-size:calc(clamp(14px, min(1.5625vw, 2.78vh), 40px) * var(--scale,1))}
+.slide-inner{gap:.75rem}
+h2.title{font-size:2rem}
+.eyebrow{font-size:.85rem}
+.callout{font-size:1.05rem}
+.ctl{font-size:.95rem}
+.try{font-size:.75rem}
+.pbtn{font-size:.95rem;min-height:2.1rem}
+.cbtn{font-size:.95rem}
+.infoline{font-size:1.05rem}
+.legend{font-size:.9rem}
+.chip{font-size:.85rem}
+.qc .qn{font-size:.9rem}
+.qc .hint{font-size:.78rem}
+.qc .a{font-size:1.05rem}
+.code{font-size:.9rem}
+.fig svg{max-height:calc(100vh - 15rem)}
+.fs13{font-size:17px}.fs15{font-size:19px}.fs17{font-size:21px}.fs19{font-size:23px}.fs22{font-size:26px}.fs26{font-size:30px}
+/* หน้าเปิดเรื่อง · ใช้ rem อย่างเดียว */
+.dvk{font-size:1.2rem}.dvk b{font-size:1.7rem}
+.dvt{font-size:3.6rem}
+.dvq{font-size:1.65rem}
+.dvgoal{font-size:1.3rem}
+.dvmap li{font-size:1rem}
+/* ส่วนประกอบเฉพาะหน้า · ขนาดสำหรับฉาย */
+.tagline{font-size:1.4rem}
+.daybar small{font-size:.85rem}.daybar b{font-size:1.15rem}.daybar span{font-size:.95rem}
+.t4c b{font-size:1.35rem}.t4c span{font-size:1rem}.topics4 .t4h{font-size:1.3rem}.topics4 .t4lab{font-size:1rem}
+.talk .min{font-size:1.6rem}
+.qc .q{font-size:1.25rem}
+.fq{font-size:1.15rem}.fq th{font-size:.9rem}.fq .kind{font-size:.8rem}.fq i{font-size:1.7rem}.fq td{padding:.6rem .8rem}
+.qa4{padding:.7rem .9rem;gap:.25rem}.qa4 b{font-size:1.35rem}.qa4 .th{font-size:1rem}.qa4 dl{font-size:1rem;gap:.35rem .5rem;margin-top:.3rem}.qa4 dt{font-size:.85rem}
+.tbar b{font-size:1.2rem}.tbar span{font-size:1rem}.tbar .dl{font-size:.95rem}
+.vgfrom{font-size:1.5rem}.vgfrom.struck{font-size:1.15rem}
+.qparts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qp small{font-size:.85rem}.qp span{font-size:1.15rem}
+.qp.ask span{color:var(--muted)}
+.stp q{font-size:1.25rem}.stp small{font-size:.95rem}.stp .stamp{font-size:1rem}
+.crit{font-size:1.1rem;gap:.45rem}.crit .ptitle{font-size:.9rem}.crit i{font-size:.85rem;width:1.5rem;height:1.5rem}
+.ly{grid-template-columns:2rem 8.5rem 1fr}.ly b{font-size:1.15rem}.ly span{font-size:.85rem}.ly i{font-size:.9rem;width:1.8rem;height:1.8rem}
+.trap .sig{font-size:2rem}.trap .seen b{font-size:1.2rem}.trap .truth{font-size:1.05rem}.trap .truth b{font-size:1.15rem}.trap .truth em{font-size:.95rem}
+.dr{grid-template-columns:7.2rem 1fr}.dr span{font-size:.85rem}.dr p{font-size:1.05rem}.dr p.mono{font-size:.92rem}
+.sec7 b{font-size:1.15rem}.sec7 span{font-size:.85rem}
+.sumgrid .qc .q{font-size:1.15rem}
+.qc.gq .q{font-size:1.3rem}.qc.gq .q small{font-size:1rem}
+.next3 .when{font-size:.85rem}.next3 h3{font-size:1.45rem}.next3 p{font-size:1.05rem}
+.dvmap li span{white-space:normal;line-height:1.25}
+.fq td:first-child{display:table-cell}
+.fq .kind{display:inline-block;margin-right:.6rem;vertical-align:.12em}
+.fq td{padding:.45rem .8rem}.fq i{font-size:1.55rem;line-height:1.2}
+.topics4{margin-top:.3rem;gap:.55rem}.t4c{padding:.6rem .8rem;gap:.25rem}
+.qp.ask{border-style:dashed}.qp.ask span{font:700 1.5rem var(--font-mono);color:var(--muted)}
+.qc{padding:.75rem 1.1rem;min-height:0;gap:.3rem}.qc .q{line-height:1.35}.qc .a{padding-top:.35rem}
+.qgrid{gap:.65rem}
+.talk{padding:.45rem 1rem}
+#s13 .fig svg{max-height:calc(100vh - 20rem)}
+#s15 .fig{padding:.4rem .9rem}
+.fig{margin:0}
+.nw{white-space:nowrap}
+.ly{padding:.38rem .8rem}
+#s24 .fig svg{max-height:calc(100vh - 20rem)}
+#s18 .fig svg{max-height:calc(100vh - 17rem)}
+#s13 .fig svg{max-height:calc(100vh - 21.5rem)}
+.slide-inner{max-width:59rem}
+#s14 .fig svg{max-height:calc(100vh - 20rem)}
+/* การ์ดในหน้าที่มีแถบม่วงบอกวิธีแล้ว ไม่ต้องมีคำว่า แตะดูแนวคำตอบ ซ้ำ */
+.talk ~ .qgrid .hint,.talk ~ .sumgrid .hint{display:none}
+/* ===== ปรับขนาดรอบ 2 (11 ธ.ค. 07:00) · ใกล้ขนาดเดิม ใหญ่กว่าเล็กน้อย · ผืนสไลด์ 1280×720 = 17px ===== */
+html{font-size:calc(clamp(14px, min(1.33vw, 2.37vh), 34px) * var(--scale,1))}
+.slide-inner{max-width:69rem}
+.slide.dv .slide-inner{max-width:62rem}
+.fs13{font-size:15px}.fs15{font-size:17px}.fs17{font-size:19px}.fs19{font-size:21px}.fs22{font-size:24px}.fs26{font-size:28px}
+.dvk{font-size:1.1rem}.dvk b{font-size:1.5rem}
+.dvt{font-size:3rem}
+.dvq{font-size:1.4rem}
+.dvgoal{font-size:1.15rem}
+.dvmap li{font-size:.95rem}
+.fq{font-size:1.05rem}
+.qa4 b{font-size:1.25rem}
+.t4c b{font-size:1.25rem}
+.qc.gq .q{font-size:1.2rem}
+.trap .sig{font-size:1.8rem}
+/* ===== ปรับขนาดรอบ 3 (11 ธ.ค. 07:20) · ฐานเดียวกับ T02 ทุกจอ · ข้อความเนื้อหาใหญ่กว่า T02 ราว 5–10% ===== */
+html{font-size:calc(clamp(14px, 0.55vw + 9px, 20px) * var(--scale,1))}
+.slide-inner{max-width:78rem}
+.slide.dv .slide-inner{max-width:70rem}
+h2.title{font-size:calc(1.4rem + 0.8vw)}
+.fig svg{max-height:calc(100vh - 300px)}
+
+/* ===== ชุดปูพื้นจาก T01 (13 ธ.ค. 2569) ===== */
+.rc-ask{font-size:1.15rem}
+.rc-def .callout{font-size:1.05rem}
+/* บัตรประจำรุ่น */
+.vcard{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:.8rem;align-items:stretch}
+.vgrp{gap:.7rem!important;border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));border-top:4px solid var(--gc);border-radius:14px;background:var(--surface);padding:.7rem .9rem;display:flex;flex-direction:column;gap:.55rem}
+.vgh{margin:0;font:700 .95rem var(--font-display);color:var(--gc,var(--accent));letter-spacing:.02em}
+.vslot{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.7rem;align-items:baseline;padding:.7rem .75rem;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.vslot i{grid-row:span 2;font:700 .9rem var(--font-mono);font-style:normal;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--gc);color:var(--on-accent);align-self:center}
+.vslot b{font:700 1.3rem var(--font-display)}
+.vslot span{color:var(--muted);font-size:1.1rem;line-height:1.45}
+/* บัตร v1 */
+.v1card{border:1px solid color-mix(in srgb,var(--hot) 45%,var(--line));border-top:4px solid var(--hot);border-radius:14px;background:var(--surface);padding:.45rem .8rem;display:flex;flex-direction:column;gap:.24rem}
+.v1card .vgh{color:var(--hot)}
+.vrow{display:grid;grid-template-columns:1.7rem 9.5rem 1fr;column-gap:.55rem;align-items:baseline;padding:.24rem .5rem;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.vrow i{font:700 .82rem var(--font-mono);font-style:normal;width:1.5rem;height:1.5rem;border-radius:50%;display:grid;place-items:center;background:var(--hot);color:var(--on-accent);align-self:center}
+.vrow b{font:700 1rem var(--font-display)}
+.vrow span{font-size:1rem;line-height:1.35}
+.vrow.ask{border-style:dashed}
+.vrow.ask i{background:var(--muted)}
+.vrow.ask span{font:700 1.05rem var(--font-mono);color:var(--muted)}
+.vrow.ask em{font:500 .95rem var(--font-body);font-style:normal;color:var(--a2);margin-left:.4rem}
+/* ปุ่มรุ่น */
+#vbBtns .cbtn b{font-family:var(--font-mono)}
+#vbJourney .vcol{cursor:pointer}
+#vbJourney .vbox{pointer-events:all}
+#vbJourney .vcol.sel .vbox{stroke-width:3}
+@media (max-width:1000px){.vcard{grid-template-columns:1fr}.vrow{grid-template-columns:1.7rem 1fr}.vrow span{grid-column:2}}
+#s2 .fig svg{max-height:calc(100vh - 25rem)}
+#s3 .fig svg{max-height:calc(100vh - 23rem)}
+#s5 .fig svg{max-height:calc(100vh - 18.5rem)}
+@media (max-height:680px){.vrow{padding:.18rem .5rem}.v1card{gap:.28rem}.vslot{padding:.45rem .7rem}}
+@media (max-width:700px){.vslot span{display:none}.vslot{padding:.4rem .6rem}.vgrp{gap:.4rem!important}}
+
+/* ===== T01-2 สร้างใหม่จากเอกสารครั้งที่ 1 ฉบับ 1.4 · แบบผสม (13 ธ.ค. 2569)
+   A ตำรา: เส้นบางและช่องว่างแทนกล่อง สีเน้นสีเดียว
+   B แผนภาพนำ: คำอธิบายอยู่ในภาพ ชี้ด้วยเส้น
+   C คำถามท้ายเรื่อง: ทีละข้อ ตัวใหญ่ เฉลยในจังหวะถัดไป ===== */
+.dvmap{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fig,.fig.plain{background:none;border:0;border-radius:0;padding:0}
+/* --- นิยาม: เส้นบนล่าง ไม่มีกล่อง --- */
+.defn{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0;font-size:1.25rem;line-height:1.55}
+.defn .dl{display:inline-block;font:700 .8rem var(--font-mono);letter-spacing:.12em;color:var(--accent);margin-right:.8rem;vertical-align:.15em}
+.defn.big{border-top:2px solid var(--text);padding:1rem 0 .9rem}
+.defn.big p{margin:.35rem 0 .45rem;font:500 calc(1.25rem + .45vw)/1.65 var(--font-display)}
+.defn .src{display:block;font-size:.9rem;color:var(--muted)}
+.dp{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:0 100%;background-size:0 3px;transition:background-size .45s ease;padding-bottom:.05em}
+.dp.hl{background-size:100% 3px}
+.dp sup{font:700 .62em var(--font-mono);color:var(--accent);margin-left:.1em;opacity:0;transition:opacity .3s}
+.dp.hl sup{opacity:1}
+/* --- แถวมีเลข --- */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:3.2rem minmax(0,1fr);align-items:baseline;border-top:1px solid var(--line);padding:.6rem 0}
+.rows>.row:last-child{border-bottom:1px solid var(--line)}
+.row .n{font:700 2.1rem/1 var(--font-display);color:var(--accent)}
+.row .n.m{font:700 1.05rem var(--font-mono)}
+.row b{display:block;font:700 1.35rem/1.35 var(--font-display)}
+.row span{display:block;font-size:1.12rem;line-height:1.5;color:var(--muted);margin-top:.1rem}
+.row .rt{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.row .rt em{font:700 .9rem var(--font-mono);font-style:normal;color:var(--muted);white-space:nowrap}
+.rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:2.4rem}
+.rows.two>.row:nth-last-child(2){border-bottom:1px solid var(--line)}
+/* --- คอลัมน์เส้นตั้ง --- */
+.cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.col{padding:0 1.3rem;border-left:1px solid var(--line);min-width:0}
+.col:first-child{padding-left:0;border-left:0}
+.col .h{display:block;font:700 3rem/1 var(--font-display);color:var(--accent)}
+.col .h.sm{font-size:1.9rem}
+.col .k{display:block;font:700 .82rem var(--font-mono);letter-spacing:.06em;color:var(--muted);margin:.15rem 0}
+.col h3{margin:.25rem 0 .2rem;font:700 1.45rem/1.3 var(--font-display)}
+.col p{margin:.2rem 0;font-size:1.15rem;line-height:1.5}
+.col p.mu{color:var(--muted)}
+.col .gain,.col .loss{display:grid;grid-template-columns:2.6rem 1fr;align-items:baseline;border-top:1px solid var(--line);padding:.45rem 0;margin:0}
+.col .gain i,.col .loss i{font:700 .95rem var(--font-display);font-style:normal}
+.col .gain i{color:var(--ok)}.col .loss i{color:var(--danger)}
+/* --- ข้อความสรุปท้ายหน้า --- */
+.take{border-top:2px solid var(--text);padding-top:.6rem;margin:0;font:600 1.3rem/1.5 var(--font-display)}
+.take small{display:block;font:700 .78rem var(--font-mono);letter-spacing:.1em;color:var(--muted);margin-bottom:.15rem}
+.take b{color:var(--accent)}
+.take.two{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem}
+.take.two>div{min-width:0}
+.src{font-size:.95rem;color:var(--muted);margin:0}
+/* --- ตารางเส้นบาง --- */
+table.tb{width:100%;border-collapse:collapse;font-size:1.2rem}
+.tb th,.tb td{text-align:left;vertical-align:top;padding:.5rem .9rem .5rem 0;line-height:1.45}
+.tb thead th{font:700 1.15rem var(--font-display);border-bottom:2px solid var(--text);padding-bottom:.4rem}
+.tb thead th .v{font:700 1.5rem var(--font-display);color:var(--accent);margin-right:.35rem}
+.tb tbody tr{border-bottom:1px solid var(--line)}
+.tb tbody th{font:700 1.2rem var(--font-display);white-space:nowrap;width:1%;padding-right:1.6rem}
+.tb tbody tr[data-s]{transform:none}
+.tb td.e{color:var(--muted);font-style:italic}
+.tb tr.grp th{font:700 .82rem var(--font-mono);letter-spacing:.08em;color:var(--accent);padding:.75rem 0 .2rem;border-bottom:0}
+.tb tr.grp{border-bottom:0}
+/* --- brief เป็นรายการคำ–ความหมาย --- */
+.kv{display:grid;grid-template-columns:9.5rem minmax(0,1fr);margin:0;border-top:2px solid var(--text)}
+.kv dt,.kv dd{margin:0;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:1.2rem;line-height:1.45}
+.kv dt{font:700 1.15rem var(--font-display);color:var(--muted)}
+.kv dd.hot{color:var(--text)}
+.kv .tg{font:700 .95rem var(--font-display);color:var(--accent);margin-left:.8rem;white-space:nowrap;border-bottom:2px solid var(--accent)}
+/* --- วันนี้ --- */
+.today5 .row{grid-template-columns:3.2rem minmax(0,1fr) minmax(0,1.25fr);column-gap:1rem}
+.today5 .row span{margin:0}
+/* --- คำถามท้ายเรื่อง แบบ C --- */
+.qz{flex:1;display:grid}
+.qz>.qi{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.1rem;padding:0 2rem}
+.qz .qno{font:700 .95rem var(--font-mono);letter-spacing:.08em;color:var(--muted)}
+.qz .qs{margin:0;text-wrap:balance;font:700 calc(1.5rem + .9vw)/1.4 var(--font-display);max-width:30ch}
+.qz .qs.long{font-size:calc(1.3rem + .7vw);max-width:36ch}
+.qz .abc{display:flex;gap:1.4rem}
+.qz .abc i{font:700 2.2rem/1 var(--font-display);font-style:normal;width:4.2rem;height:4.2rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:var(--muted);transition:all .35s}
+.qz .qa{max-width:52rem;text-wrap:balance;margin:0;font-size:1.3rem;line-height:1.55;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem}
+.qz .qa b{display:block;font:700 1.6rem/1.35 var(--font-display);color:var(--accent);margin-bottom:.2rem}
+.qz .abc i.right{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qz .qa[data-s]{transform:none}
+/* --- บัตรประจำรุ่น --- */
+.card7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--text)}
+.card7 .g{padding:.5rem 1.2rem .6rem;border-left:1px solid var(--line)}
+.card7 .g:first-child{border-left:0;padding-left:0}
+.card7 .g>p{margin:0 0 .35rem;font:700 .85rem var(--font-mono);letter-spacing:.06em;color:var(--accent)}
+.card7 .g>p span{display:block;font:600 1.1rem var(--font-display);color:var(--text);letter-spacing:0}
+.card7 .s{display:grid;grid-template-columns:1.6rem 1fr;border-top:1px solid var(--line);padding:.45rem 0}
+.card7 .s i{font:700 1.05rem var(--font-mono);font-style:normal;color:var(--muted)}
+.card7 .s b{font:700 1.15rem var(--font-display)}
+.card7 .s span{grid-column:2;font-size:1.02rem;color:var(--muted);line-height:1.4}
+/* --- ปุ่มเลือกรุ่น --- */
+.vpick{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;border-bottom:1px solid var(--line)}
+.vpick button{appearance:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 1.15rem var(--font-display);padding:.35rem 0 .45rem;cursor:pointer;margin-bottom:-1px}
+.vpick button:hover{color:var(--text)}
+.vpick button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.vinfo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:2.2rem;align-items:start}
+.vinfo .kv{grid-template-columns:6rem minmax(0,1fr);border-top:0}
+.vinfo h3{margin:0 0 .2rem;font:700 1.7rem var(--font-display)}
+.vinfo h3 small{font:700 1rem var(--font-mono);color:var(--muted);margin-left:.6rem}
+/* --- โค้ดสั้น --- */
+.code{margin:0;font:500 .98rem/1.55 var(--font-mono);background:var(--surface-2);border-radius:8px;padding:.7rem 1rem;overflow:auto;white-space:pre}
+.code .c{color:var(--muted)}
+.code .k{color:var(--accent);font-weight:700}
+.files{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--text)}
+.files div{padding:.5rem .8rem .55rem;border-left:1px solid var(--line);min-width:0}
+.files div:first-child{border-left:0;padding-left:0}
+.files b{display:block;font:700 1rem var(--font-mono);overflow-wrap:anywhere}
+.files span{display:block;font-size:1rem;color:var(--muted)}
+/* --- สรุปท้ายชุด --- */
+.sum p{margin:0;padding:.55rem 0;border-top:1px solid var(--line);font-size:1.25rem;line-height:1.6;display:grid;grid-template-columns:3.4rem minmax(0,1fr)}
+.sum p:last-child{border-bottom:1px solid var(--line)}
+.sum p i{font:700 2rem/1.1 var(--font-display);font-style:normal;color:var(--accent)}
+@media (max-width:1000px){.cols{grid-template-columns:1fr 1fr}.col{padding:0 0 .8rem;border-left:0;border-top:1px solid var(--line)}.rows.two,.take.two,.vinfo,.card7{grid-template-columns:1fr}.dvmap{grid-template-columns:1fr 1fr}.files{grid-template-columns:1fr 1fr}.today5 .row{grid-template-columns:3rem 1fr}.today5 .row span{grid-column:2}}
+@media (max-width:700px){.cols,.files{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.kv dt{border-bottom:0;padding-bottom:0}}
+/* --- ในภาพ SVG --- */
+svg .disp{font-family:var(--font-display)}
+svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round}
+.sqg.cur path{stroke:var(--accent)}
+.sqg.cur text{fill:var(--accent);font-weight:700}
+.seqcap .take{min-height:0}
+.tb.eq td{width:44%}
+.col .li{margin:0;padding:.38rem 0;border-top:1px solid var(--line);font-size:1.1rem;line-height:1.45}
+.col h3+.li{margin-top:.3rem}
+.rows.two .row{padding:.45rem 0}
+/* ครั้งที่ 2 สไลด์ 1 · ส่วนเพิ่มของชุดนี้ */
+.codegrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.codegrid .code.il{font-size:.86rem;line-height:1.48}
+.code .mk{color:var(--accent);font-weight:700;font-family:var(--font-display)}
+.code .add{color:var(--ok);font-weight:600}
+.code .del{color:var(--danger);text-decoration:line-through;text-decoration-thickness:1px}
+.col .li b{color:var(--accent);margin-right:.35rem}
+.col .gain code,.col .loss code{font-size:.98rem}
+#concerns .tb tr.mark>*{background:color-mix(in srgb,var(--warn) 16%,transparent);transition:background .35s}
+#concerns .tb tr.mark td:last-child{font-weight:700}
+@media (max-width:1000px){.codegrid{grid-template-columns:1fr}}
+.code.il{white-space:pre;padding:.7rem 1rem;font-size:.95rem;line-height:1.6}
+.code.il > span{display:inline;padding:0;border-radius:0}
+#c4 .fig svg{max-height:calc(100vh - 26rem)}
+.swap>table{align-self:start}
+#server .row{padding:.42rem 0}#server .row b{font-size:1.22rem}#server .row span{font-size:1.04rem;line-height:1.4}
+/* ลองกด · แผนที่เรื่องที่ต้องดูแล */
+.tryrow{display:flex;align-items:center;gap:1rem;margin:.1rem 0 .2rem}
+.tryrow .vpick{flex:1;border-bottom:0}
+.try{font:700 .78rem var(--font-mono);letter-spacing:.08em;color:var(--a2);border:1px dashed var(--a2);border-radius:6px;padding:.1rem .45rem;white-space:nowrap}
+.socwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem}
+.socinfo{margin:0;font-size:1.15rem;line-height:1.5;min-height:1.6em}
+.socinfo b{color:var(--accent)}
+svg .sx{transition:opacity .25s}
+svg .sx.off{opacity:.28}
+svg .sx.on rect{stroke:var(--accent);stroke-width:3}
+/* หน้าต่าง Terminal สองบาน */
+.terms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.terms .tl{margin:0 0 .3rem;font:700 .85rem var(--font-mono);color:var(--muted);letter-spacing:.04em}
+.terms .term{margin:0;min-height:0;font-size:.92rem;line-height:1.6;white-space:normal}
+.terms .src{margin:.35rem 0 0}
+@media (max-width:1000px){.terms{grid-template-columns:1fr}}
+#traceFig .tsn circle{transition:fill .25s}
+#traceFig .tsn.done circle{fill:var(--surface-2)}
+#traceFig .tsn.cur circle{fill:var(--accent);stroke:var(--accent)}
+#traceFig .tsn.cur text:first-of-type{fill:var(--on-accent)}
+#traceFig #tst4.cur circle{fill:var(--danger);stroke:var(--danger)}
+#mono .fig svg{max-height:calc(100vh - 20rem)}
+#soc .fig svg{max-height:calc(100vh - 28rem)}
+#study .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 23.5rem))}
+#cost .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 18.5rem))}
+#image .fig svg{max-height:min(calc(100vh - 300px),calc(100vh - 24rem))}
+/* ครั้งที่ 3 สไลด์ 1 · รูปจากเอกสารประกอบการเรียน (.nf) ใช้สีตามธีมของสไลด์ */
+.nf svg{font-family:var(--font-body);font-size:15px;fill:var(--text);max-height:calc(100vh - 19rem)}
+.nf .t-b{font-family:var(--font-display);font-weight:600;font-size:16px;fill:var(--text)}
+.nf .t-c{font-family:var(--font-display);font-weight:600;font-size:14.5px;fill:var(--text)}
+.nf .t-h{font-family:var(--font-display);font-weight:700;font-size:19px;fill:var(--text)}
+.nf .t-s{font-size:13.5px;fill:var(--muted)}
+.nf .t-x{font-size:13px;fill:var(--muted)}
+.nf .t-m{font-family:var(--font-mono);font-size:12.5px;fill:var(--accent)}
+.nf .t-o{font-weight:700;font-size:13.5px;fill:var(--hot)}
+.nf .t-r{font-weight:700;font-size:13.5px;fill:var(--danger)}
+.nf .t-w{fill:var(--on-accent);font-weight:600}
+.nf .n{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.nf .nb{fill:color-mix(in srgb,var(--accent) 12%,var(--bg));stroke:var(--accent);stroke-width:1.8}
+.nf .nt{fill:color-mix(in srgb,var(--a3) 12%,var(--bg));stroke:var(--a3);stroke-width:1.8}
+.nf .nv{fill:color-mix(in srgb,var(--a2) 12%,var(--bg));stroke:var(--a2);stroke-width:1.8}
+.nf .no{fill:color-mix(in srgb,var(--hot) 12%,var(--bg));stroke:var(--hot);stroke-width:1.6}
+.nf .nk{fill:color-mix(in srgb,var(--ok) 12%,var(--bg));stroke:var(--ok);stroke-width:1.8}
+.nf .nn{fill:var(--text);stroke:none}
+.nf .zone{fill:var(--surface);stroke:var(--line);stroke-width:1.5;stroke-dasharray:7 6}
+.nf .e{stroke:var(--text);stroke-width:2;fill:none}
+.nf .em{stroke:var(--muted);stroke-width:1.8;fill:none}
+.nf .eb{stroke:var(--accent);stroke-width:2.2;fill:none}
+.nf .et{stroke:var(--a3);stroke-width:2.2;fill:none}
+.nf .eo{stroke:var(--hot);stroke-width:2.2;fill:none}
+.nf .er{stroke:var(--danger);stroke-width:2;fill:none}
+.nf .dash{stroke-dasharray:7 6}
+.nf .axis{stroke:var(--line);stroke-width:3}
+.nf .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 5}
+#nfm-n path{fill:var(--text)}#nfm-m path{fill:var(--muted)}#nfm-b path{fill:var(--accent)}#nfm-t path{fill:var(--a3)}#nfm-o path{fill:var(--hot)}#nfm-r path{fill:var(--danger)}
+/* ตารางจากเอกสาร */
+.slide .tb td.k{font-weight:600;white-space:nowrap}
+.tb.sm th,.tb.sm td{font-size:min(1.1rem,2.15vh);padding:.32em .55em;line-height:1.38}
+.tb.md th,.tb.md td{font-size:min(1.22rem,2.45vh);padding:.38em .6em;line-height:1.4}
+.tb tr[data-s]{transform:none}
+.tb tr.ph td{font-weight:600;color:var(--muted)}
+/* หน้าทั่วไปของชุดนี้ */
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+.split.ev{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cmdl{font:500 .98rem/1.6 var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.55rem .9rem;margin:.4rem 0 0;white-space:pre-wrap;color:var(--text)}
+.cmdl .c{color:var(--muted)}
+.mini{font-size:1.02rem;color:var(--muted);margin:.35rem 0 0}
+.tagv{display:inline-block;padding:0 .5rem;border-radius:999px;font:600 .82rem/1.7 var(--font-display);border:1px solid var(--line);color:var(--muted);margin-left:.4rem}
+.tagv.now{border-color:var(--hot);color:var(--hot)}
+.rows .row.now .n{color:var(--hot)}
+.rows .row.now b{color:var(--hot)}
+.row span.tagv{display:inline-block;margin:0 0 0 .45rem;font:600 .8rem/1.7 var(--font-display);color:var(--muted);vertical-align:middle}
+.row span.tagv.now{color:var(--hot)}
+#where .row{padding:.4rem 0}#where .row b{font-size:1.25rem}#where .row span{font-size:1.05rem}
+#sum .sum p span{font-size:1.4rem;line-height:1.5}#sum .sum p{padding:.65rem 0}
+#after .col .li,#prelab .row span{font-size:1.15rem}#after .col h3{font-size:1.5rem}
+#prelab .row b{font-size:1.4rem}
+.cols .col .li{font-size:1.15rem}
+#net .nf svg{max-height:calc(100vh - 24rem)}
+@media (max-height:680px){.tb.md th,.tb.md td{font-size:1.04rem;padding:.32rem .6rem}.tb.sm th,.tb.sm td{font-size:.98rem;padding:.28rem .5rem;line-height:1.32}#asr .defn,#lab5 .defn{font-size:1.05rem}}
+code,pre,.cmdl,.nf .t-m{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+#structs .tb td.k,#structs .tb th{white-space:normal}
+@media (max-width:1100px){#obsq .tb.md th,#obsq .tb.md td{padding-top:.22em;padding-bottom:.22em;line-height:1.32}}
+/* ครั้งที่ 5 สไลด์ 3 · คลาสของรูปในเอกสาร ครั้งที่ 4 ที่ชุดก่อนยังไม่มี */
+.nf .ndash{fill:var(--bg);stroke:color-mix(in srgb,var(--muted) 60%,var(--bg));stroke-width:1.4;stroke-dasharray:4 4}
+.nf .nr{fill:color-mix(in srgb,var(--danger) 10%,var(--bg));stroke:var(--danger);stroke-width:1.6}
+.nf .ngold{fill:color-mix(in srgb,var(--hot) 8%,var(--bg));stroke:var(--hot);stroke-width:1.6}
+.nf .eg{stroke:var(--ok);stroke-width:2.2;fill:none}
+.nf .t-g{font-weight:700;font-size:13.5px;fill:var(--ok)}
+.nf .t-ws{fill:var(--on-accent);font-size:13px;opacity:.85}
+#nfm-g path{fill:var(--ok)}
+#mm .nf svg{max-height:calc(100vh - 23rem)}
+#lt .nf svg{max-height:calc(100vh - 21rem)}
+#where .take{margin-top:.4rem}#where .rows .row{padding-block:.18em}
+#today .rows .row{padding-block:.3rem}#today .src{margin-top:.3rem}
+#cstage .rows .row{padding-block:.32rem}#cstage .defn{padding-block:.5rem;margin-top:.4rem}
+
+/* ===== แถบหัวข้อและความคืบหน้า ===== */
+.hbar{display:flex;align-items:center;border-bottom:2px solid var(--line);margin:0 0 .1rem;min-width:0;flex:0 0 100%;padding-bottom:.2rem}
+.hbar .hm{flex:none;font:700 1.5rem/1.35 var(--font-display);color:var(--text);padding-right:1.5rem;margin-right:1.5rem;border-right:2px solid color-mix(in srgb,var(--muted) 55%,transparent);white-space:nowrap}
+.hbar .hc{flex:1 1 0;min-width:0;font:700 1.35rem/1.5 var(--font-display);color:var(--pc,var(--accent));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.15rem}
+.hbar .hp{flex:none;display:flex;align-items:center;margin-left:1.2rem}
+.hbar .hp a{display:block;padding:.6rem .14rem;line-height:0}
+.hbar .hp i{display:block;width:1.5rem;height:.42rem;border-radius:2px;background:color-mix(in srgb,var(--muted) 30%,var(--bg))}
+.hbar .hp a:hover i{outline:2px solid var(--muted);outline-offset:1px}
+.hbar .hp a.done i{background:color-mix(in srgb,var(--pc,var(--accent)) 50%,var(--bg))}
+.hbar .hp a.on i{height:.8rem;background:linear-gradient(90deg,var(--pc,var(--accent)) var(--f,100%),color-mix(in srgb,var(--pc,var(--accent)) 30%,var(--bg)) 0)}
+.hbar .hp b{font:600 1rem var(--font-mono);color:var(--muted);margin-left:.6rem;min-width:2.6em;text-align:right}
+.hbar.t1 .hm{font-size:1.3rem;padding-right:1rem;margin-right:1rem}.hbar.t1 .hc{font-size:1.2rem}.hbar.t1 .hp{margin-left:.8rem}
+.hbar.t2 .hp i{width:.8rem}.hbar.t2 .hc{font-size:1.1rem}
+.hnote{font:500 .95rem/1.4 var(--font-body);color:var(--muted);margin:0}
+.slide header:has(.hbar){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1.6rem}
+.slide header:has(.hbar) .hnote{margin-left:auto}
+@media (max-width:700px){.hbar .hm{font-size:1.1rem;padding-right:.6rem;margin-right:.6rem}.hbar .hc{font-size:1rem;white-space:normal}.hbar .hp a{display:none}}
+.nf svg.big{max-height:calc(100vh - 17rem)}
+.nf .t-l{font-size:15px;fill:var(--text)}
+.nf .mono{font-family:var(--font-mono);font-size:14px;fill:var(--text)}
+.en{font:500 1.35rem/1.6 var(--font-display);margin:0;padding:.55rem 0;border-top:1px solid var(--line);display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:baseline}
+.en:last-of-type{border-bottom:1px solid var(--line)}
+.en i{font:600 1rem var(--font-body);font-style:normal;color:var(--muted)}
+.en b{color:var(--accent)}
+.tb td .y{color:var(--ok);font-weight:700}.tb td .x{color:var(--danger);font-weight:700}
+@media(max-width:700px){.en{grid-template-columns:1fr}}
+
+.nf .nzone{fill:var(--surface);stroke:color-mix(in srgb,var(--muted) 60%,var(--bg));stroke-width:1.5;stroke-dasharray:7 6}
+.slide .tb.md{font-size:1.38rem}.slide .tb.md td,.slide .tb.md th{padding-block:.62rem}
+.slide .col .h.sm{font-size:2.1rem;margin-bottom:.35rem}.slide .col p{font-size:1.35rem;margin:.4rem 0}.slide .col p.k{font-size:.95rem}
+.slide .col p.li{font-size:1.2rem}
+.slide .defn{font-size:1.3rem}.slide .take{font-size:1.45rem}
+.slide .cmdl{font-size:1.1rem}
+.slide .cols{margin-top:.6rem}
+
+/* ===== โครงไฟล์และโค้ดระบายสีตามชั้น ===== */
+.tree{font:500 1.12rem/1.62 var(--font-mono);border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;background:var(--bg);font-variant-ligatures:none}
+.tree .ln{display:flex;align-items:baseline;gap:.6rem;white-space:nowrap}
+.tree .nm{padding-left:calc(var(--i)*1.35em);font-weight:600}
+.tree .r .nm{color:var(--accent)}.tree .s .nm{color:var(--hot)}.tree .d .nm{color:var(--a3)}.tree .q .nm{color:var(--muted);font-weight:500}
+.tree em{font:500 .92rem var(--font-body);color:var(--muted);font-style:normal;margin-left:auto}
+.tree i{font:700 .82rem var(--font-body);font-style:normal;padding:0 .45em;border-radius:4px}
+.tree i.new{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.tree i.ed{color:var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg))}
+.cbx .ct{font:600 1rem var(--font-mono);color:var(--muted);margin:0 0 .2rem}
+.cb{font:500 1.02rem/1.55 var(--font-mono);margin:0;border:1px solid var(--line);border-radius:8px;padding:.45rem 0;overflow:hidden;background:var(--bg);color:var(--text);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.cb .cl{display:block;padding:0 .8rem;white-space:pre}
+.cb .r{background:color-mix(in srgb,var(--accent) 13%,var(--bg))}.cb .s{background:color-mix(in srgb,var(--hot) 16%,var(--bg))}.cb .d{background:color-mix(in srgb,var(--a3) 17%,var(--bg))}
+.cb .p{color:var(--muted)}.cb .x{color:var(--danger);text-decoration:line-through;background:color-mix(in srgb,var(--danger) 8%,var(--bg))}.cb .a{background:color-mix(in srgb,var(--ok) 16%,var(--bg));font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font:600 1.15rem var(--font-body);margin:.3rem 0}
+.lg span::before{content:"";display:inline-block;width:1.1em;height:1.1em;border-radius:3px;margin-right:.45em;vertical-align:-.18em;border:1px solid var(--line);background:var(--k)}
+.lg .r{--k:color-mix(in srgb,var(--accent) 30%,var(--bg))}.lg .s{--k:color-mix(in srgb,var(--hot) 34%,var(--bg))}.lg .d{--k:color-mix(in srgb,var(--a3) 36%,var(--bg))}
+.tree .w .nm{color:var(--a4,#6a5a9e)}
+.lr{display:grid;grid-template-columns:var(--w);gap:1.6rem;align-items:start;margin-top:.5rem}.lr>div{min-width:0}.lr .cbx+.q3,.lr .tb+.q3{margin-top:.5rem}
+.cap{font:700 1.3rem var(--font-display);margin:0 0 .35rem;color:var(--text)}
+.q3{margin:.3rem 0 0}.q3 div{padding:.42rem 0;border-top:1px solid var(--line)}.q3 div:first-child{border-top:0}
+.q3 dt{font:700 1.12rem var(--font-display);color:var(--accent)}.q3 dd{margin:0;font:500 1.25rem/1.45 var(--font-body)}.q3 code{font-size:.92em}
+.cr{color:var(--accent)}.cs{color:var(--hot)}.cd{color:var(--a3)}
+
+.mv{margin:.3rem 0 0;background:#fff;border:1px solid #d5dce5}.mvs{display:block;width:100%;height:auto;font-family:"IBM Plex Sans Thai","Sarabun",system-ui,sans-serif}.mk{display:none}
+.mvb{display:flex;border-top:1px solid #d5dce5}.mvb button{flex:1;min-height:42px;font:600 15px/1 inherit;font-family:inherit;border:0;border-right:1px solid #d5dce5;background:#fafbfd;color:#1f2d3d;cursor:pointer}.mvb button:last-child{border:0}.mvb button[aria-pressed=true]{background:#1f2d3d;color:#fff}.mvb button:focus-visible{outline:3px solid #2f62a8;outline-offset:-3px}
+@media print{.mvb{display:none}.mvs .cp{opacity:1!important}.mv{break-inside:avoid}}
+.slide .mv{width:100%;margin:.4rem auto 0;border:0;background:#fff;border-radius:6px;padding:.4rem .6rem}.slide .mvs{height:calc(100vh - 14.3rem);width:100%;margin:0 auto}.slide .mv+.take{margin-top:.6rem}.slide:has(.mv+.take) .mvs{height:calc(100vh - 20.4rem)}
+#cover .mv{padding:0}#cover .mvs{height:auto}
+#road .tb th:nth-child(1),#road .tb td:nth-child(1){width:8%}#road .tb th:nth-child(2),#road .tb td:nth-child(2){width:46%}#road .tb th:nth-child(3),#road .tb td:nth-child(3){width:46%}
+@media(max-width:900px){#lt .tb{table-layout:fixed}#lt td{overflow-wrap:anywhere}.lr{grid-template-columns:1fr}.slide .mvs{height:auto!important}}
+</style>
+<script>(function(){try{var r=document.documentElement,s=localStorage.getItem('engse207-skin');if(s)r.dataset.skin=s;else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)r.dataset.skin='tokyo';else r.dataset.skin='github';}catch(e){}})();</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></g></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></g></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g></symbol>
+    <marker id="aText" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--text)"/></marker>
+    <marker id="aAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+    <marker id="aOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ok)"/></marker>
+    <marker id="aBad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--danger)"/></marker>
+    <marker id="aMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+  </defs>
+</svg>
+
+<div class="app">
+<header class="topbar">
+  <div class="brand"><svg aria-hidden="true"><use href="#i-layers"/></svg>ENGSE207 <small>Software Architecture</small></div>
+  <div class="crumb" id="crumb"><b>ครั้งที่ 4</b></div>
+  <div class="tools">
+    <button class="btn" id="tocBtn" type="button" title="สารบัญ (O)"><svg aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">สารบัญ</span></button>
+    <div class="fontgroup" role="group" aria-label="ขนาดตัวอักษร">
+      <button class="btn" id="fontDown" type="button" aria-label="ลดขนาดตัวอักษร" title="ลดขนาดตัวอักษร (−)">A−</button>
+      <button class="btn reset" id="fontReset" type="button" aria-label="คืนขนาดตัวอักษรปกติ" title="คืนขนาดปกติ (0)">100%</button>
+      <button class="btn" id="fontUp" type="button" aria-label="เพิ่มขนาดตัวอักษร" title="เพิ่มขนาดตัวอักษร (+)">A+</button>
+    </div>
+    <button class="btn" id="themeBtn" type="button" title="สลับ theme สว่าง/มืด (T)"><svg aria-hidden="true"><use href="#i-palette"/></svg><span class="lbl" id="themeName">Theme</span></button>
+    <button class="btn" id="fsBtn" type="button" aria-label="เต็มจอ" title="เต็มจอ (F)" style="width:32px;padding:0;justify-content:center"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="nfm-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker><marker id="nfm-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+<!-- ===================================================== ปก -->
+<section class="slide" id="cover" data-section="เริ่มต้น" data-title="จาก v2 เป็น v3 ทีละขั้น">
+ <div class="slide-inner">
+  <div class="cover-grid">
+   <div>
+    <p class="eyebrow">ENGSE207 · ครั้งที่ 5 · สไลด์ 3</p>
+    <h1 style="font-size:calc(1.7rem + 1.4vw)">จาก v2 เป็น v3<br>ทีละขั้น</h1>
+    <p class="display-en">Same layers, more tiers</p>
+    <p class="tagline">ย้าย<b>หน้าเว็บ</b>ออกไปรันเอง แล้วดูว่าต้องแก้อะไรตามมา</p>
+    <div class="chips"><span class="chip">ใช้คู่กับใบงาน T05 ส่วน B</span></div>
+   </div>
+   <figure class="mv" data-loop data-d="11" data-t="[0,3,6.5]"><svg class="mvs" viewBox="0 0 900 482" role="img" aria-label="หน้าเว็บย้ายออกจาก app มาเป็น tier ชื่อ web"><defs><marker id="mv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3091;0.3364;1.0000"/><g><polygon points="26.08,239.8 130,299.8 130,295 26.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="233.92,239.8 130,299.8 130,295 233.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,175 233.92,235 130,295 26.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">web</text><text x="130" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">tier ใหม่</text></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.6000;0.6273;1.0000"/><path d="M241.92 235 H338.08" stroke="#8c9aab" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mv1)" fill="none"/><text x="290" y="259" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เรียกผ่าน</text><text x="290" y="278" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เบราว์เซอร์</text></g><path d="M561.92 235 L658.08 235" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv1)" fill="none"/><g><polygon points="346.08,239.8 450,299.8 450,295 346.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="553.92,239.8 450,299.8 450,295 553.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,175 553.92,235 450,295 346.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle"></text><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">app</text><text x="450" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">หนึ่ง tier สี่หน้าที่</text></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.2909;0.3182;1.0000"/><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">api</text><text x="450" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">เหลือสามชั้นเดิม</text></g><g><polygon points="666.08,239.8 770,299.8 770,295 666.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="873.92,239.8 770,299.8 770,295 873.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,175 873.92,235 770,295 666.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="770" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">db</text><text x="770" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">tier เดิม</text><path d="M718 211 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="211" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 187 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="187" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 163 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="163" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><g><polygon points="366.86,224.5 450,272.5 450,259.9 366.86,211.9" fill="#d7e4de" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,224.5 450,272.5 450,259.9 533.14,211.9" fill="#c7d3ce" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,163.9 533.14,211.9 450,259.9 366.86,211.9" fill="#e2f0ea" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 218.2 H553.14" stroke="#357a60" stroke-width="1.3"/><text x="559.14" y="223.7" style="fill:#357a60;font-size:17px;font-weight:600" text-anchor="start">repositories</text><g><polygon points="366.86,193.3 450,241.3 450,228.7 366.86,180.7" fill="#ebdfd4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,193.3 450,241.3 450,228.7 533.14,180.7" fill="#d9cfc4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,132.7 533.14,180.7 450,228.7 366.86,180.7" fill="#f7ebdf" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 187 H553.14" stroke="#a9692c" stroke-width="1.3"/><text x="559.14" y="192.5" style="fill:#a9692c;font-size:17px;font-weight:600" text-anchor="start">services</text><g><polygon points="366.86,162.1 450,210.1 450,197.5 366.86,149.5" fill="#d9e0eb" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,162.1 450,210.1 450,197.5 533.14,149.5" fill="#c9d0d9" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,101.5 533.14,149.5 450,197.5 366.86,149.5" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 155.8 H553.14" stroke="#3d679f" stroke-width="1.3"/><text x="559.14" y="161.3" style="fill:#3d679f;font-size:17px;font-weight:600" text-anchor="start">routes</text><g transform="translate(-320 93.6)"><animateTransform attributeName="transform" type="translate" dur="11s" repeatCount="indefinite" values="0 0;0 0;0 -34;-320 -34;-320 93.6;-320 93.6" keyTimes="0.0000;0.2727;0.3455;0.4727;0.5727;1.0000" calcMode="spline" keySplines=".4 0 .3 1;.4 0 .3 1;.4 0 .3 1;.4 0 .3 1;.4 0 .3 1"/><g><polygon points="366.86,130.9 450,178.9 450,166.3 366.86,118.3" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,130.9 450,178.9 450,166.3 533.14,118.3" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,70.3 533.14,118.3 450,166.3 366.86,118.3" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 124.6 H553.14" stroke="#6a5a9e" stroke-width="1.3"/><text x="559.14" y="130.1" style="fill:#6a5a9e;font-size:17px;font-weight:600" text-anchor="start">หน้าเว็บ</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="24" y="392" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="392" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v2 หน้าเว็บอยู่ใน app รวมกับอีกสามชั้น</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;0.5909;0.6182;1.0000"/><text x="24" y="426" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="426" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">ย้ายหน้าเว็บออกมาเป็น web</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.5909;0.6182;1.0000"/><text x="24" y="460" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">3</text><text x="54" y="460" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v3 ได้สาม tier และสามชั้นใน api ไม่เปลี่ยน</text></g></svg></figure>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="ba" data-section="ภาพรวม" data-title="v2 เป็น v3">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ก่อนและหลัง</span><span class="hp"><a class="on" style="--f:50%" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>1/9</b></span></nav>
+   <h2 class="title">หน้าเว็บย้ายออก สามชั้นอยู่ที่เดิม</h2>
+   <p class="hnote">แผ่น = ชั้น · ฐาน = tier</p>
+  </header>
+  <figure class="mv" data-d="11" data-t="[0,3,6.5]"><svg class="mvs" viewBox="0 0 900 482" role="img" aria-label="หน้าเว็บย้ายออกจาก app มาเป็น tier ชื่อ web"><defs><marker id="mv2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3091;0.3364;1.0000"/><g><polygon points="26.08,239.8 130,299.8 130,295 26.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="233.92,239.8 130,299.8 130,295 233.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,175 233.92,235 130,295 26.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">web</text><text x="130" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">tier ใหม่</text></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.6000;0.6273;1.0000"/><path d="M241.92 235 H338.08" stroke="#8c9aab" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mv2)" fill="none"/><text x="290" y="259" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เรียกผ่าน</text><text x="290" y="278" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เบราว์เซอร์</text></g><path d="M561.92 235 L658.08 235" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv2)" fill="none"/><g><polygon points="346.08,239.8 450,299.8 450,295 346.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="553.92,239.8 450,299.8 450,295 553.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,175 553.92,235 450,295 346.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle"></text><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">app</text><text x="450" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">หนึ่ง tier สี่หน้าที่</text></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.2909;0.3182;1.0000"/><text x="450" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">api</text><text x="450" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">เหลือสามชั้นเดิม</text></g><g><polygon points="666.08,239.8 770,299.8 770,295 666.08,235" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="873.92,239.8 770,299.8 770,295 873.92,235" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,175 873.92,235 770,295 666.08,235" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="770" y="326" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">db</text><text x="770" y="349" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">tier เดิม</text><path d="M718 211 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="211" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 187 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="187" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 163 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="163" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><g><polygon points="366.86,224.5 450,272.5 450,259.9 366.86,211.9" fill="#d7e4de" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,224.5 450,272.5 450,259.9 533.14,211.9" fill="#c7d3ce" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,163.9 533.14,211.9 450,259.9 366.86,211.9" fill="#e2f0ea" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 218.2 H553.14" stroke="#357a60" stroke-width="1.3"/><text x="559.14" y="223.7" style="fill:#357a60;font-size:17px;font-weight:600" text-anchor="start">repositories</text><g><polygon points="366.86,193.3 450,241.3 450,228.7 366.86,180.7" fill="#ebdfd4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,193.3 450,241.3 450,228.7 533.14,180.7" fill="#d9cfc4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,132.7 533.14,180.7 450,228.7 366.86,180.7" fill="#f7ebdf" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 187 H553.14" stroke="#a9692c" stroke-width="1.3"/><text x="559.14" y="192.5" style="fill:#a9692c;font-size:17px;font-weight:600" text-anchor="start">services</text><g><polygon points="366.86,162.1 450,210.1 450,197.5 366.86,149.5" fill="#d9e0eb" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,162.1 450,210.1 450,197.5 533.14,149.5" fill="#c9d0d9" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,101.5 533.14,149.5 450,197.5 366.86,149.5" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 155.8 H553.14" stroke="#3d679f" stroke-width="1.3"/><text x="559.14" y="161.3" style="fill:#3d679f;font-size:17px;font-weight:600" text-anchor="start">routes</text><g transform="translate(-320 93.6)"><animateTransform attributeName="transform" type="translate" dur="11s" repeatCount="indefinite" values="0 0;0 0;0 -34;-320 -34;-320 93.6;-320 93.6" keyTimes="0.0000;0.2727;0.3455;0.4727;0.5727;1.0000" calcMode="spline" keySplines=".4 0 .3 1;.4 0 .3 1;.4 0 .3 1;.4 0 .3 1;.4 0 .3 1"/><g><polygon points="366.86,130.9 450,178.9 450,166.3 366.86,118.3" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,130.9 450,178.9 450,166.3 533.14,118.3" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,70.3 533.14,118.3 450,166.3 366.86,118.3" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 124.6 H553.14" stroke="#6a5a9e" stroke-width="1.3"/><text x="559.14" y="130.1" style="fill:#6a5a9e;font-size:17px;font-weight:600" text-anchor="start">หน้าเว็บ</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="24" y="392" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="392" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v2 หน้าเว็บอยู่ใน app รวมกับอีกสามชั้น</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;0.5909;0.6182;1.0000"/><text x="24" y="426" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="426" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">ย้ายหน้าเว็บออกมาเป็น web</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.5909;0.6182;1.0000"/><text x="24" y="460" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">3</text><text x="54" y="460" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v3 ได้สาม tier และสามชั้นใน api ไม่เปลี่ยน</text></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="lt" data-section="ภาพรวม" data-title="layer กับ tier">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ก่อนและหลัง</span><span class="hp"><a class="on" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>1/9</b></span></nav>
+   <h2 class="title">ครั้งก่อนแก้โค้ด ครั้งนี้แก้วิธีรัน</h2>
+  </header>
+  <table class="tb md">
+   <tr><th></th><th>ครั้งที่ 4 · v1 เป็น v2</th><th>ครั้งนี้ · v2 เป็น v3</th></tr>
+   <tr><td class="k">แยกอะไร</td><td><b>layer</b> ในโปรแกรมเดียว</td><td><b>tier</b> คนละโปรแกรม</td></tr>
+   <tr data-s="1"><td class="k">โค้ดสามชั้น</td><td>ย้ายทีละ route</td><td>ไม่ต้องแก้</td></tr>
+   <tr data-s="2"><td class="k">docker-compose.yml</td><td>ไม่ต้องแก้</td><td>แก้เกือบทุกขั้น</td></tr>
+   <tr data-s="3"><td class="k">รันกี่ชิ้น</td><td>app · db เท่าเดิม</td><td>web · api · db</td></tr>
+  </table>
+ </div>
+</section>
+
+<section class="slide" id="road" data-section="ภาพรวม" data-title="ห้าขั้น">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ห้าขั้น</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="on" style="--f:50%" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>2/9</b></span></nav>
+   <h2 class="title">สี่ขั้นแยก tier และหนึ่งขั้นพิสูจน์</h2>
+  </header>
+  <table class="tb md">
+   <tr><th>ขั้น</th><th>ทำอะไร</th><th>แก้ไฟล์ใด</th></tr>
+   <tr data-s="1"><td class="k">1</td><td><b>เปลี่ยนชื่อ app เป็น api</b></td><td>ชื่อโฟลเดอร์ · docker-compose.yml</td></tr>
+   <tr data-s="1"><td class="k">2</td><td><b>ย้ายหน้าเว็บไปเป็น web</b></td><td>docker-compose.yml · api/server.js</td></tr>
+   <tr data-s="1"><td class="k">3</td><td><b>บอกหน้าเว็บว่า api อยู่ที่ใด</b></td><td>web/app.js</td></tr>
+   <tr data-s="1"><td class="k">4</td><td><b>ให้ api อนุญาตหน้าเว็บ</b></td><td>api/server.js · docker-compose.yml</td></tr>
+   <tr data-s="2"><td class="k">5</td><td><b>เปลี่ยนหน้าเว็บเป็น React</b></td><td>web/ · docker-compose.yml</td></tr>
+  </table>
+  <p class="take" data-s="3"><small>ไม่มีในตาราง</small><b>src/</b> และ <b>db/</b> เพราะไม่ต้องแก้เลย</p>
+ </div>
+</section>
+
+<section class="slide" id="two" data-section="ภาพรวม" data-title="ดูสองอย่างทุกขั้น">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ห้าขั้น</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="on" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>2/9</b></span></nav>
+   <h2 class="title">ทุกขั้น ดูสองอย่าง</h2>
+  </header>
+  <div class="cols" style="--n:2">
+   <div class="col"><span class="h sm">ชุดตรวจ</span><p>ถาม <b>api</b> โดยตรง</p><p>ขั้น 1–3 ต้องได้ <b>19/20</b></p><p>ขั้น 4–5 ต้องได้ <b>20/20</b></p></div>
+   <div class="col" data-s="1"><span class="h sm">หน้าเว็บในเบราว์เซอร์</span><p>สิ่งที่<b>ผู้ใช้</b>เห็นจริง</p><p>ทายก่อนเปิด แล้วจดผล</p></div>
+  </div>
+  <p class="take" data-s="2"><small>จังหวะทุกขั้น</small>แก้ · รัน · ตรวจ · เปิดหน้าเว็บ · <b>commit</b> แล้ว push ครั้งแรกหลังขั้น 4</p>
+ </div>
+</section>
+
+<section class="slide" id="st1" data-section="ขั้น 1" data-title="ขั้น 1 เปลี่ยนชื่อ">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 1 เปลี่ยนชื่อ</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="on" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>3/9</b></span></nav>
+   <h2 class="title">ชื่อควรบอกหน้าที่</h2>
+  </header>
+  <figure class="mv" data-d="7" data-t="[0,3]"><svg class="mvs" viewBox="0 0 900 404" role="img" aria-label="เปลี่ยนชื่อโฟลเดอร์และ service จาก app เป็น api โดยของข้างในเหมือนเดิม"><defs><marker id="mv3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g><polygon points="196.08,204.8 300,264.8 300,260 196.08,200" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="403.92,204.8 300,264.8 300,260 403.92,200" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="300,140 403.92,200 300,260 196.08,200" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="300" y="291" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle"></text><g><polygon points="516.08,204.8 620,264.8 620,260 516.08,200" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="723.92,204.8 620,264.8 620,260 723.92,200" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="620,140 723.92,200 620,260 516.08,200" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="620" y="291" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">db</text><text x="620" y="314" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">ไม่เปลี่ยน</text><path d="M568 176 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="620" cy="176" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M568 152 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="620" cy="152" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M568 128 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="620" cy="128" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M411.92 200 L508.08 200" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv3)" fill="none"/><g opacity="0"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0.0000;0.4286;0.4714;1.0000"/><text x="300" y="291" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">app</text><text x="300" y="314" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">ชื่อเดิม</text></g><g opacity="1"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.4429;0.4857;1.0000"/><text x="300" y="291" style="fill:#2f62a8;font-size:21px;font-weight:700" text-anchor="middle">api</text><text x="300" y="314" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">ชื่อใหม่ ของข้างในเหมือนเดิม</text></g><g><polygon points="216.86,189.5 300,237.5 300,224.9 216.86,176.9" fill="#d7e4de" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="383.14,189.5 300,237.5 300,224.9 383.14,176.9" fill="#c7d3ce" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="300,128.9 383.14,176.9 300,224.9 216.86,176.9" fill="#e2f0ea" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M383.14 183.2 H403.14" stroke="#357a60" stroke-width="1.3"/><text x="409.14" y="188.7" style="fill:#357a60;font-size:17px;font-weight:600" text-anchor="start">repositories</text><g><polygon points="216.86,158.3 300,206.3 300,193.7 216.86,145.7" fill="#ebdfd4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="383.14,158.3 300,206.3 300,193.7 383.14,145.7" fill="#d9cfc4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="300,97.7 383.14,145.7 300,193.7 216.86,145.7" fill="#f7ebdf" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M383.14 152 H403.14" stroke="#a9692c" stroke-width="1.3"/><text x="409.14" y="157.5" style="fill:#a9692c;font-size:17px;font-weight:600" text-anchor="start">services</text><g><polygon points="216.86,127.1 300,175.1 300,162.5 216.86,114.5" fill="#d9e0eb" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="383.14,127.1 300,175.1 300,162.5 383.14,114.5" fill="#c9d0d9" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="300,66.5 383.14,114.5 300,162.5 216.86,114.5" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M383.14 120.8 H403.14" stroke="#3d679f" stroke-width="1.3"/><text x="409.14" y="126.3" style="fill:#3d679f;font-size:17px;font-weight:600" text-anchor="start">routes</text><g><polygon points="216.86,95.9 300,143.9 300,131.3 216.86,83.3" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="383.14,95.9 300,143.9 300,131.3 383.14,83.3" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="300,35.3 383.14,83.3 300,131.3 216.86,83.3" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M383.14 89.6 H403.14" stroke="#6a5a9e" stroke-width="1.3"/><text x="409.14" y="95.1" style="fill:#6a5a9e;font-size:17px;font-weight:600" text-anchor="start">หน้าเว็บ</text><g class="cp" opacity="1"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.4286;0.4714;1.0000"/><text x="24" y="350" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="350" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v2 ชื่อ app เพราะรวมหน้าเว็บกับ API</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.4286;0.4714;1.0000"/><text x="24" y="384" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="384" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">เปลี่ยนชื่อเป็น api ก่อนแยก หน้าเว็บยังอยู่ข้างใน</text></g></svg><i class="mk" data-s="1"></i></figure>
+  <p class="take" data-s="1"><small>คำสั่ง</small><code>mv app api</code> แล้วเปลี่ยนชื่อ service ใน docker-compose.yml</p>
+ </div>
+</section>
+
+<section class="slide" id="st2" data-section="ขั้น 2" data-title="ขั้น 2 ย้ายหน้าเว็บ">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 2 ย้ายหน้าเว็บ</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="on" style="--f:50%" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>4/9</b></span></nav>
+   <h2 class="title">nginx ส่งไฟล์หน้าเว็บแทน Express</h2>
+  </header>
+  <div class="lr" style="--w:minmax(0,1fr) minmax(0,1.25fr)"><div><div class="tree " role="img" aria-label="โครงไฟล์ใน v3-ntier หลังขั้นที่ 2"><span class="ln "><span class="nm" style="--i:0">docker-compose.yml</span><i class="ed">แก้</i><em>web · api · db</em></span><span class="ln w"><span class="nm" style="--i:0">web/</span><i class="new">ใหม่</i><em>ย้ายมาจาก api/public</em></span><span class="ln r"><span class="nm" style="--i:0">api/</span></span><span class="ln r"><span class="nm" style="--i:1">server.js</span><i class="ed">แก้</i><em>เลิกส่งหน้าเว็บ</em></span><span class="ln r"><span class="nm" style="--i:1">src/</span></span><span class="ln d"><span class="nm" style="--i:0">db/</span></span></div><dl class="q3"><div><dt>ย้ายโฟลเดอร์</dt><dd><code>mv api/public web</code></dd></div><div data-s="3"><dt>ทายก่อน</dt><dd>หน้าเว็บขึ้นไหม<br>เห็นรายการงานไหม</dd></div></dl></div><div><div data-s="1"><div class="cbx "><p class="ct">docker-compose.yml · service ใหม่</p><pre class="cb"><span class="cl a">  web:</span><span class="cl a">    image: nginx:alpine</span><span class="cl a">    ports:</span><span class="cl a">      - "5173:80"</span><span class="cl a">    volumes:</span><span class="cl a">      - ./web:/usr/share/nginx/html:ro</span></pre></div></div><div data-s="2"><div class="cbx "><p class="ct">api/server.js · เลิกส่งหน้าเว็บ</p><pre class="cb"><span class="cl x">const path = require("path");</span><span class="cl x">app.use(express.static(path.join(__dirname, "public")));</span></pre></div></div></div></div>
+ </div>
+</section>
+
+<section class="slide" id="st2b" data-section="ขั้น 2" data-title="ขั้น 2 ทำไมได้ 404">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 2 ย้ายหน้าเว็บ</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="on" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>4/9</b></span></nav>
+   <h2 class="title">หน้าเว็บขึ้น แต่ไม่มีข้อมูล</h2>
+  </header>
+  <figure class="mv" data-d="12" data-t="[0,3.6,7]"><svg class="mvs" viewBox="0 0 900 414" role="img" aria-label="หลังย้ายหน้าเว็บ เบราว์เซอร์ยังขอข้อมูลที่ web จึงได้ 404"><defs><marker id="mv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g><polygon points="26.08,174.8 130,234.8 130,230 26.08,170" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="233.92,174.8 130,234.8 130,230 233.92,170" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,110 233.92,170 130,230 26.08,170" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="261" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">เบราว์เซอร์</text><text x="130" y="284" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">เปิด localhost:5173</text><g><polygon points="46.86,159.5 130,207.5 130,194.9 46.86,146.9" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="213.14,159.5 130,207.5 130,194.9 213.14,146.9" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,98.9 213.14,146.9 130,194.9 46.86,146.9" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><polygon points="83.24,125.9 166.37,173.9 166.37,92 83.24,44" fill="#fff" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="83.24,56 166.37,104 166.37,92 83.24,44" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="89.73,68.75 107.92,79.25 107.92,88.85 89.73,78.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="89.73,83.75 107.92,94.25 107.92,103.85 89.73,93.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="89.73,98.75 107.92,109.25 107.92,118.85 89.73,108.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="115.71,83.75 133.9,94.25 133.9,103.85 115.71,93.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="115.71,98.75 133.9,109.25 133.9,118.85 115.71,108.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="115.71,113.75 133.9,124.25 133.9,133.85 115.71,123.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="141.69,98.75 159.88,109.25 159.88,118.85 141.69,108.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="141.69,113.75 159.88,124.25 159.88,133.85 141.69,123.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="141.69,128.75 159.88,139.25 159.88,148.85 141.69,138.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><g opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.7167;0.7417;1.0000"/><g transform="matrix(0.866 0.5 0 1 124.8 114.5)"><rect x="-19.6" y="-17" width="39.2" height="30" fill="#fff" stroke="#b8392c" stroke-width="1.8"/><text x="0" y="4" style="fill:#b8392c;font-size:15px;font-weight:700" text-anchor="middle">404</text></g></g><g><polygon points="346.08,174.8 450,234.8 450,230 346.08,170" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="553.92,174.8 450,234.8 450,230 553.92,170" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,110 553.92,170 450,230 346.08,170" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="261" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">web</text><text x="450" y="284" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">มีแต่ไฟล์หน้าเว็บ</text><g><polygon points="366.86,159.5 450,207.5 450,194.9 366.86,146.9" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,159.5 450,207.5 450,194.9 533.14,146.9" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,98.9 533.14,146.9 450,194.9 366.86,146.9" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="666.08,174.8 770,234.8 770,230 666.08,170" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="873.92,174.8 770,234.8 770,230 873.92,170" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,110 873.92,170 770,230 666.08,170" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="770" y="261" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">api</text><text x="770" y="284" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">มีข้อมูล แต่ไม่มีใครถาม</text><g><polygon points="686.86,159.5 770,207.5 770,194.9 686.86,146.9" fill="#d7e4de" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="853.14,159.5 770,207.5 770,194.9 853.14,146.9" fill="#c7d3ce" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,98.9 853.14,146.9 770,194.9 686.86,146.9" fill="#e2f0ea" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="686.86,128.3 770,176.3 770,163.7 686.86,115.7" fill="#ebdfd4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="853.14,128.3 770,176.3 770,163.7 853.14,115.7" fill="#d9cfc4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,67.7 853.14,115.7 770,163.7 686.86,115.7" fill="#f7ebdf" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="686.86,97.1 770,145.1 770,132.5 686.86,84.5" fill="#d9e0eb" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="853.14,97.1 770,145.1 770,132.5 853.14,84.5" fill="#c9d0d9" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,36.5 853.14,84.5 770,132.5 686.86,84.5" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M241.92 161 L338.08 161" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv4)" fill="none"/><path d="M338.08 179 L241.92 179" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv4)" fill="none"/><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0167;0.0417;0.3000;0.3250;1.0000"/><text x="290" y="146" style="fill:#2f62a8;font-size:16px;font-weight:600" text-anchor="middle">ขอหน้าเว็บ</text></g><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1583;0.1833;0.3000;0.3250;1.0000"/><text x="290" y="204" style="fill:#6a5a9e;font-size:16px;font-weight:600" text-anchor="middle">index.html</text></g><g opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3083;0.3333;1.0000"/><text x="290" y="146" style="fill:#2f62a8;font-size:16px;font-weight:600" text-anchor="middle">/api/tasks</text></g><g opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.5833;0.6083;1.0000"/><text x="290" y="204" style="fill:#b8392c;font-size:16px;font-weight:700" text-anchor="middle">404 ไม่มี</text></g><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0250;0.0500;0.1333;0.1583;1.0000"/><g><animateMotion dur="12s" repeatCount="indefinite" path="M241.92000000000002 161 H338.08" keyPoints="0;0;1;1" keyTimes="0;0.0250;0.1333;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="8" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1583;0.1833;0.2667;0.2917;1.0000"/><g><animateMotion dur="12s" repeatCount="indefinite" path="M338.08 179 H241.92000000000002" keyPoints="0;0;1;1" keyTimes="0;0.1583;0.2667;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="8" fill="#6a5a9e" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3333;0.3583;0.5500;0.5750;1.0000"/><g><animateMotion dur="12s" repeatCount="indefinite" path="M241.92000000000002 161 H338.08" keyPoints="0;0;1;1" keyTimes="0;0.3333;0.4833;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="8" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5917;0.6167;0.9917;1.0000;1.0000"/><g><animateMotion dur="12s" repeatCount="indefinite" path="M338.08 179 H241.92000000000002" keyPoints="0;0;1;1" keyTimes="0;0.5917;0.7167;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="8" fill="#b8392c" stroke="#fff" stroke-width="2.4"/></g></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.3000;0.3250;1.0000"/><text x="24" y="326" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="326" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">เบราว์เซอร์ขอหน้าเว็บจาก web ได้ไฟล์ครบ</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0.28;0.28;1;1;0.28;0.28" keyTimes="0.0000;0.3000;0.3250;0.5833;0.6083;1.0000"/><text x="24" y="360" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="360" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">หน้าเว็บขอ /api/tasks จากที่เดิม คือ web</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="12s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.5833;0.6083;1.0000"/><text x="24" y="394" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">3</text><text x="54" y="394" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">web มีแต่ไฟล์ จึงตอบ 404 ส่วน api ไม่ได้รับคำขอ</text></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="st3" data-section="ขั้น 3" data-title="ขั้น 3 ชี้ไปที่ api">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 3 ชี้ไปที่ api</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="on" style="--f:50%" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>5/9</b></span></nav>
+   <h2 class="title">หน้าเว็บต้องรู้ว่า api อยู่ที่ใด</h2>
+  </header>
+<div class="cbx "><p class="ct">web/app.js</p><pre class="cb"><span class="cl a">const API_URL = "http://localhost:3003";</span><span class="cl a"> </span><span class="cl p">async function request(method, url, data) {</span><span class="cl x">  const res = await fetch(url, {</span><span class="cl a">  const res = await fetch(API_URL + url, {</span></pre></div>
+  <dl class="q3"><div data-s="1"><dt>ทำไมไม่ใช่ http://api:3000</dt><dd>โค้ดนี้ทำงานในเบราว์เซอร์ ซึ่งไม่รู้จักชื่อ service ของ Compose</dd></div><div data-s="2"><dt>ทายก่อน</dt><dd>คำขอไปถึง api แล้ว หน้าเว็บจะใช้ได้หรือยัง</dd></div></dl>
+ </div>
+</section>
+
+<section class="slide" id="st3b" data-section="ขั้น 3" data-title="ขั้น 3 ทำไมถูกหยุด">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 3 ชี้ไปที่ api</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="on" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>5/9</b></span></nav>
+   <h2 class="title">เบราว์เซอร์ถามก่อน แล้วไม่ส่งคำขอจริง</h2>
+  </header>
+  <figure class="mv" data-d="12.8" data-t="[0.0,2.6,5.2,7.800000000000001]"><svg class="mvs" viewBox="0 0 900 372" role="img" aria-label="ขั้นที่ 3 เบราว์เซอร์ถาม api ก่อน api ไม่ได้บอกว่าอนุญาต เบราว์เซอร์จึงไม่ส่งคำขอจริง"><defs><marker id="mv5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="27" y="14" width="156" height="60" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.6"/><text x="105" y="40" style="fill:#6a5a9e;font-size:19px;font-weight:700" text-anchor="middle">หน้าเว็บ</text><text x="105" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">localhost:5173</text><path d="M105 74 V362" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="312" y="14" width="156" height="60" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.6"/><text x="390" y="40" style="fill:#1f2d3d;font-size:19px;font-weight:700" text-anchor="middle">เบราว์เซอร์</text><text x="390" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">ตรวจ origin</text><path d="M390 74 V362" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="577" y="14" width="156" height="60" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.6"/><text x="655" y="40" style="fill:#3d679f;font-size:19px;font-weight:700" text-anchor="middle">api</text><text x="655" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">localhost:3003</text><path d="M655 74 V362" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="772" y="14" width="96" height="60" fill="#dff0f2" stroke="#2c7884" stroke-width="1.6"/><text x="820" y="51" style="fill:#2c7884;font-size:19px;font-weight:700" text-anchor="middle">db</text><path d="M820 74 V362" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="745" y="328" width="150" height="28" fill="#fff"/><text x="820" y="348" style="fill:#5b6b7d;font-size:16px;font-weight:600" text-anchor="middle">db ไม่ได้รับคำขอ</text><g opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.0156;0.0391;1.0000"/><path d="M105 118 H386" stroke="#1f2d3d" stroke-width="2.4" marker-end="url(#mv5)" fill="none"/><text x="247.5" y="107" style="fill:#1f2d3d;font-size:18px;font-weight:600" text-anchor="middle">fetch /api/tasks</text></g><g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0156;0.0391;0.1484;0.1719;1.0000"/><g><animateMotion dur="12.8s" repeatCount="indefinite" path="M105 118 H384" keyPoints="0;0;1;1" keyTimes="0;0.0156;0.1328;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#1f2d3d" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.2188;0.2422;1.0000"/><path d="M390 172 H651" stroke="#2f62a8" stroke-width="2.4" marker-end="url(#mv5)" fill="none"/><text x="522.5" y="161" style="fill:#2f62a8;font-size:18px;font-weight:600" text-anchor="middle">OPTIONS ขอเรียกได้ไหม</text></g><g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2188;0.2422;0.3516;0.3750;1.0000"/><g><animateMotion dur="12.8s" repeatCount="indefinite" path="M390 172 H649" keyPoints="0;0;1;1" keyTimes="0;0.2188;0.3359;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.4219;0.4453;1.0000"/><path d="M655 226 H394" stroke="#a9692c" stroke-width="2.4" marker-end="url(#mv5)" fill="none" stroke-dasharray="8 5"/><text x="522.5" y="215" style="fill:#a9692c;font-size:18px;font-weight:600" text-anchor="middle">200 ไม่ได้บอกว่าอนุญาต</text></g><g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4219;0.4453;0.5547;0.5781;1.0000"/><g><animateMotion dur="12.8s" repeatCount="indefinite" path="M655 226 H396" keyPoints="0;0;1;1" keyTimes="0;0.4219;0.5391;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#a9692c" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.5547;0.5781;1.0000"/><path d="M381 249 l18 18 M399 249 l-18 18" stroke="#b8392c" stroke-width="4"/><text x="414" y="264" style="fill:#b8392c;font-size:17px;font-weight:700" text-anchor="start">คำขอจริงไม่ถูกส่ง</text></g><g opacity="1"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.6250;0.6484;1.0000"/><path d="M390 314 H109" stroke="#b8392c" stroke-width="2.4" marker-end="url(#mv5)" fill="none" stroke-dasharray="8 5"/><text x="247.5" y="303" style="fill:#b8392c;font-size:18px;font-weight:600" text-anchor="middle">Failed to fetch</text></g><g opacity="0"><animate attributeName="opacity" dur="12.8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.6250;0.6484;0.7578;0.7812;1.0000"/><g><animateMotion dur="12.8s" repeatCount="indefinite" path="M390 314 H111" keyPoints="0;0;1;1" keyTimes="0;0.6250;0.7422;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#b8392c" stroke="#fff" stroke-width="2.4"/></g></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i><i class="mk" data-s="3"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="st4" data-section="ขั้น 4" data-title="ขั้น 4 เพิ่ม CORS">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 4 อนุญาตหน้าเว็บ</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="on" style="--f:50%" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>6/9</b></span></nav>
+   <h2 class="title">api ต้องบอกว่ายอมให้ใครเรียก</h2>
+  </header>
+<div class="cbx "><p class="ct">api/server.js · วางก่อน routes · โค้ดเต็มอยู่ในเอกสาร</p><pre class="cb"><span class="cl a">const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:5173";</span><span class="cl a">app.use((req, res, next) =&gt; {</span><span class="cl a">  if (req.headers.origin === CORS_ORIGIN) {</span><span class="cl a">    res.set("Access-Control-Allow-Origin", CORS_ORIGIN);</span><span class="cl a">    …</span><span class="cl a">  }</span><span class="cl a">  if (req.method === "OPTIONS") return res.status(204).end();</span><span class="cl a">  next();</span><span class="cl a">});</span></pre></div>
+  <dl class="q3"><div data-s="1"><dt>ทายก่อน</dt><dd>เปิดจาก <code>localhost:5173</code> ใช้ได้ไหม แล้วจาก <code>127.0.0.1:5173</code> ล่ะ</dd></div></dl>
+ </div>
+</section>
+
+<section class="slide" id="st4b" data-section="ขั้น 4" data-title="ขั้น 4 คำขอครบรอบ">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 4 อนุญาตหน้าเว็บ</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="on" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>6/9</b></span></nav>
+   <h2 class="title">ได้รับอนุญาตแล้ว คำขอจริงจึงไปถึง</h2>
+  </header>
+  <figure class="mv" data-d="20.599999999999998" data-t="[0.0,2.6,7.800000000000001,13.0]"><svg class="mvs" viewBox="0 0 900 500" role="img" aria-label="ขั้นที่ 4 api บอกว่าอนุญาต เบราว์เซอร์จึงส่งคำขอจริงและส่งข้อมูลให้หน้าเว็บ"><defs><marker id="mv6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><rect x="27" y="14" width="156" height="60" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.6"/><text x="105" y="40" style="fill:#6a5a9e;font-size:19px;font-weight:700" text-anchor="middle">หน้าเว็บ</text><text x="105" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">localhost:5173</text><path d="M105 74 V490" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="312" y="14" width="156" height="60" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.6"/><text x="390" y="40" style="fill:#1f2d3d;font-size:19px;font-weight:700" text-anchor="middle">เบราว์เซอร์</text><text x="390" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">ตรวจ origin</text><path d="M390 74 V490" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="577" y="14" width="156" height="60" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.6"/><text x="655" y="40" style="fill:#3d679f;font-size:19px;font-weight:700" text-anchor="middle">api</text><text x="655" y="62" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">localhost:3003</text><path d="M655 74 V490" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><rect x="772" y="14" width="96" height="60" fill="#dff0f2" stroke="#2c7884" stroke-width="1.6"/><text x="820" y="51" style="fill:#2c7884;font-size:19px;font-weight:700" text-anchor="middle">db</text><path d="M820 74 V490" stroke="#8c9aab" stroke-width="1.4" stroke-dasharray="5 5"/><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.0097;0.0243;1.0000"/><path d="M105 118 H386" stroke="#1f2d3d" stroke-width="2.4" marker-end="url(#mv6)" fill="none"/><text x="247.5" y="107" style="fill:#1f2d3d;font-size:18px;font-weight:600" text-anchor="middle">fetch /api/tasks</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0097;0.0243;0.0922;0.1068;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M105 118 H384" keyPoints="0;0;1;1" keyTimes="0;0.0097;0.0825;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#1f2d3d" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.1359;0.1505;1.0000"/><path d="M390 172 H651" stroke="#2f62a8" stroke-width="2.4" marker-end="url(#mv6)" fill="none"/><text x="522.5" y="161" style="fill:#2f62a8;font-size:18px;font-weight:600" text-anchor="middle">OPTIONS ขอเรียกได้ไหม</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1359;0.1505;0.2184;0.2330;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M390 172 H649" keyPoints="0;0;1;1" keyTimes="0;0.1359;0.2087;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.2621;0.2767;1.0000"/><path d="M655 226 H394" stroke="#2f7a4f" stroke-width="2.4" marker-end="url(#mv6)" fill="none" stroke-dasharray="8 5"/><text x="522.5" y="215" style="fill:#2f7a4f;font-size:18px;font-weight:600" text-anchor="middle">204 อนุญาต localhost:5173</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2621;0.2767;0.3447;0.3592;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M655 226 H396" keyPoints="0;0;1;1" keyTimes="0;0.2621;0.3350;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f7a4f" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3883;0.4029;1.0000"/><path d="M390 280 H651" stroke="#2f62a8" stroke-width="2.4" marker-end="url(#mv6)" fill="none"/><text x="522.5" y="269" style="fill:#2f62a8;font-size:18px;font-weight:600" text-anchor="middle">GET /api/tasks</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3883;0.4029;0.4709;0.4854;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M390 280 H649" keyPoints="0;0;1;1" keyTimes="0;0.3883;0.4612;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.5146;0.5291;1.0000"/><path d="M655 334 H816" stroke="#2c7884" stroke-width="2.4" marker-end="url(#mv6)" fill="none"/><text x="737.5" y="323" style="fill:#2c7884;font-size:18px;font-weight:600" text-anchor="middle">SELECT</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5146;0.5291;0.5971;0.6117;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M655 334 H814" keyPoints="0;0;1;1" keyTimes="0;0.5146;0.5874;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2c7884" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.6408;0.6553;1.0000"/><path d="M655 388 H394" stroke="#2f7a4f" stroke-width="2.4" marker-end="url(#mv6)" fill="none" stroke-dasharray="8 5"/><text x="522.5" y="377" style="fill:#2f7a4f;font-size:18px;font-weight:600" text-anchor="middle">200 รายการงาน และอนุญาต</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.6408;0.6553;0.7233;0.7379;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M655 388 H396" keyPoints="0;0;1;1" keyTimes="0;0.6408;0.7136;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f7a4f" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="1"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.7670;0.7816;1.0000"/><path d="M390 442 H109" stroke="#2f7a4f" stroke-width="2.4" marker-end="url(#mv6)" fill="none" stroke-dasharray="8 5"/><text x="247.5" y="431" style="fill:#2f7a4f;font-size:18px;font-weight:600" text-anchor="middle">ส่งข้อมูลให้หน้าเว็บ</text></g><g opacity="0"><animate attributeName="opacity" dur="20.599999999999998s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7670;0.7816;0.8495;0.8641;1.0000"/><g><animateMotion dur="20.599999999999998s" repeatCount="indefinite" path="M390 442 H111" keyPoints="0;0;1;1" keyTimes="0;0.7670;0.8398;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#2f7a4f" stroke="#fff" stroke-width="2.4"/></g></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i><i class="mk" data-s="3"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="st5" data-section="ขั้น 5" data-title="ขั้น 5 เปลี่ยนเป็น React">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 5 เปลี่ยนเป็น React</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="done" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a class="on" style="--f:50%" href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>7/9</b></span></nav>
+   <h2 class="title">เปลี่ยนหน้าเว็บทั้งชุด โดยไม่แตะ api</h2>
+  </header>
+  <figure class="mv" data-d="11" data-t="[0,3,6.6]"><svg class="mvs" viewBox="0 0 900 450" role="img" aria-label="เปลี่ยน web เป็น React โดย api และ db ไม่ต้องแก้"><defs><marker id="mv7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g><polygon points="26.08,209.8 130,269.8 130,265 26.08,205" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="233.92,209.8 130,269.8 130,265 233.92,205" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,145 233.92,205 130,265 26.08,205" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="296" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">web</text><g><polygon points="346.08,209.8 450,269.8 450,265 346.08,205" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="553.92,209.8 450,269.8 450,265 553.92,205" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,145 553.92,205 450,265 346.08,205" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="296" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">api</text><text x="450" y="319" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">api/src แก้ 0 บรรทัด</text><g><polygon points="666.08,209.8 770,269.8 770,265 666.08,205" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="873.92,209.8 770,269.8 770,265 873.92,205" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,145 873.92,205 770,265 666.08,205" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="770" y="296" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">db</text><text x="770" y="319" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">ไม่เปลี่ยน</text><path d="M718 181 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="181" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 157 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="157" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><path d="M718 133 v20 a52 28 0 0 0 104 0 v-20" fill="#cfdfe1" stroke="#2c7884" stroke-width="1.3"/><ellipse cx="770" cy="133" rx="52" ry="28" fill="#dff0f2" stroke="#2c7884" stroke-width="1.3"/><g><polygon points="366.86,194.5 450,242.5 450,229.9 366.86,181.9" fill="#d7e4de" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,194.5 450,242.5 450,229.9 533.14,181.9" fill="#c7d3ce" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,133.9 533.14,181.9 450,229.9 366.86,181.9" fill="#e2f0ea" stroke="#357a60" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 188.2 H553.14" stroke="#357a60" stroke-width="1.3"/><text x="559.14" y="193.7" style="fill:#357a60;font-size:17px;font-weight:600" text-anchor="start">repositories</text><g><polygon points="366.86,163.3 450,211.3 450,198.7 366.86,150.7" fill="#ebdfd4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,163.3 450,211.3 450,198.7 533.14,150.7" fill="#d9cfc4" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,102.7 533.14,150.7 450,198.7 366.86,150.7" fill="#f7ebdf" stroke="#a9692c" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 157 H553.14" stroke="#a9692c" stroke-width="1.3"/><text x="559.14" y="162.5" style="fill:#a9692c;font-size:17px;font-weight:600" text-anchor="start">services</text><g><polygon points="366.86,132.1 450,180.1 450,167.5 366.86,119.5" fill="#d9e0eb" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="533.14,132.1 450,180.1 450,167.5 533.14,119.5" fill="#c9d0d9" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,71.5 533.14,119.5 450,167.5 366.86,119.5" fill="#e4ecf7" stroke="#3d679f" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M533.14 125.8 H553.14" stroke="#3d679f" stroke-width="1.3"/><text x="559.14" y="131.3" style="fill:#3d679f;font-size:17px;font-weight:600" text-anchor="start">routes</text><path d="M241.92 205 H338.08" stroke="#8c9aab" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mv7)" fill="none"/><text x="290" y="229" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เรียกผ่าน</text><text x="290" y="248" style="fill:#5b6b7d;font-size:15px;font-weight:500" text-anchor="middle">เบราว์เซอร์</text><path d="M561.92 205 L658.08 205" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv7)" fill="none"/><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="130" y="319" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">ไฟล์ HTML กับ JS</text></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.5818;0.6091;1.0000"/><text x="130" y="319" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">React และ Vite</text></g><g opacity="0"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0.0000;0.3636;0.3909;1.0000"/><g transform="translate(0 -120)"><animateTransform attributeName="transform" type="translate" dur="11s" repeatCount="indefinite" values="0 0;0 0;0 -120;0 -120" keyTimes="0.0000;0.2727;0.4000;1.0000" calcMode="spline" keySplines=".4 0 .3 1;.4 0 .3 1;.4 0 .3 1"/><g><polygon points="46.86,194.5 130,242.5 130,229.9 46.86,181.9" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="213.14,194.5 130,242.5 130,229.9 213.14,181.9" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,133.9 213.14,181.9 130,229.9 46.86,181.9" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g></g></g><g opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.4182;0.4455;1.0000"/><g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" dur="11s" repeatCount="indefinite" values="0 -120;0 -120;0 0;0 0" keyTimes="0.0000;0.4182;0.5636;1.0000" calcMode="spline" keySplines=".4 0 .3 1;.4 0 .3 1;.4 0 .3 1"/><g><polygon points="46.86,194.5 130,242.5 130,229.9 46.86,181.9" fill="#d1e5ea" stroke="#1f7f97" stroke-width="1.3" stroke-linejoin="round"/><polygon points="213.14,194.5 130,242.5 130,229.9 213.14,181.9" fill="#c2d4d8" stroke="#1f7f97" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,133.9 213.14,181.9 130,229.9 46.86,181.9" fill="#dcf1f6" stroke="#1f7f97" stroke-width="1.3" stroke-linejoin="round"/></g></g></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;1.0000"/><text x="24" y="362" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="362" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">v3 หลังขั้นที่ 4 ใช้งานได้ครบ</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1;0.28;0.28" keyTimes="0.0000;0.2727;0.3000;0.6000;0.6273;1.0000"/><text x="24" y="396" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="396" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">ยกหน้าเว็บเดิมออก วางหน้าเว็บ React แทน</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.6000;0.6273;1.0000"/><text x="24" y="430" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">3</text><text x="54" y="430" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">api กับ db ไม่ต้องแก้ เพราะข้อตกลงที่คุยกันยังเหมือนเดิม</text></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="dev" data-section="ขั้น 5" data-title="ขั้น 5 โค้ดอยู่ที่ไหน">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ขั้น 5 เปลี่ยนเป็น React</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="done" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a class="on" href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>7/9</b></span></nav>
+   <h2 class="title">React ต้องแปลงก่อน เบราว์เซอร์จึงอ่านได้</h2>
+  </header>
+  <figure class="mv" data-d="13" data-t="[0,4,8.4]"><svg class="mvs" viewBox="0 0 900 434" role="img" aria-label="ระหว่างพัฒนา container web เห็นไฟล์บนเครื่องเราผ่าน mount Vite แปลงโค้ดตอนที่เบราว์เซอร์ขอ แล้วโค้ดทำงานในเบราว์เซอร์"><defs><marker id="mv8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs><g><polygon points="26.08,194.8 130,254.8 130,250 26.08,190" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="233.92,194.8 130,254.8 130,250 233.92,190" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,130 233.92,190 130,250 26.08,190" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="281" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">เครื่องเรา</text><text x="130" y="304" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">โฟลเดอร์ web/</text><g><polygon points="346.08,194.8 450,254.8 450,250 346.08,190" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="553.92,194.8 450,254.8 450,250 553.92,190" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,130 553.92,190 450,250 346.08,190" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="281" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">container web</text><text x="450" y="304" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">เห็นโฟลเดอร์เดียวกันที่ /app</text><g><polygon points="666.08,194.8 770,254.8 770,250 666.08,190" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="873.92,194.8 770,254.8 770,250 873.92,190" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,130 873.92,190 770,250 666.08,190" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="770" y="281" style="fill:#1f2d3d;font-size:21px;font-weight:700" text-anchor="middle">เบราว์เซอร์</text><text x="770" y="304" style="fill:#5b6b7d;font-size:16px;font-weight:500" text-anchor="middle">บนเครื่องของผู้ใช้</text><g><polygon points="686.86,179.5 770,227.5 770,214.9 686.86,166.9" fill="#e0dcea" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="853.14,179.5 770,227.5 770,214.9 853.14,166.9" fill="#d0ccd8" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="770,118.9 853.14,166.9 770,214.9 686.86,166.9" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><polygon points="723.24,145.9 806.37,193.9 806.37,112 723.24,64" fill="#fff" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="723.24,76 806.37,124 806.37,112 723.24,64" fill="#ece8f6" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="729.73,88.75 747.92,99.25 747.92,108.85 729.73,98.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="729.73,103.75 747.92,114.25 747.92,123.85 729.73,113.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="729.73,118.75 747.92,129.25 747.92,138.85 729.73,128.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,103.75 773.9,114.25 773.9,123.85 755.71,113.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,118.75 773.9,129.25 773.9,138.85 755.71,128.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,133.75 773.9,144.25 773.9,153.85 755.71,143.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,118.75 799.88,129.25 799.88,138.85 781.69,128.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,133.75 799.88,144.25 799.88,153.85 781.69,143.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,148.75 799.88,159.25 799.88,168.85 781.69,158.35" fill="#e3e8ee" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><g opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.8154;0.8385;1.0000"/><polygon points="729.73,88.75 747.92,99.25 747.92,108.85 729.73,98.35" fill="#8fb0dd" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="729.73,103.75 747.92,114.25 747.92,123.85 729.73,113.35" fill="#8fb0dd" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="729.73,118.75 747.92,129.25 747.92,138.85 729.73,128.35" fill="#8fb0dd" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,103.75 773.9,114.25 773.9,123.85 755.71,113.35" fill="#dfae7c" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,118.75 773.9,129.25 773.9,138.85 755.71,128.35" fill="#dfae7c" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="755.71,133.75 773.9,144.25 773.9,153.85 755.71,143.35" fill="#dfae7c" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,118.75 799.88,129.25 799.88,138.85 781.69,128.35" fill="#86bfa6" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,133.75 799.88,144.25 799.88,153.85 781.69,143.35" fill="#86bfa6" stroke="none" stroke-width="1.3" stroke-linejoin="round"/><polygon points="781.69,148.75 799.88,159.25 799.88,168.85 781.69,158.35" fill="#86bfa6" stroke="none" stroke-width="1.3" stroke-linejoin="round"/></g><path d="M241.92000000000002 190 H338.08" stroke="#8c9aab" stroke-width="5"/><text x="290" y="215" style="fill:#5b6b7d;font-size:16px;font-weight:600" text-anchor="middle">mount</text><g><polygon points="62.45,181 130,220 130,214 62.45,175" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,181 130,220 130,214 197.55,175" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,136 197.55,175 130,214 62.45,175" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="62.45,170.8 130,209.8 130,203.8 62.45,164.8" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,170.8 130,209.8 130,203.8 197.55,164.8" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,125.8 197.55,164.8 130,203.8 62.45,164.8" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="62.45,160.6 130,199.6 130,193.6 62.45,154.6" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,160.6 130,199.6 130,193.6 197.55,154.6" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,115.6 197.55,154.6 130,193.6 62.45,154.6" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="62.45,150.4 130,189.4 130,183.4 62.45,144.4" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,150.4 130,189.4 130,183.4 197.55,144.4" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,105.4 197.55,144.4 130,183.4 62.45,144.4" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="62.45,140.2 130,179.2 130,173.2 62.45,134.2" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,140.2 130,179.2 130,173.2 197.55,134.2" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,95.2 197.55,134.2 130,173.2 62.45,134.2" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="62.45,130 130,169 130,163 62.45,124" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="197.55,130 130,169 130,163 197.55,124" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130,85 197.55,124 130,163 62.45,124" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><text x="130" y="68" style="fill:#6a5a9e;font-size:17px;font-weight:600" text-anchor="middle">ไฟล์ .jsx</text><g><polygon points="382.45,181 450,220 450,214 382.45,175" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,181 450,220 450,214 517.55,175" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,136 517.55,175 450,214 382.45,175" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="382.45,170.8 450,209.8 450,203.8 382.45,164.8" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,170.8 450,209.8 450,203.8 517.55,164.8" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,125.8 517.55,164.8 450,203.8 382.45,164.8" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="382.45,160.6 450,199.6 450,193.6 382.45,154.6" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,160.6 450,199.6 450,193.6 517.55,154.6" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,115.6 517.55,154.6 450,193.6 382.45,154.6" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="382.45,150.4 450,189.4 450,183.4 382.45,144.4" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,150.4 450,189.4 450,183.4 517.55,144.4" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,105.4 517.55,144.4 450,183.4 382.45,144.4" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="382.45,140.2 450,179.2 450,173.2 382.45,134.2" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,140.2 450,179.2 450,173.2 517.55,134.2" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,95.2 517.55,134.2 450,173.2 382.45,134.2" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g><polygon points="382.45,130 450,169 450,163 382.45,124" fill="#e7e4ee" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,130 450,169 450,163 517.55,124" fill="#d6d3dc" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,85 517.55,124 450,163 382.45,124" fill="#f3f0fa" stroke="#6a5a9e" stroke-width="1.3" stroke-linejoin="round"/></g><g opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3077;0.3308;1.0000"/><g><polygon points="382.45,103 450,142 450,125.5 382.45,86.5" fill="#e2e6ea" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.55,103 450,142 450,125.5 517.55,86.5" fill="#d1d5d8" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/><polygon points="450,47.5 517.55,86.5 450,125.5 382.45,86.5" fill="#eef2f6" stroke="#7e8da0" stroke-width="1.3" stroke-linejoin="round"/></g><text x="450" y="42" style="fill:#1f2d3d;font-size:17px;font-weight:700" text-anchor="middle">Vite แปลง .jsx เป็น .js</text></g><path d="M658.08 181 L561.92 181" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv8)" fill="none"/><path d="M561.92 199 L658.08 199" stroke="#8c9aab" stroke-width="2" marker-end="url(#mv8)" fill="none"/><g opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.3231;0.3462;1.0000"/><text x="610" y="166" style="fill:#2f62a8;font-size:16px;font-weight:600" text-anchor="middle">ขอหน้าเว็บ</text></g><g opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0.0000;0.4615;0.4846;1.0000"/><text x="610" y="224" style="fill:#1f7f97;font-size:16px;font-weight:700" text-anchor="middle">ไฟล์ .js</text></g><g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3308;0.3538;0.4308;0.4538;1.0000"/><g><animateMotion dur="13s" repeatCount="indefinite" path="M658.08 181 H561.92" keyPoints="0;0;1;1" keyTimes="0;0.3308;0.4308;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="8" fill="#2f62a8" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4692;0.4923;0.5462;0.5692;1.0000"/><g><animateMotion dur="13s" repeatCount="indefinite" path="M561.92 199 H658.08" keyPoints="0;0;1;1" keyTimes="0;0.4692;0.5462;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#1f7f97" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5038;0.5269;0.5808;0.6038;1.0000"/><g><animateMotion dur="13s" repeatCount="indefinite" path="M561.92 199 H658.08" keyPoints="0;0;1;1" keyTimes="0;0.5038;0.5808;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#1f7f97" stroke="#fff" stroke-width="2.4"/></g></g><g opacity="0"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5385;0.5615;0.6154;0.6385;1.0000"/><g><animateMotion dur="13s" repeatCount="indefinite" path="M561.92 199 H658.08" keyPoints="0;0;1;1" keyTimes="0;0.5385;0.6154;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .3 1;0 0 1 1"/><circle r="7" fill="#1f7f97" stroke="#fff" stroke-width="2.4"/></g></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="1;1;0.28;0.28" keyTimes="0.0000;0.3077;0.3308;1.0000"/><text x="24" y="347" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">1</text><text x="54" y="347" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">เขียนโค้ดบนเครื่องเรา container เห็นไฟล์ชุดเดียวกันทันที</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0.28;0.28;1;1;0.28;0.28" keyTimes="0.0000;0.3077;0.3308;0.6462;0.6692;1.0000"/><text x="24" y="381" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">2</text><text x="54" y="381" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">Vite แปลงตอนที่ถูกขอ ส่งไปเลย ไม่สร้างไฟล์ใหม่ให้เห็น</text></g><g class="cp" opacity="1"><animate attributeName="opacity" dur="13s" repeatCount="indefinite" values="0.28;0.28;1;1" keyTimes="0.0000;0.6462;0.6692;1.0000"/><text x="24" y="415" style="fill:#1f2d3d;font-size:22px;font-weight:700" text-anchor="start">3</text><text x="54" y="415" style="fill:#1f2d3d;font-size:22px;font-weight:500" text-anchor="start">โค้ดไปทำงานในเบราว์เซอร์ของผู้ใช้ แล้วเรียก api เอง</text></g></svg><i class="mk" data-s="1"></i><i class="mk" data-s="2"></i></figure>
+ </div>
+</section>
+
+<section class="slide" id="chg" data-section="สรุป" data-title="ได้อะไร แลกอะไร">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">หลังแยกแล้ว</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="done" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a class="done" href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a class="on" href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>8/9</b></span></nav>
+   <h2 class="title">แยก tier แล้วได้อะไร และต้องดูแลอะไรเพิ่ม</h2>
+  </header>
+  <div class="cols" style="--n:2">
+   <div class="col"><span class="h sm">ได้</span><p>เปลี่ยนหรือติดตั้งหน้าเว็บใหม่ได้ โดย <b>api ไม่ต้องหยุด</b></p><p>หน้าจออื่น เช่น มือถือ ใช้ api ตัวเดียวกันได้</p></div>
+   <div class="col" data-s="1"><span class="h sm">ต้องดูแลเพิ่ม</span><p>หน้าเว็บต้องรู้<b>ที่อยู่ของ api</b></p><p>api ต้อง<b>อนุญาตที่มา</b>ของหน้าเว็บ</p><p>ชุดตรวจ api ผ่าน ไม่ได้แปลว่าหน้าเว็บใช้ได้</p></div>
+  </div>
+  <p class="take" data-s="2"><small>ถ้ามีผู้ใช้จริง</small>เปิดอนุญาตที่ api <b>ก่อน</b> ให้ของเก่าและของใหม่ทำงานคู่กัน แล้วจึงย้ายผู้ใช้</p>
+ </div>
+</section>
+
+<section class="slide" id="turn" data-section="ถึงตาทีม" data-title="ถึงตาทีม">
+ <div class="slide-inner">
+  <header>
+   <nav class="hbar" aria-label="หัวข้อปัจจุบันและความคืบหน้า"><span class="hm">v2 → v3</span><span class="hc">ถึงตาทีม</span><span class="hp"><a class="done" href="#s2" title="ก่อนและหลัง" aria-label="ไปที่ ก่อนและหลัง"><i></i></a><a class="done" href="#s4" title="ห้าขั้น" aria-label="ไปที่ ห้าขั้น"><i></i></a><a class="done" href="#s6" title="ขั้น 1 เปลี่ยนชื่อ" aria-label="ไปที่ ขั้น 1 เปลี่ยนชื่อ"><i></i></a><a class="done" href="#s7" title="ขั้น 2 ย้ายหน้าเว็บ" aria-label="ไปที่ ขั้น 2 ย้ายหน้าเว็บ"><i></i></a><a class="done" href="#s9" title="ขั้น 3 ชี้ไปที่ api" aria-label="ไปที่ ขั้น 3 ชี้ไปที่ api"><i></i></a><a class="done" href="#s11" title="ขั้น 4 อนุญาตหน้าเว็บ" aria-label="ไปที่ ขั้น 4 อนุญาตหน้าเว็บ"><i></i></a><a class="done" href="#s13" title="ขั้น 5 เปลี่ยนเป็น React" aria-label="ไปที่ ขั้น 5 เปลี่ยนเป็น React"><i></i></a><a class="done" href="#s15" title="หลังแยกแล้ว" aria-label="ไปที่ หลังแยกแล้ว"><i></i></a><a class="on" href="#s16" title="ถึงตาทีม" aria-label="ไปที่ ถึงตาทีม"><i></i></a><b>9/9</b></span></nav>
+   <h2 class="title">ถึงตาทีม</h2>
+  </header>
+  <div class="cols" style="--n:3">
+   <div class="col"><span class="h sm">ทำตาม</span><p class="k">ส่วน B ของใบงาน</p><p>ห้าขั้น มี<b>โค้ดให้ครบ</b>ในเอกสาร</p><p>ทายก่อนเปิดหน้าเว็บทุกขั้น</p></div>
+   <div class="col" data-s="1"><span class="h sm">ทดลอง</span><p class="k">ส่วน C</p><p>หยุด web หยุด api และย้ายพอร์ต</p></div>
+   <div class="col" data-s="2"><span class="h sm">วาดและออกแบบ</span><p class="k">ส่วน D และ E</p><p>วาด C4 Container แล้วเลือก<b>จำนวน tier</b>ให้เข้ากับโจทย์</p></div>
+  </div>
+  <p class="take" data-s="3"><small>เปิดคู่กับ VS Code</small>เอกสาร <b>จาก v2 เป็น v3 ทีละขั้น</b></p>
+ </div>
+</section>
+</main>
+<div class="progress" id="progress"></div>
+<footer class="statusbar">
+  <a class="sb-main" href="../" title="กลับหน้ารายวิชา ENGSE207">engse207 · 2/2569 · หน้ารายวิชา</a>
+  <span class="sb-sec" id="sbSec"></span>
+  <button class="sb-btn" id="replay" type="button" title="เล่นจังหวะนี้ซ้ำ (R)">↻ เล่นซ้ำ</button>
+  <span class="dots" id="dots" title="จังหวะในหน้านี้"></span>
+  <button class="sb-btn" id="prev" type="button" aria-label="ก่อนหน้า">‹</button>
+  <span id="pageNo">1 / 16</span>
+  <button class="sb-btn" id="next" type="button" aria-label="ถัดไป">›</button>
+</footer>
+</div>
+<div class="toc" id="toc"><ol id="tocList"></ol></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var slides = $$('.slide'), total = slides.length, cur = 0, step = 0, RUN = 0;
+  var scenes = {};
+
+  /* ---------- เครื่องมือภาพเคลื่อนไหว · ทุกตัวรับ a (เล่นภาพเคลื่อนไหวหรือไม่) และ id (ยกเลิกเมื่อเปลี่ยนจังหวะ) */
+  function el(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
+  function sleep(ms, a) { return a && ms && !REDUCE ? new Promise(function (r) { setTimeout(r, ms); }) : Promise.resolve(); }
+  function vis(x, on) { [].concat(x).forEach(function (e) { e = el(e); if (e) e.classList.toggle('vis', on !== false); }); }
+  function cls(x, c, on) { [].concat(x).forEach(function (e) { e = el(e); if (e) e.classList.toggle(c, on !== false); }); }
+  function txt(id, t, k) { var e = el(id); if (!e) return; e.textContent = t; if (k !== undefined) e.setAttribute('class', k); }
+  function pulse(x, c, a) {
+    var e = el(x); if (!e || REDUCE || a === false) return; c = c || 'pulse';
+    e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c);
+    setTimeout(function () { e.classList.remove(c); }, 1300);
+  }
+  function place(g, p) { g.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')'); }
+  function travel(g, path, ms, a, id) {
+    g = el(g); path = el(path);
+    var L = path.getTotalLength(); g.classList.add('vis');
+    if (!a || REDUCE) { place(g, path.getPointAtLength(L)); return Promise.resolve(true); }
+    place(g, path.getPointAtLength(0));
+    return new Promise(function (res) {
+      var t0 = null;
+      function f(t) {
+        if (id !== RUN) return res(false);
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        place(g, path.getPointAtLength(e * L));
+        if (k < 1) requestAnimationFrame(f); else res(true);
+      }
+      requestAnimationFrame(f);
+    });
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (typeof parent === 'string' ? el(parent) : parent).appendChild(e);
+    return e;
+  }
+  function mtext(g, x, y, lines, k, lh, anchor) {
+    if (typeof lines === 'string') lines = lines.split('\n');
+    var t = svg(g, 'text', { x: x, y: y, class: k || '', 'text-anchor': anchor || 'start' });
+    lines.forEach(function (s, i) { var ts = svg(t, 'tspan', { x: x, dy: i ? (lh || 20) : 0 }); ts.textContent = s; });
+    return t;
+  }
+  function press(box, sel, b) { $$(sel, box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'mixed'); if (x !== b) x.removeAttribute('aria-pressed'); }); }
+  function box(g, x, y, w, h, label, k, tk) {
+    var r = svg(g, 'rect', { x: x, y: y, width: w, height: h, rx: 9, class: 'box ' + (k || 'f-s2 s-line'), 'stroke-width': 1.6 });
+    if (label) mtext(g, x + w / 2, y + h / 2 + 6 - (String(label).split('\n').length - 1) * 9, label, tk || 'fs15 b', 18, 'middle');
+    return r;
+  }
+  function cyl(g, x, y, w, h, label, k) {
+    var e = 9, c = k || 's-a3';
+    svg(g, 'path', { d: 'M' + x + ',' + (y + e) + ' v' + (h - 2 * e) + ' a' + (w / 2) + ',' + e + ' 0 0 0 ' + w + ',0 v-' + (h - 2 * e), class: 'f-s2 ' + c, 'stroke-width': 1.6 });
+    svg(g, 'ellipse', { cx: x + w / 2, cy: y + e, rx: w / 2, ry: e, class: 'f-s1 ' + c, 'stroke-width': 1.6 });
+    if (label) svg(g, 'text', { x: x + w / 2, y: y + h / 2 + 9, 'text-anchor': 'middle', class: 'fs15 b' }, label);
+  }
+  function arrow(g, x1, y1, x2, y2, k, m) {
+    return svg(g, 'path', { d: 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2, class: 'f-none ' + (k || 's-muted'), 'stroke-width': 2, 'marker-end': 'url(#' + (m || 'aMuted') + ')' });
+  }
+  function chip(g, x, y, w, h, t, id, k, tk) {
+    svg(g, 'rect', { x: x, y: y, width: w, height: h, rx: 7, id: id, class: 'box ' + (k || 'f-s2 s-line'), 'stroke-width': 1.6 });
+    svg(g, 'text', { x: x + w / 2, y: y + h / 2 + 6, 'text-anchor': 'middle', id: id + 't', class: tk || 'fs13 b' }, t);
+  }
+  function chipSet(id, t, k, tk) {
+    var r = el(id), x = el(id + 't'); if (!r || !x) return;
+    r.setAttribute('class', 'box ' + k); if (t != null) x.textContent = t; if (tk) x.setAttribute('class', tk);
+  }
+
+/* ครั้งที่ 5 สไลด์ 3 · ภาพทั้งหมดเป็น SVG ในหน้า (จากเอกสารประกอบการเรียน) จึงไม่มีฉากในไฟล์นี้ */
+
+  /* =====================================================================
+     ตัวเดินสไลด์ · จังหวะจาก data-s (โผล่) data-h (หายไป) และ scenes[id].max
+     ===================================================================== */
+  var root = document.documentElement;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function maxOf(s) {
+    var sc = scenes[s.id]; if (sc && sc.max != null) {
+      var m0 = sc.max; $$('[data-s],[data-h]', s).forEach(function (e) { m0 = Math.max(m0, +(e.getAttribute('data-s') || 0), +(e.getAttribute('data-h') || 0)); }); return m0;
+    }
+    var m = 0; $$('[data-s],[data-h]', s).forEach(function (e) { m = Math.max(m, +(e.getAttribute('data-s') || 0), +(e.getAttribute('data-h') || 0)); }); return m;
+  }
+  async function render(sc, n, a, id) {
+    sc.reset();
+    for (var i = 0; i <= n; i++) {
+      var f = sc.ph[i]; if (!f) continue;
+      await f(i === n && a, id); if (id !== RUN) return;
+    }
+  }
+  function apply(a) {
+    var s = slides[cur], id = ++RUN, m = maxOf(s);
+    $$('[data-s]', s).forEach(function (e) { e.classList.toggle('on', +e.getAttribute('data-s') <= step); });
+    $$('[data-h]', s).forEach(function (e) { e.classList.toggle('gone', +e.getAttribute('data-h') <= step); });
+    var d = ''; for (var i = 0; i < m; i++) d += '<i' + (i < step ? ' class="on"' : '') + '></i>';
+    el('dots').innerHTML = d;
+    el('replay').style.visibility = scenes[s.id] && m ? 'visible' : 'hidden';
+    if (scenes[s.id]) render(scenes[s.id], step, a, id);
+  }
+  function go(n, end) {
+    n = Math.max(0, Math.min(total - 1, n));
+    var back = n < cur;
+    slides[cur].classList.remove('is-active', 'back');
+    cur = n; var s = slides[cur];
+    s.classList.toggle('back', back); s.classList.add('is-active'); s.scrollTop = 0;
+    step = end ? maxOf(s) : 0;
+    apply(!end);
+    el('crumb').innerHTML = '<b>' + (s.dataset.section || '') + '</b>  ›  ' + (s.dataset.title || '');
+    el('sbSec').textContent = s.dataset.section || '';
+    el('pageNo').textContent = (cur + 1) + ' / ' + total;
+    el('progress').style.width = ((cur + 1) / total * 100) + '%';
+    el('prev').disabled = cur === 0 && step === 0; el('next').disabled = cur === total - 1;
+    $$('#tocList button').forEach(function (b, i) { b.classList.toggle('cur', i === cur); });
+    try { history.replaceState(null, '', '#s' + (cur + 1)); } catch (e) { }
+  }
+  function next() { if (step < maxOf(slides[cur])) { step++; apply(true); } else if (cur < total - 1) go(cur + 1); }
+  function prev() { if (step > 0) { step--; apply(false); } else if (cur > 0) go(cur - 1, true); }
+  function showAll() {
+    var s = slides[cur]; step = maxOf(s); apply(false);
+    var qs = $$('.qc', s), allOpen = qs.length && qs.every(function (q) { return q.classList.contains('flip'); });
+    qs.forEach(function (q) { q.classList.toggle('flip', !allOpen); });
+  }
+
+  /* สารบัญ */
+  var lastSec = '';
+  slides.forEach(function (s, i) {
+    if (s.dataset.section !== lastSec) { lastSec = s.dataset.section; var h = document.createElement('li'); h.className = 'tsec'; h.textContent = lastSec; el('tocList').appendChild(h); }
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = '<span>' + (i + 1) + '</span>' + s.dataset.title;
+    b.onclick = function () { el('toc').classList.remove('on'); go(i); };
+    li.appendChild(b); el('tocList').appendChild(li);
+  });
+  el('tocBtn').onclick = function () { el('toc').classList.toggle('on'); };
+  el('toc').addEventListener('click', function (e) { if (e.target === el('toc')) el('toc').classList.remove('on'); });
+
+  /* theme และขนาดตัวอักษร (จำร่วมกับสไลด์อื่นของวิชา) */
+  var SKINS = [['tokyo', 'Tokyo Night'], ['nord', 'Nord'], ['dracula', 'Dracula'], ['mocha', 'Catppuccin Mocha'], ['github', 'GitHub Light'], ['latte', 'Catppuccin Latte']];
+  function skinIdx() { var k = root.dataset.skin; for (var i = 0; i < SKINS.length; i++) if (SKINS[i][0] === k) return i; return 4; }
+  function setSkin(i) { var s = SKINS[i]; root.dataset.skin = s[0]; store('engse207-skin', s[0]); el('themeName').textContent = s[1]; }
+  el('themeName').textContent = SKINS[skinIdx()][1];
+  el('themeBtn').onclick = function () { setSkin((skinIdx() + 1) % SKINS.length); };
+  var SCALES = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5, 1.7], BASE = 2, scaleIdx = BASE;
+  function setScale(i) {
+    scaleIdx = Math.max(0, Math.min(SCALES.length - 1, i));
+    root.style.setProperty('--scale', String(SCALES[scaleIdx]));
+    el('fontReset').textContent = Math.round(SCALES[scaleIdx] * 100) + '%';
+    el('fontDown').disabled = scaleIdx === 0; el('fontUp').disabled = scaleIdx === SCALES.length - 1;
+    store('engse207-scale', String(scaleIdx));
+  }
+  var si = parseInt(store('engse207-scale'), 10); setScale(isFinite(si) ? si : BASE);
+  el('fontDown').onclick = function () { setScale(scaleIdx - 1); };
+  el('fontUp').onclick = function () { setScale(scaleIdx + 1); };
+  el('fontReset').onclick = function () { setScale(BASE); };
+  function full() { try { if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen(); } else if (document.exitFullscreen) document.exitFullscreen(); } catch (e) { } }
+  el('fsBtn').onclick = full;
+  el('prev').onclick = prev; el('next').onclick = next;
+  el('replay').onclick = function () { apply(true); };
+
+  /* คลิกบนเวที = จังหวะถัดไป ยกเว้นปุ่ม ช่องพิมพ์ ลิงก์ และส่วนที่โต้ตอบได้ */
+  el('stage').addEventListener('click', function (e) {
+    if (e.target.closest('a,button,input,label,select,textarea,.nonav')) return;
+    if (window.getSelection && String(window.getSelection()).length) return;
+    next();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target.tagName, k = e.key;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') {
+      if (k === 'Enter' && e.target.id === 'trIn') { el('trGo').click(); e.preventDefault(); }
+      if (k === 'Escape') e.target.blur();
+      return;
+    }
+    if (el('toc').classList.contains('on')) { if (k === 'Escape' || k === 'o' || k === 'O') el('toc').classList.remove('on'); return; }
+    var onBtn = t === 'BUTTON' || t === 'A';
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || ((k === ' ' || k === 'Enter') && !onBtn)) { next(); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { prev(); e.preventDefault(); }
+    else if (k === 'Home') { go(0); e.preventDefault(); }
+    else if (k === 'End') { go(total - 1); e.preventDefault(); }
+    else if (k === 'r' || k === 'R') { apply(true); }
+    else if (k === 'a' || k === 'A') { showAll(); }
+    else if (k === 'f' || k === 'F') { full(); }
+    else if (k === 'o' || k === 'O') { el('toc').classList.add('on'); }
+    else if (k === 't' || k === 'T') { setSkin((skinIdx() + 1) % SKINS.length); }
+    else if (k === '+' || k === '=') { setScale(scaleIdx + 1); }
+    else if (k === '-' || k === '_') { setScale(scaleIdx - 1); }
+    else if (k === '0') { setScale(BASE); }
+  });
+  var tx = null, ty = null;
+  el('stage').addEventListener('touchstart', function (e) { var p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  el('stage').addEventListener('touchend', function (e) {
+    if (tx === null) return; var p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty; tx = null;
+    if (e.target.closest && e.target.closest('input')) return;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  window.addEventListener('beforeprint', function () { $$('[data-s]').forEach(function (e) { e.classList.add('on'); }); $$('.qc').forEach(function (q) { q.classList.add('flip'); }); });
+
+  function fromHash() { var m = /^#s?(\d+)$/.exec(location.hash || ''); return m ? parseInt(m[1], 10) - 1 : null; }
+  window.addEventListener('hashchange', function () { var h = fromHash(); if (h !== null && h !== cur) go(h); });
+  var h0 = fromHash();
+  go(h0 === null ? 0 : h0);
+})();
+</script>
+<script>
+/* ภาพเคลื่อนไหวทีละช่วง (SMIL): สไลด์ใช้ปุ่มถัดไป เอกสารใช้ปุ่มใต้ภาพ พิมพ์ได้ช่วงสุดท้าย */
+(function(){var L=[];document.querySelectorAll('.mv').forEach(function(F){var s=F.querySelector('svg'),T=JSON.parse(F.dataset.t),D=+F.dataset.d,B=[].slice.call(F.querySelectorAll('button')),M=[].slice.call(F.querySelectorAll('.mk')),hold=null,base=0;
+if(!s.setCurrentTime)return;var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function mark(i){B.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')})}
+function seg(i){base+=D;var e=base+(i+1<T.length?T[i+1]:D)-.06;if(RM){s.setCurrentTime(e);s.pauseAnimations();hold=null}else{s.setCurrentTime(base+T[i]+.02);s.unpauseAnimations();hold=e}mark(i+1)}
+function end(){base+=D;s.setCurrentTime(base+D-.06);s.pauseAnimations();hold=null}
+setInterval(function(){if(hold!==null&&s.getCurrentTime()>=hold){s.pauseAnimations();s.setCurrentTime(hold);hold=null}},40);
+if(B.length){B[0].onclick=function(){hold=null;s.unpauseAnimations();mark(0)};T.forEach(function(t,i){B[i+1].onclick=function(){seg(i)}});mark(0);if(RM)seg(T.length-1)}
+var sl=F.closest('.slide');if(sl){var last=-1;var f=function(){var a=sl.classList.contains('is-active'),k=a?M.filter(function(m){return m.classList.contains('on')}).length:-1;if(k!==last){last=k;if(k>=0){if('loop' in F.dataset){hold=null;s.unpauseAnimations()}else seg(k)}else{s.pauseAnimations();hold=null}}};
+var q=0,go=function(){cancelAnimationFrame(q);q=requestAnimationFrame(f)};new MutationObserver(go).observe(sl,{attributes:true,subtree:true,attributeFilter:['class']});go()}
+L.push(end)});
+window.addEventListener('beforeprint',function(){L.forEach(function(e){e()})});window.mvEnd=function(){L.forEach(function(e){e()})}})();
+</script>
+</body>
+</html>
+<script>
+/* ถ้าชื่อหัวข้อยาวเกินแถบ ลดขนาดทีละขั้น */
+(function(){
+ function fit(){var b=document.querySelector('.slide.is-active .hbar');if(!b)return;var c=b.querySelector('.hc');b.classList.remove('t1','t2');['t1','t2'].some(function(k){if(c.scrollWidth<=c.clientWidth+1)return true;b.classList.add(k);return false})}
+ var w=0;function soon(){cancelAnimationFrame(w);w=requestAnimationFrame(fit)}
+ document.querySelectorAll('.slide').forEach(function(s){new MutationObserver(soon).observe(s,{attributes:true,attributeFilter:['class']})});
+ new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+ window.addEventListener('resize',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);soon();
+})();
+</script>
