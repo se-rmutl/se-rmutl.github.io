@@ -98,7 +98,7 @@ window.ENGSE207.plan = {
       topics: ["จาก Layered ไปเป็น N-Tier: แยกส่วนที่รันแล้วได้อะไร แลกอะไร และแต่ละส่วนใครขอใครตอบ (Client–Server)", "หน้าเว็บของ v3 ทำงานที่ใด · origin และ CORS",
         "เลือกวิธีอธิบายระบบ: style, framework, viewpoint, notation · 4+1, TOGAF และ arc42",
         "C4 Context/Container และ Dynamic/Sequence · กี่ tier จึงพอ"],
-      lab: "เปลี่ยน Task Board จาก v2 เป็น v3 (web + api + db) ทีละขั้น ทดลองหยุด web หยุด api และย้ายพอร์ต วาด C4 Container จากระบบจริง แล้วเลือกจำนวน tier ให้เข้ากับโจทย์",
+      lab: "เริ่มจากโค้ด v2 ที่เตรียมให้ แยกเป็น v3 (web + api + db) ด้วยตัวเองทีละขั้น ทดลองหยุด web หยุด api และย้ายพอร์ต แล้ววาด C4 Container จากระบบจริง",
       self: "อ่านตัวอย่าง C4 1 ชม. · ปรับแผนภาพให้ตรงระบบ 3 ชม. · ฝึกอธิบายรายคน 1 ชม.",
       evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ",
       links: [
