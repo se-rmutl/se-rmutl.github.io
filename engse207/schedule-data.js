@@ -3,6 +3,7 @@
  * สำเนาจากแผ่น "กำหนดการ" ในชีตผู้สอนของแต่ละ SEC ณ 2026-12-10T14:30:00+07:00 รูปแบบเดียวกับที่เว็บแอปของชีตส่ง
  * ปรับตามชีต 2026-12-26: SEC1 เลื่อน T04 28 ธ.ค. · T05 4 ม.ค. · T06 และ T07 11 ม.ค. พร้อมกำหนดส่งที่เกี่ยวข้อง
  * SEC2 เพิ่ม L04b (T04 รอบสอง)
+ * ปรับตามชีต 2026-12-27: เปิดสื่อ T04 และ T05 ของทั้งสอง SEC · SEC2 เพิ่ม L05b และลิงก์ใบงานของ L04 L05 D04
  * ปรับตามชีต 2026-12-17: A9L ครบกำหนดครั้งแรกก่อนคาบ T05
  * ปรับตามชีต 2026-12-14: ลิงก์ของ D03 ชี้ notes/t03.html#s5-3 (ARCH-01 รุ่นแรก ในเอกสารครั้งที่ 3 ฉบับ 1.8)
  * หน้าเว็บใช้ไฟล์นี้เมื่อยังไม่ได้ตั้ง scheduleUrl ของ SEC นั้นใน data.js หรือเรียกเว็บแอปไม่ได้
@@ -13,7 +14,7 @@ window.ENGSE207_SCHEDULE = {
     "ok": true,
     "version": 1,
     "sec": "1",
-    "updated": "2026-12-26T16:50:00+07:00",
+    "updated": "2026-12-27T12:00:00+07:00",
     "offset": "+07:00",
     "settings": {"day":"จันทร์","start":"08:00","end":"13:00","room":"C3-405","cpTime":"23:59","peerUrl":"","regOpen":false},
     "sessions": [
@@ -37,7 +38,7 @@ window.ENGSE207_SCHEDULE = {
       {"id":"FIN","label":"สอบปลายภาค","week":17,"date":"2027-03-15","start":"08:00","end":"13:00","room":"","status":"สอบ","topic":"สอบปลายภาค","note":"สอบ 5 ชั่วโมง เวลาเดียวกับคาบเรียน · แจ้งห้องสอบอีกครั้ง · เน้น T08–T14","link":"","open":false}
     ],
     "items": [
-      {"id":"REG","title":"ลงทะเบียนทีมและรับรหัสทีม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-11-30T08:00:00+07:00","weight":null,"where":"แบบลงทะเบียนทีม (Google Form) ตัวแทนทีมกรอกคนเดียว","link":"register.html","note":"ทำที่บ้านเมื่อทุกคนมีผล check-docker.sh แล้ว"},
+      {"id":"REG","title":"ลงทะเบียนทีมและรับรหัสทีม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-11-30T08:00:00+07:00","weight":null,"where":"แบบลงทะเบียนทีม (Google Form) ตัวแทนทีมกรอกคนเดียว · แล้วใส่รหัสทีมใน README.md","link":"register.html","note":"ทำที่บ้านเมื่อทุกคนมีผล check-docker.sh แล้ว"},
       {"id":"D01","title":"สร้าง repo ทีมจากแม่แบบ และเพิ่ม tkeatkaew","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-11-30T08:00:00+07:00","weight":null,"where":"GitHub > Use this template · Settings > Collaborators","link":"register.html#repo","note":"ทำในคาบ T01 ส่วน E · repo เป็น private ชื่อตามที่หน้าลงทะเบียนกำหนด"},
       {"id":"D02","title":"Team charter","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-11-30T08:00:00+07:00","weight":null,"where":"docs/team-charter.md","link":"handouts/t01-worksheet.html","note":"เริ่มในคาบ T01 ส่วน E คัดลอกจาก templates/team-charter.md · ทุกคนลงชื่อท้ายไฟล์"},
       {"id":"I01","title":"แบบสำรวจเครื่อง แบบวัดพื้นฐาน และผล check-docker","scope":"เดี่ยว","kind":"ก่อนคาบ","session":"T02","due":"2026-11-30T08:00:00+07:00","weight":null,"where":"individual/T01-<รหัสนักศึกษา>.md","link":"handouts/t01-worksheet.html","note":"ไม่คิดคะแนน · ส่วน B–C ทำในคาบ ผล check-docker เติมที่บ้าน"},
@@ -84,7 +85,7 @@ window.ENGSE207_SCHEDULE = {
     "ok": true,
     "version": 1,
     "sec": "2",
-    "updated": "2026-12-10T14:30:00+07:00",
+    "updated": "2026-12-27T12:00:00+07:00",
     "offset": "+07:00",
     "settings": {"day":"ศุกร์","start":"08:00","end":"13:00","room":"C3-405","cpTime":"23:59","peerUrl":"","regOpen":true},
     "sessions": [
@@ -92,8 +93,8 @@ window.ENGSE207_SCHEDULE = {
       {"id":"H02","label":"งดเรียน","week":2,"date":"2026-12-04","start":"","end":"","room":"","status":"งด","topic":"มหาวิทยาลัยหยุด (30 พ.ย. – 4 ธ.ค. 2569)","note":"งดเรียนตามประกาศมหาวิทยาลัย สอนชดเชย T02 ต่อเนื่องกับ T03 ในวัน ศ. 11 ธ.ค. 2569 (งานหลังเรียน T01 ส่งตามกำหนดเดิม ศ. 4 ธ.ค. 08:00 น.)","link":"","open":true},
       {"id":"T02","label":"T02","week":3,"date":"2026-12-11","start":"08:00","end":"10:30","room":"C3-405","status":"ชดเชย","topic":"ความรับผิดชอบขององค์ประกอบและเส้นทางข้อมูล","note":"สอนชดเชยต่อเนื่องกับ T03 ในวัน ศ. 11 ธ.ค. 2569 · งานหลังเรียนของ T02 ส่งก่อน T04","link":"","open":true},
       {"id":"T03","label":"T03","week":3,"date":"2026-12-11","start":"10:30","end":"13:00","room":"C3-405","status":"ปกติ","topic":"คุณลักษณะคุณภาพและการวิเคราะห์ข้อขัดข้อง","note":"เรียนต่อเนื่องจาก T02 ในวัน ศ. 11 ธ.ค. 2569 · งานหลังเรียนของ T03 ส่งก่อน T05","link":"","open":true},
-      {"id":"T04","label":"T04","week":4,"date":"2026-12-18","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"Layered และ Modular Monolith","note":"","link":"","open":false},
-      {"id":"T05","label":"T05","week":5,"date":"2026-12-25","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4","note":"","link":"","open":false},
+      {"id":"T04","label":"T04","week":4,"date":"2026-12-18","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"Layered และ Modular Monolith","note":"","link":"","open":true},
+      {"id":"T05","label":"T05","week":5,"date":"2026-12-25","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"กรอบแนวคิดและเอกสารสถาปัตยกรรมด้วย C4","note":"","link":"","open":true},
       {"id":"H06","label":"งดเรียน","week":6,"date":"2027-01-01","start":"","end":"","room":"","status":"งด","topic":"วันขึ้นปีใหม่","note":"","link":"","open":false},
       {"id":"T06","label":"T06","week":7,"date":"2027-01-08","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"กระบวนการออกแบบและการตัดสินใจอย่างมีเหตุผล","note":"","link":"","open":false},
       {"id":"T07","label":"T07","week":8,"date":"2027-01-15","start":"08:00","end":"13:00","room":"C3-405","status":"ปกติ","topic":"ทบทวนสถาปัตยกรรมและจุดตรวจความเข้าใจรอบแรก","note":"","link":"","open":false},
@@ -109,17 +110,18 @@ window.ENGSE207_SCHEDULE = {
       {"id":"FIN","label":"สอบปลายภาค","week":17,"date":"2027-03-19","start":"08:00","end":"13:00","room":"","status":"สอบ","topic":"สอบปลายภาค","note":"สอบ 5 ชั่วโมง เวลาเดียวกับคาบเรียน · แจ้งห้องสอบอีกครั้ง · เน้น T08–T14","link":"","open":false}
     ],
     "items": [
-      {"id":"REG","title":"ลงทะเบียนทีมและรับรหัสทีม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-12-04T08:00:00+07:00","weight":null,"where":"แบบลงทะเบียนทีม (Google Form) ตัวแทนทีมกรอกคนเดียว","link":"register.html","note":"ทำที่บ้านเมื่อทุกคนมีผล check-docker.sh แล้ว"},
+      {"id":"REG","title":"ลงทะเบียนทีมและรับรหัสทีม","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-12-04T08:00:00+07:00","weight":null,"where":"แบบลงทะเบียนทีม (Google Form) ตัวแทนทีมกรอกคนเดียว · แล้วใส่รหัสทีมใน README.md","link":"register.html","note":"ทำที่บ้านเมื่อทุกคนมีผล check-docker.sh แล้ว"},
       {"id":"D01","title":"สร้าง repo ทีมจากแม่แบบ และเพิ่ม tkeatkaew","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-12-04T08:00:00+07:00","weight":null,"where":"GitHub > Use this template · Settings > Collaborators","link":"register.html#repo","note":"ทำในคาบ T01 ส่วน E · repo เป็น private ชื่อตามที่หน้าลงทะเบียนกำหนด"},
       {"id":"D02","title":"Team charter","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T02","due":"2026-12-04T08:00:00+07:00","weight":null,"where":"docs/team-charter.md","link":"handouts/t01-worksheet.html","note":"เริ่มในคาบ T01 ส่วน E คัดลอกจาก templates/team-charter.md · ทุกคนลงชื่อท้ายไฟล์"},
       {"id":"I01","title":"แบบสำรวจเครื่อง แบบวัดพื้นฐาน และผล check-docker","scope":"เดี่ยว","kind":"ก่อนคาบ","session":"T02","due":"2026-12-04T08:00:00+07:00","weight":null,"where":"individual/T01-<รหัสนักศึกษา>.md","link":"handouts/t01-worksheet.html","note":"ไม่คิดคะแนน · ส่วน B–C ทำในคาบ ผล check-docker เติมที่บ้าน"},
       {"id":"L02","title":"บันทึกแล็บ T02 · รันระบบและตาม flow","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T04","due":"2026-12-18T08:00:00+07:00","weight":null,"where":"docs/labs/t02.md","link":"handouts/t02-worksheet.html#h","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง · ทำต่อที่บ้าน: อ่าน git diff เป็นคู่"},
       {"id":"L03","title":"บันทึกแล็บ T03 · quality scenario และหาจุดขัดข้อง","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T05","due":"2026-12-25T08:00:00+07:00","weight":null,"where":"docs/labs/t03.md","link":"handouts/t03-worksheet.html#h","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง · ทำต่อที่บ้าน: ทดลอง E4–E5 และไล่ข้อขัดข้องรอบที่ 2"},
       {"id":"D03","title":"ARCH-01 รุ่นแรก: บริบท ขอบเขต และ quality scenario 2 เรื่อง","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"T05","due":"2026-12-25T08:00:00+07:00","weight":null,"where":"docs/arch-01-context.md","link":"notes/t03.html#s5-3","note":"ตรวจรวมใน A5a"},
-      {"id":"L04","title":"บันทึกแล็บ T04 · แบ่งโมดูล","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T05","due":"2026-12-25T08:00:00+07:00","weight":null,"where":"docs/labs/t04.md","link":"","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง"},
+      {"id":"L04","title":"บันทึกแล็บ T04 · แบ่งโมดูล","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T05","due":"2026-12-25T08:00:00+07:00","weight":null,"where":"docs/labs/t04.md","link":"handouts/t04-sec2-lab-worksheet.html#f","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง"},
       {"id":"L04b","title":"T04 รอบสอง · ตัด v1 เป็นสามชั้นทีละขั้น","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T06","due":"2027-01-08T08:00:00+07:00","weight":null,"where":"docs/labs/t04-steps.md · v2-steps/","link":"","note":"เฉพาะ SEC2 · ไม่มีคะแนนเพิ่ม · งานเดิมใน v2-layered/ และ docs/labs/t04.md ไม่ต้องแก้"},
-      {"id":"L05","title":"บันทึกแล็บ T05 · แผนภาพ C4","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T06","due":"2027-01-08T08:00:00+07:00","weight":null,"where":"docs/labs/t05.md","link":"","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง"},
-      {"id":"D04","title":"ARCH-02 รุ่นแรก: C4 Context และ Container","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"T06","due":"2027-01-08T08:00:00+07:00","weight":null,"where":"docs/arch-02-diagrams/","link":"","note":"ไฟล์ต้นฉบับที่แก้ได้ (.drawio) และภาพ ตรวจรวมใน A5a"},
+      {"id":"L05","title":"บันทึกแล็บ T05 · แผนภาพ C4","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T06","due":"2027-01-08T08:00:00+07:00","weight":null,"where":"docs/labs/t05.md","link":"handouts/t05-sec2-worksheet.html#f","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง"},
+      {"id":"D04","title":"ARCH-02 รุ่นแรก: C4 Context และ Container","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"T06","due":"2027-01-08T08:00:00+07:00","weight":null,"where":"docs/arch-02-diagrams/","link":"handouts/t05-sec2-worksheet.html#c","note":"ไฟล์ต้นฉบับที่แก้ได้ (.drawio) และภาพ ตรวจรวมใน A5a"},
+      {"id":"L05b","title":"T05 รอบสอง · เปลี่ยน v2 เป็น v3 ทีละขั้น","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T07","due":"2027-01-15T08:00:00+07:00","weight":null,"where":"docs/labs/t05-steps.md · v3-steps/","link":"","note":"เฉพาะ SEC2 · ไม่มีคะแนนเพิ่ม · งานเดิมใน v3-ntier/ และ docs/labs/t05.md ไม่ต้องแก้"},
       {"id":"A2a","title":"A2a เหตุผลเลือกแบบ (รายคน)","scope":"เดี่ยว","kind":"ในคาบ","session":"T06","due":"2027-01-08T13:00:00+07:00","weight":2,"where":"individual/A2a-<รหัสนักศึกษา>.md","link":"","note":"เปรียบเทียบทางเลือก 2 แบบด้วยเกณฑ์คุณภาพ"},
       {"id":"L06","title":"บันทึกแล็บ T06 · ADR ฉบับแรก","scope":"กลุ่ม","kind":"ก่อนคาบ","session":"T07","due":"2027-01-15T08:00:00+07:00","weight":null,"where":"docs/labs/t06.md","link":"","note":"ใครอ่านโค้ด ใครลงมือ ใครตรวจ หลักฐาน และสิ่งที่ยังค้าง"},
       {"id":"D05","title":"ADR-001 การแบ่งโมดูล","scope":"กลุ่ม","kind":"ต่อเนื่อง","session":"T07","due":"2027-01-15T08:00:00+07:00","weight":null,"where":"docs/arch-03-adr/ADR-001-<ชื่อเรื่อง>.md","link":"","note":"ตรวจรวมใน A5a และ A5b"},
