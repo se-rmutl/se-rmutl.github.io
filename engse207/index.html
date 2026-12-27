@@ -13,9 +13,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="secui.css?v=4">
   <script src="data.js?v=9" defer></script>
-  <script src="plan.js?v=15" defer></script>
-  <script src="schedule-data.js?v=13" defer></script>
-  <script src="tasks.js?v=22" defer></script>
+  <script src="plan.js?v=16" defer></script>
+  <script src="schedule-data.js?v=14" defer></script>
+  <script src="tasks.js?v=23" defer></script>
   <script src="schedule.js?v=6" defer></script>
   <style>
     :root {
@@ -833,6 +833,12 @@
         '<span style="--c:#56657d">สอบ</span>';
 
       var GROUPS = [["read", "อ่านและทบทวน"], ["lab", "ปฏิบัติในห้อง"], ["home", "งานหลังเรียน"], ["guide", "คู่มือ"]];
+      /* งานในห้องที่ต่างกันตาม SEC: labSecs = { "2": "ข้อความของ SEC2" } · SEC อื่นเห็น lab ตามปกติ */
+      function labText(s) {
+        var ks = Object.keys(s.labSecs || {});
+        if (!ks.length) return esc(s.lab);
+        return '<span data-not-secs="' + esc(ks.join(",")) + '">' + esc(s.lab) + "</span>" + ks.map(function (k) { return '<span data-secs="' + esc(k) + '" hidden>' + esc(s.labSecs[k]) + "</span>"; }).join("");
+      }
       function card(id) {
         var s = P.sessions[id], ph = phaseOf[id], L = (s.links || []).slice();
         var nHw = Object.keys(TK).filter(function (k) { return TK[k].assigned === id && !TK[k].secOnly; }).length;
@@ -857,7 +863,7 @@
           links = '<p class="pending">เอกสาร สไลด์ และใบงานจะขึ้นก่อนคาบ' + (nHw ? ' · <a data-keep-sec href="deliverables.html#g-' + id.toLowerCase() + '">งานหลังเรียน ' + nHw + " ชิ้น →</a>" : "") + "</p>";
         }
         var kv = '<dl class="kv">' +
-          (s.lab ? "<dt>" + (s.exam ? "ขอบเขต" : "ปฏิบัติในห้อง") + "</dt><dd>" + esc(s.lab) + "</dd>" : "") +
+          (s.lab ? "<dt>" + (s.exam ? "ขอบเขต" : "ปฏิบัติในห้อง") + "</dt><dd>" + labText(s) + "</dd>" : "") +
           (s.self ? "<dt>หลังเรียน</dt><dd>" + esc(s.self) + "</dd>" : "") +
           (s.evidence ? "<dt>หลักฐาน</dt><dd class=\"ev\">" + esc(s.evidence) + "</dd>" : "") + "</dl>";
         /* หัวการ์ด (summary) แสดงตลอด · รายละเอียดหุบไว้ ครั้งที่กำลังเรียนหรือครั้งถัดไปของกลุ่มเปิดเอง (autoOpen) */
@@ -866,7 +872,7 @@
           '<span class="card-top"><span class="card-no">' + esc(s.no) + '</span>' + (s.ver ? '<span class="card-ver">' + esc(s.ver) + "</span>" : "") + '<span><span data-week="' + id + '"></span>' + (s.exam ? "" : "บรรยาย 2 + ปฏิบัติ 3 ชม.") +
           '</span><span class="card-date" data-date="' + id + '"></span><span class="badge" data-badge="' + id + '" hidden></span></span>' +
           '<span class="card-head"><h3>' + esc(s.title) + '</h3><span class="clos">' + s.clo.map(function (n) { return '<span class="clo">CLO' + n + "</span>"; }).join("") + "</span></span>" +
-          (s.lab ? '<span class="card-teaser"><b>' + (s.exam ? "ขอบเขต" : "ในห้อง") + "</b>" + esc(s.lab) + "</span>" : "") + "</summary>" +
+          (s.lab ? '<span class="card-teaser"><b>' + (s.exam ? "ขอบเขต" : "ในห้อง") + "</b>" + labText(s) + "</span>" : "") + "</summary>" +
           '<div class="card-body' + (links ? "" : " solo") + '"><div class="card-main"><ul class="topics">' + s.topics.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + kv + "</div>" +
           (links ? '<div class="card-side">' + links + "</div>" : "") + "</div></details>";
       }

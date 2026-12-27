@@ -83,14 +83,16 @@ window.ENGSE207.plan = {
     T04: { no: "ครั้งที่ 4", ver: "v2 Layered", week: 4, title: "Layered และ Modular Monolith", clo: [1, 2, 4],
       topics: ["cohesion และ coupling เป็นเกณฑ์เลือกแบบ: แผนที่ความรู้ และผลกระทบของการเปลี่ยน", "เปรียบเทียบ Monolith, Layered, Modular Monolith และ N-Tier ซึ่งทุกแบบคุยกันแบบ Client–Server", "layer คือขอบเขตหน้าที่ในโค้ด · tier คือการแยกการติดตั้ง", "dependency direction, interface และต้นทุนการเปลี่ยน"],
       lab: "เริ่มจากโค้ด v1 ทำตามเอกสารทีละขั้นจนเป็นสามชั้น route · service · repository ตรวจว่าพฤติกรรมเดิมยังผ่านทุกขั้น ทดลองแก้ให้เห็นผล วัดผลของการเปลี่ยนกฎซ้ำด้วยวิธีเดิม แล้วตัดอีกหนึ่ง route เอง",
+      labSecs: { "2": "อ่านโค้ด v2 ที่แยกสามชั้นไว้แล้ว ดูผู้สอนย้ายหนึ่ง route แล้วทีมย้าย route ที่เหลือทีละตัวพร้อมรันชุดตรวจ วัดผลของการเปลี่ยนกฎซ้ำด้วยวิธีเดิม · รอบสองนอกคาบ ตัดเองจาก v1" },
       self: "อ่านโครงสร้างก่อน–หลัง 1 ชม. · ปรับ flow พร้อม regression check 3 ชม. · สรุปข้อแลกเปลี่ยน 1 ชม.",
       evidence: "รุ่นแบ่งโมดูลและผลตรวจใน ARCH-04 · เหตุผลหนึ่งย่อหน้าสำหรับ ARCH-03",
       links: [
         { label: "เอกสารประกอบการเรียน", href: "notes/t04.html", g: "read", main: true },
         { label: "สไลด์ 1 Layered และ Modular Monolith", href: "slides/t04-1-layered.html", g: "read" },
         { label: "เอกสารเสริม จาก v1 เป็น v2 ทีละขั้น", href: "notes/t04-steps.html", g: "read" },
-        { label: "ใบงาน T04", href: "handouts/t04-worksheet.html", g: "lab", main: true },
-        { label: "สไลด์ 2 ปฏิบัติ T04", href: "slides/t04-2-lab.html", g: "lab" },
+        { label: "ใบงาน T04", href: "handouts/t04-worksheet.html", g: "lab", main: true, notSecs: "2" },
+        { label: "ใบงาน T04 (ฉบับของ SEC2)", href: "handouts/t04-sec2-lab-worksheet.html", g: "lab", main: true, secs: "2" },
+        { label: "สไลด์ 2 ปฏิบัติ T04", href: "slides/t04-2-lab.html", g: "lab", notSecs: "2" },
         { label: "สไลด์ 3 จาก v1 เป็น v2 ทีละขั้น", href: "slides/t04-3-v1-to-v2.html", g: "lab" },
         { label: "โค้ดเริ่มต้นของแล็บ (repo กลาง branch t04-start)", href: "https://github.com/se-rmutl/engse207-taskboard/tree/t04-start", g: "guide" }
       ] },
@@ -99,6 +101,7 @@ window.ENGSE207.plan = {
         "เลือกวิธีอธิบายระบบ: style, framework, viewpoint, notation · 4+1, TOGAF และ arc42",
         "C4 Context/Container และ Dynamic/Sequence · กี่ tier จึงพอ"],
       lab: "เริ่มจากโค้ด v2 ที่เตรียมให้ แยกเป็น v3 (web + api + db) ด้วยตัวเองทีละขั้น ทดลองหยุด web หยุด api และย้ายพอร์ต แล้ววาด C4 Container จากระบบจริง",
+      labSecs: { "2": "อ่าน Task Board v3 (web + api + db) ที่แยกเสร็จแล้ว เติมตารางจับคู่จากระบบที่รันอยู่ วาด C4 Context และ Container ทดลองย้ายพอร์ต หยุด api และเปิดหน้าเว็บจากที่อยู่อื่น · รอบสองนอกคาบ แยกเองจาก v2" },
       self: "อ่านตัวอย่าง C4 1 ชม. · ปรับแผนภาพให้ตรงระบบ 3 ชม. · ฝึกอธิบายรายคน 1 ชม.",
       evidence: "ARCH-02 รุ่นแรก ชื่อ ขอบเขต หน้าที่ ความสัมพันธ์ และโปรโตคอลตรงกับระบบ",
       links: [
